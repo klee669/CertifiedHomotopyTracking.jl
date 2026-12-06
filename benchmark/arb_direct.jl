@@ -86,7 +86,7 @@ function arb_extend(sys,t,x,v,prev,hprev,steps,A,r,unit; probe=nothing,evaluator
     nothing
 end
 
-function arb_direct(sys,start;stop=1.,max_steps=500_000,max_bits=precision(sys.CC),observe=nothing,evaluator=nothing)
+function arb_direct(sys,start;stop=1.,max_steps=500_000,max_bits=precision(sys.CC),observe=nothing,evaluator=nothing,refiner=arb_refine)
     # Dyadic time labels are exact at all tested precisions (>=53 bits).
     scale=2^46; goal=round(Int,stop*scale); tick=0; stride=scale
     unit=sys.CC(sys.RR("0 +/- 1"),sys.RR("0 +/- 1"))
@@ -97,7 +97,7 @@ function arb_direct(sys,start;stop=1.,max_steps=500_000,max_bits=precision(sys.C
     all(iszero,evaluate_H(sys,start,sys.CC(0))) || error("requires an exact start")
     while tick<goal && accepted<max_steps
         t=sys.RR(tick/scale)
-        node=arb_refine(sys,x,t,r,endpoint,unit)
+        node=refiner(sys,x,t,r,endpoint,unit)
         if isnothing(node)
             precision(sys.CC)>=max_bits && return result(:node_failed)
             bits=min(max_bits,precision(sys.CC)+8)

@@ -1,0 +1,83 @@
+diff --git a/src/traits/track.rs b/src/traits/track.rs
+index c1abd0b..9ff6e07 100644
+--- a/src/traits/track.rs
++++ b/src/traits/track.rs
+@@ -125,6 +125,7 @@ where
+     //
+     #[inline(never)]
+     fn track(&self, sys: &Self::Sys, mut mbox: MooreBox<Self::R, Self::VecC, Self::MatC>) -> anyhow::Result<TrackOutput<Self>> {
++        let total=stage_start();
+         let mut step_size = 1.0;
+         let mut ret = Vec::new();
+ 
+@@ -213,10 +214,21 @@ where
+         }
+ 
+         let ret = if self.disable_solutions { None } else { Some(ret) };
++        stage_end(3,total);
++        STAGES.with(|s| eprintln!("stage_ns_bytes_allocs_calls={:?}",s.get()));
+         Ok((mbox, ret, stats))
+     }
+ }
+ 
++#[link(name="stagealloc")]
++extern "C" {fn stage_counts(b:*mut u64,n:*mut u64);}
++thread_local! {static STAGES: std::cell::Cell<[[u64;4];4]> = const {std::cell::Cell::new([[0;4];4])};}
++fn counts()->(u64,u64){let(mut b,mut n)=(0,0);unsafe{stage_counts(&mut b,&mut n)};(b,n)}
++fn stage_start()->(std::time::Instant,(u64,u64)){(std::time::Instant::now(),counts())}
++fn stage_end(i:usize,s:(std::time::Instant,(u64,u64))){
++    let ns=s.0.elapsed().as_nanos() as u64;let(b,n)=counts();
++    STAGES.with(|c|{let mut a=c.get();a[i][0]+=ns;a[i][1]+=b-s.1.0;a[i][2]+=n-s.1.1;a[i][3]+=1;c.set(a);});
++}
+ pub type Reckless =
+     GTrack<FixedPrecCtx, RecklessSys, Rif, Cif, BoxVec<Cif>, BoxMat<Cif>, RecklessTm5, BoxVec<RecklessTm5>, RecklessOneStep5>;
+ 
+diff --git a/src/traits/track/extend.rs b/src/traits/track/extend.rs
+index 6c38ede..67c8e0b 100644
+--- a/src/traits/track/extend.rs
++++ b/src/traits/track/extend.rs
+@@ -150,6 +150,7 @@ where
+             let param = Tm::affine(&ct, &C::one(), &domain); // t + η
+ 
+             // Compute Krawczyk's operator with Tms
++            let watch=super::stage_start();
+             let f = sys.f(&param, &point_tm);
+ 
+             let mut krawczyk: Self::VecTm = VecTm::zeros(sys.dim);
+@@ -164,7 +165,11 @@ where
+                 }
+                 domain = domain.intersection(&krawczyk[i].domain());
+             }
+-            krawczyk += &GDistort::distort(sys, &param, &point_tm, &mbox.mat, mbox.rad);
++            super::stage_end(1,watch);
++            let watch=super::stage_start();
++            let defect=GDistort::distort(sys, &param, &point_tm, &mbox.mat, mbox.rad);
++            super::stage_end(2,watch);
++            krawczyk += &defect;
+ 
+             // Extension certification
+             for (domain, target_t, step_size) in izip!(&domains, &target_ts, step_sizes) {
+diff --git a/src/traits/track/one_step.rs b/src/traits/track/one_step.rs
+index 5220f42..b3142ad 100644
+--- a/src/traits/track/one_step.rs
++++ b/src/traits/track/one_step.rs
+@@ -80,7 +80,9 @@ where
+             *previous_speed = None;
+         }
+         trace!("Refine...");
++        let watch=super::stage_start();
+         mbox = GRefine::refine(sys, mbox, 0.25)?;
++        super::stage_end(0,watch);
+         mbox.mut_squash();
+         trace!("Extend...");
+         let res = GExtend::extend(sys, mbox, step_size, previous_pt, previous_speed);
+@@ -91,7 +93,9 @@ where
+             let (mut m, s, tm) = res.unwrap();
+             // If time is 1.0, we refine the mb to ensure that is is a mb
+             if !m.params.interval_lt(&R::from(1.0)) {
++                let watch=super::stage_start();
+                 m = GRefine::refine(sys, m, 0.25)?;
++                super::stage_end(0,watch);
+             }
+             return Ok((m, s, tm))
+         }

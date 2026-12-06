@@ -51,13 +51,23 @@ jobs:
             fi
           done
           exit "$invalid"
+      - name: Profile pure Arb phases and glibc allocations
+        run: |
+          cd "$RUNNER_TEMP/algpath"
+          git apply "$GITHUB_WORKSPACE/benchmark/algpath_stage.patch"
+          gcc -shared -fPIC -O2 "$GITHUB_WORKSPACE/benchmark/stage_malloc.c" -o "$RUNNER_TEMP/libstagealloc.so"
+          export LIBRARY_PATH="$RUNNER_TEMP" LD_LIBRARY_PATH="$RUNNER_TEMP"
+          cargo build --release
+          cd "$GITHUB_WORKSPACE"
+          taskset -c "$CPU" env LD_PRELOAD="$RUNNER_TEMP/libstagealloc.so" "$RUNNER_TEMP/algpath/target/release/algpath" --jobs 1 --stats --arithmetic arb benchmark/fixtures/algpath_seed4_m5.json > results/rust-profile.log 2>&1
+          grep '^{' results/rust-profile.log | jq -se 'any(.[]; .failures == 0 and .steplist == [21346])'
       - uses: julia-actions/setup-julia@v2
         with:
           version: '1.12.6'
       - name: Instantiate Julia environment
         run: julia --project=. -e 'using Pkg; Pkg.instantiate()'
       - name: Compare the two evaluators on the same CPU
-        run: taskset -c "$CPU" julia --project=. benchmark/tail_path.jl results tail base 2>&1 | tee results/julia.log
+        run: taskset -c "$CPU" julia --project=. benchmark/stage_profile.jl 2>&1 | tee results/julia.log
       - uses: actions/upload-artifact@v4
         if: '!cancelled()'
         with:

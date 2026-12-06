@@ -37,4 +37,4 @@ function measure(mode,dir)
         println(io,"t,h");foreach((t,h)->println(io,t,",",h),ts,hs)
     end
 end
-foreach(mode->measure(mode,first(ARGS)),ARGS[2:end])
+abspath(PROGRAM_FILE)==(@__FILE__) && foreach(mode->measure(mode,first(ARGS)),ARGS[2:end])
