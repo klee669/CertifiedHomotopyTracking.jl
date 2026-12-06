@@ -65,7 +65,12 @@ jobs:
         with:
           version: '1.12.6'
       - name: Instantiate Julia environment
-        run: julia --project=. -e 'using Pkg; Pkg.instantiate()'
+        run: |
+          for attempt in 1 2 3; do
+            julia --project=. -e 'using Pkg; Pkg.instantiate()' && exit 0
+            sleep 10
+          done
+          exit 1
       - name: Compare the two evaluators on the same CPU
         run: taskset -c "$CPU" julia --project=. benchmark/stage_profile.jl 2>&1 | tee results/julia.log
       - uses: actions/upload-artifact@v4
