@@ -313,6 +313,17 @@ end
     @test success(res)
     @test !isempty(path_boxes(res))
 
+    constant_res = track_path(
+        H,
+        [CC(1)];
+        h_init=0.05,
+        adaptive_precision=false,
+        predictor=:constant,
+        visualize=true,
+    )
+    @test success(constant_res)
+    @test !isempty(path_boxes(constant_res))
+
     tikz_file = tempname() * ".tex"
     tikz3_file = tempname() * ".tex"
     obj_file = tempname() * ".obj"
@@ -326,6 +337,38 @@ end
     @test occursin("\\begin{tikzpicture}", read(tikz_file, String))
     @test occursin("z={(0cm,1cm)}", read(tikz3_file, String))
     @test startswith(read(obj_file, String), "# CertifiedHomotopyTracking.jl path boxes")
+
+    axes_only_file = tempname() * ".tex"
+    @test export_path_tikz(
+        res,
+        axes_only_file;
+        axes=(:t, 1, (1, :imag)),
+        projection=:t_horizontal,
+        show_frame=false,
+        show_bounds=false,
+        axis_limits=([0.0, 0.0, -1.0], [1.0, 3.0, 1.0]),
+    ) == axes_only_file
+    axes_only_source = read(axes_only_file, String)
+    @test occursin("x={(1cm,0cm)}, y={(0.45cm,-0.28cm)}", axes_only_source)
+    @test !occursin("\\draw[gray!25]", axes_only_source)
+    @test !occursin("\\node[below left]", axes_only_source)
+
+    guide_file = tempname() * ".tex"
+    trace_points = [
+        PathBox(CC(0.25), [CC(1.25)], :test, (; stage=:trace)),
+        PathBox(CC(0.75), [CC(1.75)], :test, (; stage=:trace)),
+    ]
+    export_path_tikz(
+        res,
+        guide_file;
+        axes=(:t, 1, (1, :imag)),
+        axis_limits=([0.0, 0.0, -1.0], [1.0, 3.0, 1.0]),
+        trace=trace_points,
+        show_parameter_guides=true,
+    )
+    guide_source = read(guide_file, String)
+    @test occursin("t_0=0.25", guide_source)
+    @test occursin("t_1=0.75", guide_source)
 
     auto_file = tempname() * ".tex"
     auto_res = track_path(

@@ -242,26 +242,49 @@ function _write_tikz_trace_3d!(io, trace_points, axes_tuple, lows, highs; width,
     return nothing
 end
 
-function _write_tikz_3d!(io, boxes, axes_tuple, lows, highs; width, height, depth, color, trace_points=PathBox[], show_trace=false, trace_color="black")
+function _path_tikz_3d_basis(projection)
+    projection === :default && return "x={(1cm,0cm)}, y={(0.45cm,0.28cm)}, z={(0cm,1cm)}"
+    projection === :t_depth && return "x={(0.45cm,0.28cm)}, y={(-1cm,0cm)}, z={(0cm,1cm)}"
+    projection === :t_horizontal && return "x={(1cm,0cm)}, y={(0.45cm,-0.28cm)}, z={(0cm,1cm)}"
+    throw(ArgumentError("unsupported 3D TikZ projection $projection. Use :default, :t_depth, or :t_horizontal."))
+end
+
+function _write_tikz_3d!(io, boxes, axes_tuple, lows, highs; width, height, depth, color, trace_points=PathBox[], show_trace=false, trace_color="black", projection=:default, show_frame=true, show_bounds=true, show_parameter_guides=false)
     sizes = (Float64(width), Float64(depth), Float64(height))
-    println(io, "\\begin{tikzpicture}[x={(1cm,0cm)}, y={(0.45cm,0.28cm)}, z={(0cm,1cm)}]")
+    println(io, "\\begin{tikzpicture}[", _path_tikz_3d_basis(projection), "]")
     println(io, "\\draw[->] (0,0,0) -- ($(sizes[1] + 0.45),0,0) node[right] {", _path_axis_label(axes_tuple[1]), "};")
     println(io, "\\draw[->] (0,0,0) -- (0,$(sizes[2] + 0.45),0) node[above right] {", _path_axis_label(axes_tuple[2]), "};")
     println(io, "\\draw[->] (0,0,0) -- (0,0,$(sizes[3] + 0.45)) node[above] {", _path_axis_label(axes_tuple[3]), "};")
-    println(io, "\\node[below left] at (0,0,0) {$(round(lows[1]; sigdigits=4)), $(round(lows[2]; sigdigits=4)), $(round(lows[3]; sigdigits=4))};")
-    println(io, "\\node[below] at ($(sizes[1]),0,0) {$(round(highs[1]; sigdigits=4))};")
-    println(io, "\\node[right] at (0,$(sizes[2]),0) {$(round(highs[2]; sigdigits=4))};")
-    println(io, "\\node[left] at (0,0,$(sizes[3])) {$(round(highs[3]; sigdigits=4))};")
-    println(io, "\\draw[gray!25] (0,0,0) -- ($(sizes[1]),0,0) -- ($(sizes[1]),$(sizes[2]),0) -- (0,$(sizes[2]),0) -- cycle;")
-    println(io, "\\draw[gray!20] (0,0,0) -- (0,0,$(sizes[3]));")
-    println(io, "\\draw[gray!20] ($(sizes[1]),0,0) -- ($(sizes[1]),0,$(sizes[3]));")
-    println(io, "\\draw[gray!20] (0,$(sizes[2]),0) -- (0,$(sizes[2]),$(sizes[3]));")
-    println(io, "\\draw[gray!20] ($(sizes[1]),$(sizes[2]),0) -- ($(sizes[1]),$(sizes[2]),$(sizes[3]));")
+    if show_bounds
+        println(io, "\\node[below left] at (0,0,0) {$(round(lows[1]; sigdigits=4)), $(round(lows[2]; sigdigits=4)), $(round(lows[3]; sigdigits=4))};")
+        println(io, "\\node[below] at ($(sizes[1]),0,0) {$(round(highs[1]; sigdigits=4))};")
+        println(io, "\\node[right] at (0,$(sizes[2]),0) {$(round(highs[2]; sigdigits=4))};")
+        println(io, "\\node[left] at (0,0,$(sizes[3])) {$(round(highs[3]; sigdigits=4))};")
+    end
+    if show_frame
+        println(io, "\\draw[gray!25] (0,0,0) -- ($(sizes[1]),0,0) -- ($(sizes[1]),$(sizes[2]),0) -- (0,$(sizes[2]),0) -- cycle;")
+        println(io, "\\draw[gray!20] (0,0,0) -- (0,0,$(sizes[3]));")
+        println(io, "\\draw[gray!20] ($(sizes[1]),0,0) -- ($(sizes[1]),0,$(sizes[3]));")
+        println(io, "\\draw[gray!20] (0,$(sizes[2]),0) -- (0,$(sizes[2]),$(sizes[3]));")
+        println(io, "\\draw[gray!20] ($(sizes[1]),$(sizes[2]),0) -- ($(sizes[1]),$(sizes[2]),$(sizes[3]));")
+    end
     for box in boxes
         bounds = _path_box_scaled_bounds(box, axes_tuple, lows, highs, sizes)
         _write_tikz_cuboid!(io, bounds, color)
     end
     show_trace && _write_tikz_trace_3d!(io, trace_points, axes_tuple, lows, highs; width=width, height=height, depth=depth, trace_color=trace_color)
+    if show_parameter_guides
+        axes_tuple[1] === :t || throw(ArgumentError("show_parameter_guides requires :t as the first axis."))
+        length(trace_points) >= 2 || throw(ArgumentError("show_parameter_guides requires at least two trace points."))
+        start_point = _path_point_scaled(first(trace_points), axes_tuple, lows, highs, sizes)
+        end_point = _path_point_scaled(last(trace_points), axes_tuple, lows, highs, sizes)
+        println(io, "\\draw[gray!70, densely dashed, line width=0.4pt] ($(start_point[1]),$(start_point[2]),$(start_point[3])) -- ($(start_point[1]),$(start_point[2]),0) -- ($(start_point[1]),0,0);")
+        println(io, "\\draw[gray!70, densely dashed, line width=0.4pt] ($(end_point[1]),$(end_point[2]),$(end_point[3])) -- ($(end_point[1]),$(end_point[2]),0) -- ($(end_point[1]),0,0);")
+        start_t = first(_path_axis_bounds(first(trace_points), :t))
+        end_t = first(_path_axis_bounds(last(trace_points), :t))
+        println(io, "\\node[below right] at ($(start_point[1]),0,0) {\$t_0=$(round(start_t; sigdigits=4))\$};")
+        println(io, "\\node[below left] at ($(end_point[1]),0,0) {\$t_1=$(round(end_t; sigdigits=4))\$};")
+    end
     println(io, "\\end{tikzpicture}")
     return nothing
 end
@@ -301,6 +324,10 @@ Export path boxes to a TikZ file.
 - `axes=nothing`: two or three axes. Axis entries may be `:t`, an integer
   coordinate index, or `(i, :real)`, `(i, :imag)`, `(i, :abs)`.
 - `show_trace=false`: draw numerical trace points when available.
+- `axis_limits=nothing`: optionally supply `(lows, highs)` to use fixed limits
+  across multiple exported panels.
+- `show_parameter_guides=false`: in 3D with `:t` as the first axis, project the
+  trace endpoints to the parameter axis and label them as `t_0` and `t_1`.
 
 # Example
 
@@ -328,6 +355,11 @@ function export_path_tikz(
     show_trace=false,
     trace=nothing,
     trace_color="black",
+    projection=:default,
+    show_frame=true,
+    show_bounds=true,
+    axis_limits=nothing,
+    show_parameter_guides=false,
 )
     boxes = _path_export_boxes(_as_path_boxes(input))
     isempty(boxes) && throw(ArgumentError("no path boxes available to visualize. Run with store_boxes=:full or visualize=true."))
@@ -335,7 +367,16 @@ function export_path_tikz(
     all_boxes = show_trace ? PathBox[boxes; trace_points] : boxes
     axes_tuple = _normalize_path_axes(axes)
     length(axes_tuple) in (2, 3) || throw(ArgumentError("TikZ path export expects two or three axes."))
-    lows, highs = _path_axis_bbox(all_boxes, axes_tuple)
+    lows, highs = if axis_limits === nothing
+        _path_axis_bbox(all_boxes, axes_tuple)
+    else
+        length(axis_limits) == 2 || throw(ArgumentError("axis_limits must be a (lows, highs) pair."))
+        axis_lows, axis_highs = Float64.(axis_limits[1]), Float64.(axis_limits[2])
+        length(axis_lows) == length(axes_tuple) == length(axis_highs) ||
+            throw(DimensionMismatch("axis_limits must provide one lower and upper bound per axis."))
+        all(axis_lows .< axis_highs) || throw(ArgumentError("each axis lower bound must be smaller than its upper bound."))
+        axis_lows, axis_highs
+    end
     open(filename, "w") do io
         _write_tikz_preamble!(io, standalone, border)
         if length(axes_tuple) == 2
@@ -366,6 +407,10 @@ function export_path_tikz(
                 trace_points=trace_points,
                 show_trace=show_trace,
                 trace_color=trace_color,
+                projection=projection,
+                show_frame=show_frame,
+                show_bounds=show_bounds,
+                show_parameter_guides=show_parameter_guides,
             )
         end
         standalone && println(io, "\\end{document}")
@@ -488,6 +533,11 @@ function _maybe_export_path_visualization(
             border = _visualization_option(visualize_options, :border, "4pt"),
             show_trace = _visualization_show_trace(visualize, show_trace, visualize_options),
             trace_color = _visualization_option(visualize_options, :trace_color, "black"),
+            projection = _visualization_option(visualize_options, :projection, :default),
+            show_frame = _visualization_option(visualize_options, :show_frame, true),
+            show_bounds = _visualization_option(visualize_options, :show_bounds, true),
+            axis_limits = _visualization_option(visualize_options, :axis_limits),
+            show_parameter_guides = _visualization_option(visualize_options, :show_parameter_guides, false),
         )
     end
     return viz

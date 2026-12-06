@@ -272,6 +272,7 @@ function _track_path_at_precision(
     request_precision_retry=false,
     precision_rejection_threshold=8,
     initial_precision=precision(sys.CC),
+    predictor=:hermite,
     store_boxes=:summary,
     visualize=false,
     visualization_filename=nothing,
@@ -290,6 +291,9 @@ function _track_path_at_precision(
     user_input_start = copy(x_start_input)
     keep_boxes = visualize !== false || store_boxes === :full
     tracking_boxes = PathBox[]
+
+    predictor in (:constant, :linear, :hermite) ||
+        throw(ArgumentError("predictor must be :constant, :linear, or :hermite."))
 
     patch_vector === nothing || throw(ArgumentError("patch_vector is no longer supported; projective tracking uses coordinate charts."))
     if projective && !uses_projective_charts(sys)
@@ -431,7 +435,9 @@ function _track_path_at_precision(
 
         while h > min_h
             local X_tm
-            if iter == 1
+            if predictor === :constant
+                X_tm = [TaylorModel3(x[i], CC(0), CC(0), CC(0), CC(0), RR(h)) for i in eachindex(x)]
+            elseif predictor === :linear || iter == 1
                 X_tm = [TaylorModel3(x[i], v[i], CC(0), CC(0), CC(0), RR(h)) for i in 1:length(x)]
             else
                 X_tm = construct_hermite_predictor_tm(sys, x, x_prev, v, v_prev, h_prev, h)
@@ -707,6 +713,9 @@ evaluate_H(H, certified_region(res), CC(1))
 - `t_start=0.0`, `t_end=1.0`: homotopy parameter interval.
 - `h_init=0.1`: initial step size.
 - `rho=0.7`: Krawczyk contraction threshold.
+- `predictor=:hermite`: predictor used for certified step validation. Supported
+  values are `:constant`, `:linear`, and cubic `:hermite`. The first Hermite
+  step uses the linear predictor because no previous node is available.
 - `show_progress=false`: print accepted-step progress.
 - `projective=false`: require projective chart tracking. This requires `sys` to
   have been compiled with `projective=true`.
@@ -722,6 +731,11 @@ evaluate_H(H, certified_region(res), CC(1))
   - `axes`: two or three axes. Axis entries may be `:t`, an integer coordinate,
     or `(i, :real)`, `(i, :imag)`, `(i, :abs)`.
   - `show_trace`: draw stored trace points when available.
+  - `projection`: for 3D TikZ output, use `:t_depth` to draw the first axis
+    receding into the page.
+  - `show_frame`, `show_bounds`: control the 3D frame and numeric boundary labels.
+  - `axis_limits`: optional `(lows, highs)` pair fixing a common plotting range.
+  - `show_parameter_guides`: project trace endpoints to a first-axis `:t` axis.
 
 # Projective example
 
