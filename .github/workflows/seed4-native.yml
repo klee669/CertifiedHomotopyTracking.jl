@@ -30,7 +30,6 @@ jobs:
           git clone https://gitlab.inria.fr/numag/algpath.git "$RUNNER_TEMP/algpath"
           cd "$RUNNER_TEMP/algpath"
           git checkout --detach af0f7d891710f9ac097fefc7138b34198f4365a9
-          git apply "$GITHUB_WORKSPACE/benchmark/algpath_arb_steps.patch"
           rustc -V | tee "$GITHUB_WORKSPACE/results/rust.txt"
           cargo build --release
           cp Cargo.lock "$GITHUB_WORKSPACE/results/"
@@ -52,6 +51,13 @@ jobs:
             fi
           done
           exit "$invalid"
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12.6'
+      - name: Instantiate Julia environment
+        run: julia --project=. -e 'using Pkg; Pkg.instantiate()'
+      - name: Compare the two evaluators on the same CPU
+        run: taskset -c "$CPU" julia --project=. benchmark/tail_path.jl results tail base 2>&1 | tee results/julia.log
       - uses: actions/upload-artifact@v4
         if: '!cancelled()'
         with:

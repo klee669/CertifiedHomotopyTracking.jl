@@ -32,7 +32,9 @@ function arb_refine(sys,center,t,r,previous,unit)
                 # Either the old root is in the new uniqueness box, or the new
                 # root is in every possible old endpoint fiber.
                 norm_inf(rootbox-x) <= r ||
-                    norm_inf((x .+ unit*cc(r))-face) <= oldr || return nothing
+                    norm_inf((x .+ unit*cc(r))-face) <= oldr ||
+                    sys.RR(norm_inf(x-face)) + sys.RR(r)*sys.RR(k) < sys.RR(oldr) ||
+                    return nothing
             end
             return (;x,A,r)
         end
@@ -43,7 +45,7 @@ function arb_refine(sys,center,t,r,previous,unit)
 end
 
 arb_range(q,u)=((q.c3*u+q.c2)*u+q.c1)*u+q.c0+q.rem
-function arb_extend(sys,t,x,v,prev,hprev,steps,A,r,unit)
+function arb_extend(sys,t,x,v,prev,hprev,steps,A,r,unit; probe=nothing,evaluator=nothing)
     cc,rr=sys.CC,sys.RR
     h=rr(first(steps)); tm=AD.TaylorModel3
     if prev===nothing
@@ -55,6 +57,9 @@ function arb_extend(sys,t,x,v,prev,hprev,steps,A,r,unit)
         X=[tm(x[i],v[i],get_mid(q.c2),get_mid(q.c3),cc(0),h) for (i,q) in enumerate(raw)]
     end
     T=tm(cc(t),cc(1),cc(0),cc(0),cc(0),h)
+    if evaluator!==nothing
+        return evaluator(sys,X,T,A,cc(r),unit,h,steps)
+    end
     F=evaluate_H(sys,X,T); J=evaluate_Jac(sys,X .+ unit*cc(r),T)
     n=length(x)
     # Keep the shared time variable through preconditioning. Only the final
@@ -67,18 +72,21 @@ function arb_extend(sys,t,x,v,prev,hprev,steps,A,r,unit)
         end
         val
     end
+    if probe!==nothing
+        return norm_inf([arb_range(q,AD._tm_real_interval(cc,rr(probe))) for q in K])
+    end
     for step in steps
         u=AD._tm_real_interval(cc,rr(step))
         k=norm_inf([arb_range(q,u) for q in K])
         if k<0.875
             face=[arb_range(q,cc(step)) for q in X]
-            return (;step,face,rootbox=face .+ unit*(cc(k)*cc(r)))
+            return (;step,face,rootbox=face .+ unit*(cc(k)*cc(r)),k)
         end
     end
     nothing
 end
 
-function arb_direct(sys,start;stop=1.,max_steps=500_000,max_bits=precision(sys.CC))
+function arb_direct(sys,start;stop=1.,max_steps=500_000,max_bits=precision(sys.CC),observe=nothing,evaluator=nothing)
     # Dyadic time labels are exact at all tested precisions (>=53 bits).
     scale=2^46; goal=round(Int,stop*scale); tick=0; stride=scale
     unit=sys.CC(sys.RR("0 +/- 1"),sys.RR("0 +/- 1"))
@@ -107,11 +115,15 @@ function arb_direct(sys,start;stop=1.,max_steps=500_000,max_bits=precision(sys.C
         x,A,r=node.x,node.A,node.r
         v=get_mid.(AD.compute_velocity(sys,x,t,A))
         stride=min(goal-tick,max(1,5stride÷4))
+        proposed=stride/scale
         while true
             counts=unique(max.(1,(stride .* (8,7,6,5)) .÷ 8))
             builds+=1
-            ans=arb_extend(sys,t,x,v,prev,hprev,counts ./ scale,A,r,unit)
+            ans=arb_extend(sys,t,x,v,prev,hprev,counts ./ scale,A,r,unit;evaluator)
             if !isnothing(ans)
+                if observe!==nothing
+                    observe(sys,t,x,v,prev,hprev,A,r,unit,proposed,first(counts)/scale,ans)
+                end
                 hprev=ans.step; stride=round(Int,hprev*scale); tick+=stride
                 prev=(x,v); endpoint=(ans.face,r,ans.rootbox)
                 x=get_mid.(ans.face); r=1.1r
