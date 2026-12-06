@@ -28,7 +28,7 @@ jobs:
           cpu=$(python3 -c 'import os; print(min(os.sched_getaffinity(0)))')
           echo "CPU=$cpu" >> "$GITHUB_ENV"
           echo "$cpu" > results/core.txt
-      - name: Build original algpath and clock-only variant
+      - name: Build original algpath
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y libgmp-dev libmpfr-dev autoconf automake libtool libclang-dev
@@ -37,20 +37,9 @@ jobs:
           git checkout --detach af0f7d891710f9ac097fefc7138b34198f4365a9
           cargo build --release
           cp target/release/algpath "$RUNNER_TEMP/original"
-          git apply "$GITHUB_WORKSPACE/benchmark/algpath_stage.patch"
-          sed -i '/^#\[link(name="stagealloc")\]/d;/^extern "C" {fn stage_counts/d;s/^fn counts().*/fn counts()->(u64,u64){(0,0)}/' src/traits/track.rs
-          cargo build --release
       - name: Run algpath pure Arb
         run: |
-          for rep in 1 2 3; do
-            for mode in plain time; do
-              exe="$RUNNER_TEMP/original"
-              if [[ $mode == time ]]; then exe="$RUNNER_TEMP/algpath/target/release/algpath"; fi
-              log=results/rust-$mode-$rep.log
-              taskset -c "$CPU" "$exe" --jobs 1 --stats --arithmetic arb benchmark/fixtures/algpath_seed4_m5.json > "$log" 2>&1
-              grep '^{' "$log" | jq -se 'any(.[]; .failures == 0 and .steplist == [21346])'
-            done
-          done
+          python3 benchmark/row/rust_sweep.py "$RUNNER_TEMP/original"
       - uses: julia-actions/setup-julia@v2
         with:
           version: '1.12.6'
@@ -72,10 +61,14 @@ jobs:
             julia --project=. -e 'using CertifiedHomotopyTracking'
             echo without-unused-GAP > results/load-mode.txt
           fi
-      - name: Run CSE and streamed rows
+      - name: Run seed and exponent matrix
         run: |
-          taskset -c "$CPU" julia --project=. benchmark/row/native.jl 2>&1 | tee results/julia.log
-          test "$(grep -c '^ROW,' results/julia.log)" = 6
+          taskset -c "$CPU" julia --project=. benchmark/row/surface_sweep.jl 2>&1 | tee results/julia.log
+      - name: Replay Mac Jacobian on Linux
+        if: '!cancelled()'
+        run: |
+          mkdir -p results/platform
+          taskset -c "$CPU" julia --project=. benchmark/row/platform_diag.jl "$PWD/results/platform" "$PWD/benchmark/row/mac/tube.jl" 2>&1 | tee results/platform.log
       - uses: actions/upload-artifact@v4
         if: '!cancelled()'
         with:
