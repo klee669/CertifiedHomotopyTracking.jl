@@ -1,0 +1,25 @@
+diff --git a/src/traits/track/extend.rs b/src/traits/track/extend.rs
+index 6c38ede..8d965dd 100644
+--- a/src/traits/track/extend.rs
++++ b/src/traits/track/extend.rs
+@@ -131,6 +131,7 @@ where
+         };
+ 
+         step_size *= 1.25;
++        let proposed = step_size;
+ 
+         let ratios = [1.0, 0.875, 0.75, 0.625];
+         loop {
+@@ -168,7 +169,11 @@ where
+ 
+             // Extension certification
+             for (domain, target_t, step_size) in izip!(&domains, &target_ts, step_sizes) {
+-                if krawczyk.enclosure(domain).mag() <= 0.875 {
++                let bound = krawczyk.enclosure(domain).mag();
++                if bound <= 0.875 {
++                    eprintln!("ARBSTEP,{:.17e},{:.17e},{:.17e},{:.17e},{:.17e},{:.17e},{:.17e},{}",
++                        t.mag(), mbox.rad, proposed, domains[0].mag(), step_size,
++                        (target_t - &t).mag(), bound, Ctx::get_prec());
+                     let mut target_pt = point_tm.coord.enclosure(&(target_t - &t));
+                     while target_pt.diam() * 8.0 >= mbox.rad {
+                         if Ctx::set_prec(Ctx::get_prec() + 1).is_err() {

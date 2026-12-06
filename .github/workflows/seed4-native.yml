@@ -30,6 +30,7 @@ jobs:
           git clone https://gitlab.inria.fr/numag/algpath.git "$RUNNER_TEMP/algpath"
           cd "$RUNNER_TEMP/algpath"
           git checkout --detach af0f7d891710f9ac097fefc7138b34198f4365a9
+          git apply "$GITHUB_WORKSPACE/benchmark/algpath_arb_steps.patch"
           rustc -V | tee "$GITHUB_WORKSPACE/results/rust.txt"
           cargo build --release
           cp Cargo.lock "$GITHUB_WORKSPACE/results/"
@@ -42,7 +43,7 @@ jobs:
             /usr/bin/time -p taskset -c "$CPU" timeout -k 3s 90s "$RUNNER_TEMP/algpath/target/release/algpath" \
               --jobs 1 --stats --arithmetic "$mode" benchmark/fixtures/algpath_seed4_m5.json > "results/$mode.log" 2>&1 || status=$?
             echo "exit=$status" >> "results/$mode.log"
-            cat "results/$mode.log"
+            grep -v '^ARBSTEP,' "results/$mode.log"
             if [[ $status == 0 ]]; then
               grep '^{' "results/$mode.log" | jq -se 'any(.[]; .failures == 0 and (.steplist | length) == 1)' || invalid=1
             elif [[ $status != 124 ]]; then
@@ -50,17 +51,6 @@ jobs:
             fi
           done
           exit "$invalid"
-      - uses: julia-actions/setup-julia@v2
-        if: '!cancelled() && env.CPU != '''''
-        with:
-          version: '1.12.6'
-      - name: Instantiate CHT
-        id: instantiate
-        if: '!cancelled() && env.CPU != '''''
-        run: julia --project=. -e 'using Pkg; Pkg.instantiate()'
-      - name: Time experimental pure Arb direct tracker
-        if: '!cancelled() && steps.instantiate.outcome == ''success'''
-        run: taskset -c "$CPU" julia --project=. benchmark/arb_direct.jl 53 53:85 70 2>&1 | tee results/cht.log
       - uses: actions/upload-artifact@v4
         if: '!cancelled()'
         with:
