@@ -36,13 +36,20 @@ jobs:
       - name: Track original input in both modes
         if: steps.build.outcome == 'success'
         run: |
+          invalid=0
           for mode in arb-reckless arb; do
             status=0
             /usr/bin/time -p taskset -c "$CPU" timeout -k 3s 90s "$RUNNER_TEMP/algpath/target/release/algpath" \
               --jobs 1 --stats --arithmetic "$mode" benchmark/fixtures/algpath_seed4_m5.json > "results/$mode.log" 2>&1 || status=$?
             echo "exit=$status" >> "results/$mode.log"
             cat "results/$mode.log"
+            if [[ $status == 0 ]]; then
+              grep '^{' "results/$mode.log" | jq -se 'any(.[]; .failures == 0 and (.steplist | length) == 1)' || invalid=1
+            elif [[ $status != 124 ]]; then
+              invalid=1
+            fi
           done
+          exit "$invalid"
       - uses: julia-actions/setup-julia@v2
         if: '!cancelled() && env.CPU != '''''
         with:
