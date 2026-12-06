@@ -37,6 +37,7 @@ jobs:
       - name: Track original input in pure Arb
         if: steps.build.outcome == 'success'
         run: |
+          export ARB_ONE_STEP="$PWD/results/frozen.txt"
           invalid=0
           for mode in arb; do
             status=0
