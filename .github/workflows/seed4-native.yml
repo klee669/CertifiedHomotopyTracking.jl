@@ -12,6 +12,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
+      ONLY_M: '7'
+      ONLY_SEED: '1'
+      CASE_BUDGET: '300'
       JULIA_NUM_THREADS: '1'
       OPENBLAS_NUM_THREADS: '1'
       RUSTFLAGS: '-Ctarget-cpu=native'
@@ -64,11 +67,6 @@ jobs:
       - name: Run seed and exponent matrix
         run: |
           taskset -c "$CPU" julia --project=. benchmark/row/surface_sweep.jl 2>&1 | tee results/julia.log
-      - name: Replay Mac Jacobian on Linux
-        if: '!cancelled()'
-        run: |
-          mkdir -p results/platform
-          taskset -c "$CPU" julia --project=. benchmark/row/platform_diag.jl "$PWD/results/platform" "$PWD/benchmark/row/mac/tube.jl" 2>&1 | tee results/platform.log
       - uses: actions/upload-artifact@v4
         if: '!cancelled()'
         with:

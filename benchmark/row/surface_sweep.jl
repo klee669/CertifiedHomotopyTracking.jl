@@ -6,10 +6,12 @@ function sweep()
     cc=AcbField(53)
     start=cc.([1,0,1,.25]); v=[x,y,z,l]; p=[a,b,d]; s=x^2+y^2
     for m in (3,5,7)
+        haskey(ENV,"ONLY_M") && m!=parse(Int,ENV["ONLY_M"]) && continue
         F=[2*(x-a)-2m*l*s^(m-1)*x,2*(y-b)-2m*l*s^(m-1)*y,2*(z-d)+4l*z^3,z^4-s^m]
         compiled=Reuse.compile_edge_homotopy(F,v,p)
         for line in eachline(joinpath(@__DIR__,"mac","targets.csv"))
             ss=split(line,",");seed=parse(Int,ss[1])
+            haskey(ENV,"ONLY_SEED") && seed!=parse(Int,ENV["ONLY_SEED"]) && continue
             function rational(q)
                 num,den=split(q,"/"); parse(BigInt,num)//parse(BigInt,den)
             end
@@ -26,7 +28,7 @@ function sweep()
             solve(1/128)
             for rep=1:2
                 GC.gc();hits[]=0
-                tic=time_ns();deadline[]=tic+90_000_000_000
+                tic=time_ns();deadline[]=tic+parse(Int,get(ENV,"CASE_BUDGET","90"))*1_000_000_000
                 res=try solve(1.) catch e; e isa Budget || rethrow(); nothing end
                 sec=(time_ns()-tic)/1e9
                 if isnothing(res)
