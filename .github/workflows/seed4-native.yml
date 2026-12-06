@@ -4,75 +4,78 @@ on:
     branches: [codex/seed4-native-comparison]
 permissions:
   contents: read
+defaults:
+  run:
+    shell: bash
 jobs:
   compare:
     runs-on: ubuntu-24.04
-    timeout-minutes: 80
+    timeout-minutes: 65
     env:
       JULIA_NUM_THREADS: '1'
       OPENBLAS_NUM_THREADS: '1'
       RUSTFLAGS: '-Ctarget-cpu=native'
+      JULIA_PKG_PRECOMPILE_AUTO: '0'
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Check AVX2 and select one allowed CPU
+      - name: Pin both programs
         run: |
           mkdir results
           lscpu > results/cpu.txt
           grep -qw avx2 /proc/cpuinfo
-          echo "CPU=$(python3 -c 'import os; print(min(os.sched_getaffinity(0)))')" >> "$GITHUB_ENV"
-      - name: Build pinned algpath
-        id: build
+          cpu=$(python3 -c 'import os; print(min(os.sched_getaffinity(0)))')
+          echo "CPU=$cpu" >> "$GITHUB_ENV"
+          echo "$cpu" > results/core.txt
+      - name: Build original algpath and clock-only variant
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y libgmp-dev libmpfr-dev autoconf automake libtool libclang-dev
           git clone https://gitlab.inria.fr/numag/algpath.git "$RUNNER_TEMP/algpath"
           cd "$RUNNER_TEMP/algpath"
           git checkout --detach af0f7d891710f9ac097fefc7138b34198f4365a9
-          rustc -V | tee "$GITHUB_WORKSPACE/results/rust.txt"
           cargo build --release
-          cp Cargo.lock "$GITHUB_WORKSPACE/results/"
-      - name: Track original input in pure Arb
-        if: steps.build.outcome == 'success'
-        run: |
-          export ARB_ONE_STEP="$PWD/results/frozen.txt"
-          invalid=0
-          for mode in arb; do
-            status=0
-            /usr/bin/time -p taskset -c "$CPU" timeout -k 3s 90s "$RUNNER_TEMP/algpath/target/release/algpath" \
-              --jobs 1 --stats --arithmetic "$mode" benchmark/fixtures/algpath_seed4_m5.json > "results/$mode.log" 2>&1 || status=$?
-            echo "exit=$status" >> "results/$mode.log"
-            grep -v '^ARBSTEP,' "results/$mode.log"
-            if [[ $status == 0 ]]; then
-              grep '^{' "results/$mode.log" | jq -se 'any(.[]; .failures == 0 and (.steplist | length) == 1)' || invalid=1
-            elif [[ $status != 124 ]]; then
-              invalid=1
-            fi
-          done
-          exit "$invalid"
-      - name: Profile pure Arb phases and glibc allocations
-        run: |
-          cd "$RUNNER_TEMP/algpath"
+          cp target/release/algpath "$RUNNER_TEMP/original"
           git apply "$GITHUB_WORKSPACE/benchmark/algpath_stage.patch"
-          gcc -shared -fPIC -O2 "$GITHUB_WORKSPACE/benchmark/stage_malloc.c" -o "$RUNNER_TEMP/libstagealloc.so"
-          export LIBRARY_PATH="$RUNNER_TEMP" LD_LIBRARY_PATH="$RUNNER_TEMP"
+          sed -i '/^#\[link(name="stagealloc")\]/d;/^extern "C" {fn stage_counts/d;s/^fn counts().*/fn counts()->(u64,u64){(0,0)}/' src/traits/track.rs
           cargo build --release
-          cd "$GITHUB_WORKSPACE"
-          taskset -c "$CPU" env LD_PRELOAD="$RUNNER_TEMP/libstagealloc.so" "$RUNNER_TEMP/algpath/target/release/algpath" --jobs 1 --stats --arithmetic arb benchmark/fixtures/algpath_seed4_m5.json > results/rust-profile.log 2>&1
-          grep '^{' results/rust-profile.log | jq -se 'any(.[]; .failures == 0 and .steplist == [21346])'
+      - name: Run algpath pure Arb
+        run: |
+          for rep in 1 2 3; do
+            for mode in plain time; do
+              exe="$RUNNER_TEMP/original"
+              if [[ $mode == time ]]; then exe="$RUNNER_TEMP/algpath/target/release/algpath"; fi
+              log=results/rust-$mode-$rep.log
+              taskset -c "$CPU" "$exe" --jobs 1 --stats --arithmetic arb benchmark/fixtures/algpath_seed4_m5.json > "$log" 2>&1
+              grep '^{' "$log" | jq -se 'any(.[]; .failures == 0 and .steplist == [21346])'
+            done
+          done
       - uses: julia-actions/setup-julia@v2
         with:
           version: '1.12.6'
       - name: Instantiate Julia environment
         run: |
           for attempt in 1 2 3; do
-            julia --project=. -e 'using Pkg; Pkg.instantiate()' && exit 0
+            julia --project=. -e 'using Pkg; Pkg.instantiate(;allow_autoprecomp=false)' && exit 0
             sleep 10
           done
           exit 1
-      - name: Compare the two evaluators on the same CPU
-        run: taskset -c "$CPU" julia --project=. benchmark/stage_profile.jl 2>&1 | tee results/julia.log
+      - name: Load tracking package
+        run: |
+          if julia --project=. -e 'using CertifiedHomotopyTracking'; then
+            echo full-package > results/load-mode.txt
+          else
+            # GAP is only used for permutation groups after multi-path monodromy.
+            sed -i '/^@reexport using GAP$/d' src/CertifiedHomotopyTracking.jl
+            sed -i '/^# GAP Integration$/,/^# Helper Functions$/d' src/monodromy.jl
+            julia --project=. -e 'using CertifiedHomotopyTracking'
+            echo without-unused-GAP > results/load-mode.txt
+          fi
+      - name: Run CSE and streamed rows
+        run: |
+          taskset -c "$CPU" julia --project=. benchmark/row/native.jl 2>&1 | tee results/julia.log
+          test "$(grep -c '^ROW,' results/julia.log)" = 6
       - uses: actions/upload-artifact@v4
         if: '!cancelled()'
         with:
