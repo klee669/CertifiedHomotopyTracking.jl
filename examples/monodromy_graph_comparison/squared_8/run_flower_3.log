@@ -1,0 +1,502 @@
+[ Info: Tracking Edge (1 -> 2): 1 new paths to track.
+[ Info: Status (Edge 1 done): Correspondences => [1, 0, 0, 0, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (2 -> 3): 1 new paths to track.
+[ Info: Status (Edge 2 done): Correspondences => [1, 1, 0, 0, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (3 -> 1): 1 new paths to track.
+[ Info: Tracking Edge (1 -> 3): 1 new paths to track.
+[ Info: Status (Edge 3 done): Correspondences => [1, 1, 2, 0, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (1 -> 4): 2 new paths to track.
+[ Info: Status (Edge 4 done): Correspondences => [1, 1, 2, 2, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (4 -> 5): 2 new paths to track.
+[ Info: Status (Edge 5 done): Correspondences => [1, 1, 2, 2, 2, 0, 0, 0, 0]
+[ Info: Tracking Edge (5 -> 1): 2 new paths to track.
+[ Info: Tracking Edge (1 -> 5): 2 new paths to track.
+[ Info: Status (Edge 6 done): Correspondences => [1, 1, 2, 2, 2, 4, 0, 0, 0]
+[ Info: Tracking Edge (1 -> 6): 4 new paths to track.
+[ Info: Status (Edge 7 done): Correspondences => [1, 1, 2, 2, 2, 4, 4, 0, 0]
+[ Info: Tracking Edge (6 -> 7): 4 new paths to track.
+[ Info: Status (Edge 8 done): Correspondences => [1, 1, 2, 2, 2, 4, 4, 4, 0]
+[ Info: Tracking Edge (7 -> 1): 4 new paths to track.
+[ Info: Tracking Edge (1 -> 7): 2 new paths to track.
+[ Info: Status (Edge 9 done): Correspondences => [1, 1, 2, 2, 2, 4, 4, 4, 6]
+[ Info: Tracking Edge (1 -> 2): 5 new paths to track.
+[ Info: Status (Edge 1 done): Correspondences => [6, 1, 2, 2, 2, 4, 4, 4, 6]
+[ Info: Tracking Edge (2 -> 3): 5 new paths to track.
+[ Info: Status (Edge 2 done): Correspondences => [6, 6, 2, 2, 2, 4, 4, 4, 6]
+[ Info: Tracking Edge (3 -> 1): 4 new paths to track.
+[ Info: Tracking Edge (1 -> 3): 1 new paths to track.
+[ Info: Status (Edge 3 done): Correspondences => [6, 6, 7, 2, 2, 4, 4, 4, 6]
+[ Info: Tracking Edge (1 -> 4): 5 new paths to track.
+[ Info: Status (Edge 4 done): Correspondences => [6, 6, 7, 7, 2, 4, 4, 4, 6]
+[ Info: Tracking Edge (4 -> 5): 5 new paths to track.
+[ Info: Status (Edge 5 done): Correspondences => [6, 6, 7, 7, 7, 4, 4, 4, 6]
+[ Info: Tracking Edge (5 -> 1): 3 new paths to track.
+[ Info: Tracking Edge (1 -> 5): 1 new paths to track.
+[ Info: Status (Edge 6 done): Correspondences => [6, 6, 7, 7, 7, 8, 4, 4, 6]
+[ Info: Tracking Edge (1 -> 6): 4 new paths to track.
+[ Info: Status (Edge 7 done): Correspondences => [6, 6, 7, 7, 7, 8, 8, 4, 6]
+[ Info: Tracking Edge (6 -> 7): 4 new paths to track.
+[ Info: Status (Edge 8 done): Correspondences => [6, 6, 7, 7, 7, 8, 8, 8, 6]
+[ Info: Tracking Edge (7 -> 1): 2 new paths to track.
+[ Info: Status (Edge 9 done): Correspondences => [6, 6, 7, 7, 7, 8, 8, 8, 8]
+[ Info: Tracking Edge (1 -> 2): 2 new paths to track.
+[ Info: Status (Edge 1 done): Correspondences => [8, 6, 7, 7, 7, 8, 8, 8, 8]
+[ Info: Tracking Edge (2 -> 3): 2 new paths to track.
+[ Info: Status (Edge 2 done): Correspondences => [8, 8, 7, 7, 7, 8, 8, 8, 8]
+[ Info: Tracking Edge (3 -> 1): 1 new paths to track.
+[ Info: Status (Edge 3 done): Correspondences => [8, 8, 8, 7, 7, 8, 8, 8, 8]
+[ Info: Tracking Edge (1 -> 4): 1 new paths to track.
+[ Info: Status (Edge 4 done): Correspondences => [8, 8, 8, 8, 7, 8, 8, 8, 8]
+[ Info: Tracking Edge (4 -> 5): 1 new paths to track.
+[ Info: Status (Edge 5 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Status (Edge 6 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Status (Edge 7 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Status (Edge 8 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Status (Edge 9 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Tracking Edge (1 -> 2): 1 new paths to track.
+[ Info: Status (Edge 1 done): Correspondences => [1, 0, 0, 0, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (2 -> 3): 1 new paths to track.
+[ Info: Status (Edge 2 done): Correspondences => [1, 1, 0, 0, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (3 -> 1): 1 new paths to track.
+[ Info: Tracking Edge (1 -> 3): 1 new paths to track.
+[ Info: Status (Edge 3 done): Correspondences => [1, 1, 2, 0, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (1 -> 4): 2 new paths to track.
+[ Info: Status (Edge 4 done): Correspondences => [1, 1, 2, 2, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (4 -> 5): 2 new paths to track.
+[ Info: Status (Edge 5 done): Correspondences => [1, 1, 2, 2, 2, 0, 0, 0, 0]
+[ Info: Tracking Edge (5 -> 1): 2 new paths to track.
+[ Info: Tracking Edge (1 -> 5): 2 new paths to track.
+[ Info: Status (Edge 6 done): Correspondences => [1, 1, 2, 2, 2, 4, 0, 0, 0]
+[ Info: Tracking Edge (1 -> 6): 4 new paths to track.
+[ Info: Status (Edge 7 done): Correspondences => [1, 1, 2, 2, 2, 4, 4, 0, 0]
+[ Info: Tracking Edge (6 -> 7): 4 new paths to track.
+[ Info: Status (Edge 8 done): Correspondences => [1, 1, 2, 2, 2, 4, 4, 4, 0]
+[ Info: Tracking Edge (7 -> 1): 4 new paths to track.
+[ Info: Tracking Edge (1 -> 7): 2 new paths to track.
+[ Info: Status (Edge 9 done): Correspondences => [1, 1, 2, 2, 2, 4, 4, 4, 6]
+[ Info: Tracking Edge (1 -> 2): 5 new paths to track.
+[ Info: Status (Edge 1 done): Correspondences => [6, 1, 2, 2, 2, 4, 4, 4, 6]
+[ Info: Tracking Edge (2 -> 3): 5 new paths to track.
+[ Info: Tracking Edge (3 -> 2): 1 new paths to track.
+[ Info: Status (Edge 2 done): Correspondences => [6, 7, 2, 2, 2, 4, 4, 4, 6]
+[ Info: Tracking Edge (3 -> 1): 5 new paths to track.
+[ Info: Tracking Edge (1 -> 3): 1 new paths to track.
+[ Info: Status (Edge 3 done): Correspondences => [6, 7, 8, 2, 2, 4, 4, 4, 6]
+[ Info: Tracking Edge (1 -> 4): 6 new paths to track.
+[ Info: Status (Edge 4 done): Correspondences => [6, 7, 8, 8, 2, 4, 4, 4, 6]
+[ Info: Tracking Edge (4 -> 5): 6 new paths to track.
+[ Info: Status (Edge 5 done): Correspondences => [6, 7, 8, 8, 8, 4, 4, 4, 6]
+[ Info: Tracking Edge (5 -> 1): 4 new paths to track.
+[ Info: Status (Edge 6 done): Correspondences => [6, 7, 8, 8, 8, 8, 4, 4, 6]
+[ Info: Tracking Edge (1 -> 6): 4 new paths to track.
+[ Info: Status (Edge 7 done): Correspondences => [6, 7, 8, 8, 8, 8, 8, 4, 6]
+[ Info: Tracking Edge (6 -> 7): 4 new paths to track.
+[ Info: Status (Edge 8 done): Correspondences => [6, 7, 8, 8, 8, 8, 8, 8, 6]
+[ Info: Tracking Edge (7 -> 1): 2 new paths to track.
+[ Info: Status (Edge 9 done): Correspondences => [6, 7, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Tracking Edge (1 -> 2): 2 new paths to track.
+[ Info: Status (Edge 1 done): Correspondences => [8, 7, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Tracking Edge (2 -> 3): 1 new paths to track.
+[ Info: Status (Edge 2 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Status (Edge 3 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Status (Edge 4 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Status (Edge 5 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Status (Edge 6 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Status (Edge 7 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Status (Edge 8 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Status (Edge 9 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Tracking Edge (1 -> 2): 1 new paths to track.
+[ Info: Status (Edge 1 done): Correspondences => [1, 0, 0, 0, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (2 -> 3): 1 new paths to track.
+[ Info: Status (Edge 2 done): Correspondences => [1, 1, 0, 0, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (3 -> 1): 1 new paths to track.
+[ Info: Tracking Edge (1 -> 3): 1 new paths to track.
+[ Info: Status (Edge 3 done): Correspondences => [1, 1, 2, 0, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (1 -> 4): 2 new paths to track.
+[ Info: Status (Edge 4 done): Correspondences => [1, 1, 2, 2, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (4 -> 5): 2 new paths to track.
+[ Info: Status (Edge 5 done): Correspondences => [1, 1, 2, 2, 2, 0, 0, 0, 0]
+[ Info: Tracking Edge (5 -> 1): 2 new paths to track.
+[ Info: Tracking Edge (1 -> 5): 2 new paths to track.
+[ Info: Status (Edge 6 done): Correspondences => [1, 1, 2, 2, 2, 4, 0, 0, 0]
+[ Info: Tracking Edge (1 -> 6): 4 new paths to track.
+[ Info: Status (Edge 7 done): Correspondences => [1, 1, 2, 2, 2, 4, 4, 0, 0]
+[ Info: Tracking Edge (6 -> 7): 4 new paths to track.
+[ Info: Status (Edge 8 done): Correspondences => [1, 1, 2, 2, 2, 4, 4, 4, 0]
+[ Info: Tracking Edge (7 -> 1): 4 new paths to track.
+[ Info: Tracking Edge (1 -> 7): 2 new paths to track.
+[ Info: Status (Edge 9 done): Correspondences => [1, 1, 2, 2, 2, 4, 4, 4, 6]
+[ Info: Tracking Edge (1 -> 2): 5 new paths to track.
+[ Info: Status (Edge 1 done): Correspondences => [6, 1, 2, 2, 2, 4, 4, 4, 6]
+[ Info: Tracking Edge (2 -> 3): 5 new paths to track.
+[ Info: Status (Edge 2 done): Correspondences => [6, 6, 2, 2, 2, 4, 4, 4, 6]
+[ Info: Tracking Edge (3 -> 1): 4 new paths to track.
+[ Info: Tracking Edge (1 -> 3): 2 new paths to track.
+[ Info: Status (Edge 3 done): Correspondences => [6, 6, 8, 2, 2, 4, 4, 4, 6]
+[ Info: Tracking Edge (1 -> 4): 6 new paths to track.
+[ Info: Status (Edge 4 done): Correspondences => [6, 6, 8, 8, 2, 4, 4, 4, 6]
+[ Info: Tracking Edge (4 -> 5): 6 new paths to track.
+[ Info: Status (Edge 5 done): Correspondences => [6, 6, 8, 8, 8, 4, 4, 4, 6]
+[ Info: Tracking Edge (5 -> 1): 4 new paths to track.
+[ Info: Status (Edge 6 done): Correspondences => [6, 6, 8, 8, 8, 8, 4, 4, 6]
+[ Info: Tracking Edge (1 -> 6): 4 new paths to track.
+[ Info: Status (Edge 7 done): Correspondences => [6, 6, 8, 8, 8, 8, 8, 4, 6]
+[ Info: Tracking Edge (6 -> 7): 4 new paths to track.
+[ Info: Status (Edge 8 done): Correspondences => [6, 6, 8, 8, 8, 8, 8, 8, 6]
+[ Info: Tracking Edge (7 -> 1): 2 new paths to track.
+[ Info: Status (Edge 9 done): Correspondences => [6, 6, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Tracking Edge (1 -> 2): 2 new paths to track.
+[ Info: Status (Edge 1 done): Correspondences => [8, 6, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Tracking Edge (2 -> 3): 2 new paths to track.
+[ Info: Status (Edge 2 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Status (Edge 3 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Status (Edge 4 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Status (Edge 5 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Status (Edge 6 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Status (Edge 7 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Status (Edge 8 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Status (Edge 9 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Tracking Edge (1 -> 2): 1 new paths to track.
+[ Info: Status (Edge 1 done): Correspondences => [1, 0, 0, 0, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (2 -> 3): 1 new paths to track.
+[ Info: Status (Edge 2 done): Correspondences => [1, 1, 0, 0, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (3 -> 1): 1 new paths to track.
+[ Info: Tracking Edge (1 -> 3): 1 new paths to track.
+[ Info: Status (Edge 3 done): Correspondences => [1, 1, 2, 0, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (1 -> 4): 2 new paths to track.
+[ Info: Status (Edge 4 done): Correspondences => [1, 1, 2, 2, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (4 -> 5): 2 new paths to track.
+[ Info: Status (Edge 5 done): Correspondences => [1, 1, 2, 2, 2, 0, 0, 0, 0]
+[ Info: Tracking Edge (5 -> 1): 2 new paths to track.
+[ Info: Tracking Edge (1 -> 5): 2 new paths to track.
+[ Info: Status (Edge 6 done): Correspondences => [1, 1, 2, 2, 2, 4, 0, 0, 0]
+[ Info: Tracking Edge (1 -> 6): 4 new paths to track.
+[ Info: Status (Edge 7 done): Correspondences => [1, 1, 2, 2, 2, 4, 4, 0, 0]
+[ Info: Tracking Edge (6 -> 7): 4 new paths to track.
+[ Info: Status (Edge 8 done): Correspondences => [1, 1, 2, 2, 2, 4, 4, 4, 0]
+[ Info: Tracking Edge (7 -> 1): 4 new paths to track.
+[ Info: Status (Edge 9 done): Correspondences => [1, 1, 2, 2, 2, 4, 4, 4, 4]
+[ Info: Tracking Edge (1 -> 2): 3 new paths to track.
+[ Info: Status (Edge 1 done): Correspondences => [4, 1, 2, 2, 2, 4, 4, 4, 4]
+[ Info: Tracking Edge (2 -> 3): 3 new paths to track.
+[ Info: Tracking Edge (3 -> 2): 1 new paths to track.
+[ Info: Status (Edge 2 done): Correspondences => [4, 5, 2, 2, 2, 4, 4, 4, 4]
+[ Info: Tracking Edge (3 -> 1): 3 new paths to track.
+[ Info: Tracking Edge (1 -> 3): 1 new paths to track.
+[ Info: Status (Edge 3 done): Correspondences => [4, 5, 6, 2, 2, 4, 4, 4, 4]
+[ Info: Tracking Edge (1 -> 4): 4 new paths to track.
+[ Info: Status (Edge 4 done): Correspondences => [4, 5, 6, 6, 2, 4, 4, 4, 4]
+[ Info: Tracking Edge (4 -> 5): 4 new paths to track.
+[ Info: Status (Edge 5 done): Correspondences => [4, 5, 6, 6, 6, 4, 4, 4, 4]
+[ Info: Tracking Edge (5 -> 1): 2 new paths to track.
+[ Info: Tracking Edge (1 -> 5): 1 new paths to track.
+[ Info: Status (Edge 6 done): Correspondences => [4, 5, 6, 6, 6, 7, 4, 4, 4]
+[ Info: Tracking Edge (1 -> 6): 3 new paths to track.
+[ Info: Status (Edge 7 done): Correspondences => [4, 5, 6, 6, 6, 7, 7, 4, 4]
+[ Info: Tracking Edge (6 -> 7): 3 new paths to track.
+[ Info: Status (Edge 8 done): Correspondences => [4, 5, 6, 6, 6, 7, 7, 7, 4]
+[ Info: Tracking Edge (7 -> 1): 3 new paths to track.
+[ Info: Tracking Edge (1 -> 7): 1 new paths to track.
+[ Info: Status (Edge 9 done): Correspondences => [4, 5, 6, 6, 6, 7, 7, 7, 8]
+[ Info: Tracking Edge (1 -> 2): 4 new paths to track.
+[ Info: Status (Edge 1 done): Correspondences => [8, 5, 6, 6, 6, 7, 7, 7, 8]
+[ Info: Tracking Edge (2 -> 3): 3 new paths to track.
+[ Info: Status (Edge 2 done): Correspondences => [8, 8, 6, 6, 6, 7, 7, 7, 8]
+[ Info: Tracking Edge (3 -> 1): 2 new paths to track.
+[ Info: Status (Edge 3 done): Correspondences => [8, 8, 8, 6, 6, 7, 7, 7, 8]
+[ Info: Tracking Edge (1 -> 4): 2 new paths to track.
+[ Info: Status (Edge 4 done): Correspondences => [8, 8, 8, 8, 6, 7, 7, 7, 8]
+[ Info: Tracking Edge (4 -> 5): 2 new paths to track.
+[ Info: Status (Edge 5 done): Correspondences => [8, 8, 8, 8, 8, 7, 7, 7, 8]
+[ Info: Tracking Edge (5 -> 1): 1 new paths to track.
+[ Info: Status (Edge 6 done): Correspondences => [8, 8, 8, 8, 8, 8, 7, 7, 8]
+[ Info: Tracking Edge (1 -> 6): 1 new paths to track.
+[ Info: Status (Edge 7 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 7, 8]
+[ Info: Tracking Edge (6 -> 7): 1 new paths to track.
+[ Info: Status (Edge 8 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Status (Edge 9 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Tracking Edge (1 -> 2): 1 new paths to track.
+[ Info: Status (Edge 1 done): Correspondences => [1, 0, 0, 0, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (2 -> 3): 1 new paths to track.
+[ Info: Status (Edge 2 done): Correspondences => [1, 1, 0, 0, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (3 -> 1): 1 new paths to track.
+[ Info: Tracking Edge (1 -> 3): 1 new paths to track.
+[ Info: Status (Edge 3 done): Correspondences => [1, 1, 2, 0, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (1 -> 4): 2 new paths to track.
+[ Info: Status (Edge 4 done): Correspondences => [1, 1, 2, 2, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (4 -> 5): 2 new paths to track.
+[ Info: Status (Edge 5 done): Correspondences => [1, 1, 2, 2, 2, 0, 0, 0, 0]
+[ Info: Tracking Edge (5 -> 1): 2 new paths to track.
+[ Info: Tracking Edge (1 -> 5): 1 new paths to track.
+[ Info: Status (Edge 6 done): Correspondences => [1, 1, 2, 2, 2, 3, 0, 0, 0]
+[ Info: Tracking Edge (1 -> 6): 3 new paths to track.
+[ Info: Status (Edge 7 done): Correspondences => [1, 1, 2, 2, 2, 3, 3, 0, 0]
+[ Info: Tracking Edge (6 -> 7): 3 new paths to track.
+[ Info: Status (Edge 8 done): Correspondences => [1, 1, 2, 2, 2, 3, 3, 3, 0]
+[ Info: Tracking Edge (7 -> 1): 3 new paths to track.
+[ Info: Tracking Edge (1 -> 7): 2 new paths to track.
+[ Info: Status (Edge 9 done): Correspondences => [1, 1, 2, 2, 2, 3, 3, 3, 5]
+[ Info: Tracking Edge (1 -> 2): 4 new paths to track.
+[ Info: Status (Edge 1 done): Correspondences => [5, 1, 2, 2, 2, 3, 3, 3, 5]
+[ Info: Tracking Edge (2 -> 3): 4 new paths to track.
+[ Info: Status (Edge 2 done): Correspondences => [5, 5, 2, 2, 2, 3, 3, 3, 5]
+[ Info: Tracking Edge (3 -> 1): 3 new paths to track.
+[ Info: Tracking Edge (1 -> 3): 1 new paths to track.
+[ Info: Status (Edge 3 done): Correspondences => [5, 5, 6, 2, 2, 3, 3, 3, 5]
+[ Info: Tracking Edge (1 -> 4): 4 new paths to track.
+[ Info: Status (Edge 4 done): Correspondences => [5, 5, 6, 6, 2, 3, 3, 3, 5]
+[ Info: Tracking Edge (4 -> 5): 4 new paths to track.
+[ Info: Status (Edge 5 done): Correspondences => [5, 5, 6, 6, 6, 3, 3, 3, 5]
+[ Info: Tracking Edge (5 -> 1): 3 new paths to track.
+[ Info: Tracking Edge (1 -> 5): 1 new paths to track.
+[ Info: Status (Edge 6 done): Correspondences => [5, 5, 6, 6, 6, 7, 3, 3, 5]
+[ Info: Tracking Edge (1 -> 6): 4 new paths to track.
+[ Info: Status (Edge 7 done): Correspondences => [5, 5, 6, 6, 6, 7, 7, 3, 5]
+[ Info: Tracking Edge (6 -> 7): 4 new paths to track.
+[ Info: Tracking Edge (7 -> 6): 1 new paths to track.
+[ Info: Status (Edge 8 done): Correspondences => [5, 5, 6, 6, 6, 7, 7, 8, 5]
+[ Info: Tracking Edge (7 -> 1): 3 new paths to track.
+[ Info: Status (Edge 9 done): Correspondences => [5, 5, 6, 6, 6, 7, 7, 8, 8]
+[ Info: Tracking Edge (1 -> 2): 3 new paths to track.
+[ Info: Status (Edge 1 done): Correspondences => [8, 5, 6, 6, 6, 7, 7, 8, 8]
+[ Info: Tracking Edge (2 -> 3): 3 new paths to track.
+[ Info: Status (Edge 2 done): Correspondences => [8, 8, 6, 6, 6, 7, 7, 8, 8]
+[ Info: Tracking Edge (3 -> 1): 2 new paths to track.
+[ Info: Status (Edge 3 done): Correspondences => [8, 8, 8, 6, 6, 7, 7, 8, 8]
+[ Info: Tracking Edge (1 -> 4): 2 new paths to track.
+[ Info: Status (Edge 4 done): Correspondences => [8, 8, 8, 8, 6, 7, 7, 8, 8]
+[ Info: Tracking Edge (4 -> 5): 2 new paths to track.
+[ Info: Status (Edge 5 done): Correspondences => [8, 8, 8, 8, 8, 7, 7, 8, 8]
+[ Info: Tracking Edge (5 -> 1): 1 new paths to track.
+[ Info: Status (Edge 6 done): Correspondences => [8, 8, 8, 8, 8, 8, 7, 8, 8]
+[ Info: Tracking Edge (1 -> 6): 1 new paths to track.
+[ Info: Status (Edge 7 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Status (Edge 8 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Status (Edge 9 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Tracking Edge (1 -> 2): 1 new paths to track.
+[ Info: Status (Edge 1 done): Correspondences => [1, 0, 0, 0, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (2 -> 3): 1 new paths to track.
+[ Info: Status (Edge 2 done): Correspondences => [1, 1, 0, 0, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (3 -> 1): 1 new paths to track.
+[ Info: Status (Edge 3 done): Correspondences => [1, 1, 1, 0, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (1 -> 4): 1 new paths to track.
+[ Info: Status (Edge 4 done): Correspondences => [1, 1, 1, 1, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (4 -> 5): 1 new paths to track.
+[ Info: Status (Edge 5 done): Correspondences => [1, 1, 1, 1, 1, 0, 0, 0, 0]
+[ Info: Tracking Edge (5 -> 1): 1 new paths to track.
+[ Info: Tracking Edge (1 -> 5): 1 new paths to track.
+[ Info: Status (Edge 6 done): Correspondences => [1, 1, 1, 1, 1, 2, 0, 0, 0]
+[ Info: Tracking Edge (1 -> 6): 2 new paths to track.
+[ Info: Status (Edge 7 done): Correspondences => [1, 1, 1, 1, 1, 2, 2, 0, 0]
+[ Info: Tracking Edge (6 -> 7): 2 new paths to track.
+[ Info: Status (Edge 8 done): Correspondences => [1, 1, 1, 1, 1, 2, 2, 2, 0]
+[ Info: Tracking Edge (7 -> 1): 2 new paths to track.
+[ Info: Tracking Edge (1 -> 7): 2 new paths to track.
+[ Info: Status (Edge 9 done): Correspondences => [1, 1, 1, 1, 1, 2, 2, 2, 4]
+[ Info: Tracking Edge (1 -> 2): 3 new paths to track.
+[ Info: Status (Edge 1 done): Correspondences => [4, 1, 1, 1, 1, 2, 2, 2, 4]
+[ Info: Tracking Edge (2 -> 3): 3 new paths to track.
+[ Info: Status (Edge 2 done): Correspondences => [4, 4, 1, 1, 1, 2, 2, 2, 4]
+[ Info: Tracking Edge (3 -> 1): 3 new paths to track.
+[ Info: Status (Edge 3 done): Correspondences => [4, 4, 4, 1, 1, 2, 2, 2, 4]
+[ Info: Tracking Edge (1 -> 4): 3 new paths to track.
+[ Info: Status (Edge 4 done): Correspondences => [4, 4, 4, 4, 1, 2, 2, 2, 4]
+[ Info: Tracking Edge (4 -> 5): 3 new paths to track.
+[ Info: Tracking Edge (5 -> 4): 1 new paths to track.
+[ Info: Status (Edge 5 done): Correspondences => [4, 4, 4, 4, 5, 2, 2, 2, 4]
+[ Info: Tracking Edge (5 -> 1): 3 new paths to track.
+[ Info: Status (Edge 6 done): Correspondences => [4, 4, 4, 4, 5, 5, 2, 2, 4]
+[ Info: Tracking Edge (1 -> 6): 3 new paths to track.
+[ Info: Status (Edge 7 done): Correspondences => [4, 4, 4, 4, 5, 5, 5, 2, 4]
+[ Info: Tracking Edge (6 -> 7): 3 new paths to track.
+[ Info: Tracking Edge (7 -> 6): 1 new paths to track.
+[ Info: Status (Edge 8 done): Correspondences => [4, 4, 4, 4, 5, 5, 5, 6, 4]
+[ Info: Tracking Edge (7 -> 1): 2 new paths to track.
+[ Info: Tracking Edge (1 -> 7): 1 new paths to track.
+[ Info: Status (Edge 9 done): Correspondences => [4, 4, 4, 4, 5, 5, 5, 6, 7]
+[ Info: Tracking Edge (1 -> 2): 3 new paths to track.
+[ Info: Status (Edge 1 done): Correspondences => [7, 4, 4, 4, 5, 5, 5, 6, 7]
+[ Info: Tracking Edge (2 -> 3): 3 new paths to track.
+[ Info: Status (Edge 2 done): Correspondences => [7, 7, 4, 4, 5, 5, 5, 6, 7]
+[ Info: Tracking Edge (3 -> 1): 3 new paths to track.
+[ Info: Status (Edge 3 done): Correspondences => [7, 7, 7, 4, 5, 5, 5, 6, 7]
+[ Info: Tracking Edge (1 -> 4): 3 new paths to track.
+[ Info: Status (Edge 4 done): Correspondences => [7, 7, 7, 7, 5, 5, 5, 6, 7]
+[ Info: Tracking Edge (4 -> 5): 2 new paths to track.
+[ Info: Status (Edge 5 done): Correspondences => [7, 7, 7, 7, 7, 5, 5, 6, 7]
+[ Info: Tracking Edge (5 -> 1): 2 new paths to track.
+[ Info: Tracking Edge (1 -> 5): 1 new paths to track.
+[ Info: Status (Edge 6 done): Correspondences => [7, 7, 7, 7, 7, 8, 5, 6, 7]
+[ Info: Tracking Edge (1 -> 6): 3 new paths to track.
+[ Info: Status (Edge 7 done): Correspondences => [7, 7, 7, 7, 7, 8, 8, 6, 7]
+[ Info: Tracking Edge (6 -> 7): 2 new paths to track.
+[ Info: Status (Edge 8 done): Correspondences => [7, 7, 7, 7, 7, 8, 8, 8, 7]
+[ Info: Tracking Edge (7 -> 1): 1 new paths to track.
+[ Info: Status (Edge 9 done): Correspondences => [7, 7, 7, 7, 7, 8, 8, 8, 8]
+[ Info: Tracking Edge (1 -> 2): 1 new paths to track.
+[ Info: Status (Edge 1 done): Correspondences => [8, 7, 7, 7, 7, 8, 8, 8, 8]
+[ Info: Tracking Edge (2 -> 3): 1 new paths to track.
+[ Info: Status (Edge 2 done): Correspondences => [8, 8, 7, 7, 7, 8, 8, 8, 8]
+[ Info: Tracking Edge (3 -> 1): 1 new paths to track.
+[ Info: Status (Edge 3 done): Correspondences => [8, 8, 8, 7, 7, 8, 8, 8, 8]
+[ Info: Tracking Edge (1 -> 4): 1 new paths to track.
+[ Info: Status (Edge 4 done): Correspondences => [8, 8, 8, 8, 7, 8, 8, 8, 8]
+[ Info: Tracking Edge (4 -> 5): 1 new paths to track.
+[ Info: Status (Edge 5 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Status (Edge 6 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Status (Edge 7 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Status (Edge 8 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Status (Edge 9 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Tracking Edge (1 -> 2): 1 new paths to track.
+[ Info: Status (Edge 1 done): Correspondences => [1, 0, 0, 0, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (2 -> 3): 1 new paths to track.
+[ Info: Status (Edge 2 done): Correspondences => [1, 1, 0, 0, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (3 -> 1): 1 new paths to track.
+[ Info: Status (Edge 3 done): Correspondences => [1, 1, 1, 0, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (1 -> 4): 1 new paths to track.
+[ Info: Status (Edge 4 done): Correspondences => [1, 1, 1, 1, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (4 -> 5): 1 new paths to track.
+[ Info: Status (Edge 5 done): Correspondences => [1, 1, 1, 1, 1, 0, 0, 0, 0]
+[ Info: Tracking Edge (5 -> 1): 1 new paths to track.
+[ Info: Tracking Edge (1 -> 5): 1 new paths to track.
+[ Info: Status (Edge 6 done): Correspondences => [1, 1, 1, 1, 1, 2, 0, 0, 0]
+[ Info: Tracking Edge (1 -> 6): 2 new paths to track.
+[ Info: Status (Edge 7 done): Correspondences => [1, 1, 1, 1, 1, 2, 2, 0, 0]
+[ Info: Tracking Edge (6 -> 7): 2 new paths to track.
+[ Info: Status (Edge 8 done): Correspondences => [1, 1, 1, 1, 1, 2, 2, 2, 0]
+[ Info: Tracking Edge (7 -> 1): 2 new paths to track.
+[ Info: Tracking Edge (1 -> 7): 2 new paths to track.
+[ Info: Status (Edge 9 done): Correspondences => [1, 1, 1, 1, 1, 2, 2, 2, 4]
+[ Info: Tracking Edge (1 -> 2): 3 new paths to track.
+[ Info: Status (Edge 1 done): Correspondences => [4, 1, 1, 1, 1, 2, 2, 2, 4]
+[ Info: Tracking Edge (2 -> 3): 3 new paths to track.
+[ Info: Status (Edge 2 done): Correspondences => [4, 4, 1, 1, 1, 2, 2, 2, 4]
+[ Info: Tracking Edge (3 -> 1): 3 new paths to track.
+[ Info: Tracking Edge (1 -> 3): 2 new paths to track.
+[ Info: Status (Edge 3 done): Correspondences => [4, 4, 6, 1, 1, 2, 2, 2, 4]
+[ Info: Tracking Edge (1 -> 4): 5 new paths to track.
+[ Info: Status (Edge 4 done): Correspondences => [4, 4, 6, 6, 1, 2, 2, 2, 4]
+[ Info: Tracking Edge (4 -> 5): 5 new paths to track.
+[ Info: Status (Edge 5 done): Correspondences => [4, 4, 6, 6, 6, 2, 2, 2, 4]
+[ Info: Tracking Edge (5 -> 1): 4 new paths to track.
+[ Info: Tracking Edge (1 -> 5): 1 new paths to track.
+[ Info: Status (Edge 6 done): Correspondences => [4, 4, 6, 6, 6, 7, 2, 2, 4]
+[ Info: Tracking Edge (1 -> 6): 5 new paths to track.
+[ Info: Status (Edge 7 done): Correspondences => [4, 4, 6, 6, 6, 7, 7, 2, 4]
+[ Info: Tracking Edge (6 -> 7): 5 new paths to track.
+[ Info: Status (Edge 8 done): Correspondences => [4, 4, 6, 6, 6, 7, 7, 7, 4]
+[ Info: Tracking Edge (7 -> 1): 3 new paths to track.
+[ Info: Tracking Edge (1 -> 7): 1 new paths to track.
+[ Info: Status (Edge 9 done): Correspondences => [4, 4, 6, 6, 6, 7, 7, 7, 8]
+[ Info: Tracking Edge (1 -> 2): 4 new paths to track.
+[ Info: Status (Edge 1 done): Correspondences => [8, 4, 6, 6, 6, 7, 7, 7, 8]
+[ Info: Tracking Edge (2 -> 3): 4 new paths to track.
+[ Info: Status (Edge 2 done): Correspondences => [8, 8, 6, 6, 6, 7, 7, 7, 8]
+[ Info: Tracking Edge (3 -> 1): 2 new paths to track.
+[ Info: Status (Edge 3 done): Correspondences => [8, 8, 8, 6, 6, 7, 7, 7, 8]
+[ Info: Tracking Edge (1 -> 4): 2 new paths to track.
+[ Info: Status (Edge 4 done): Correspondences => [8, 8, 8, 8, 6, 7, 7, 7, 8]
+[ Info: Tracking Edge (4 -> 5): 2 new paths to track.
+[ Info: Status (Edge 5 done): Correspondences => [8, 8, 8, 8, 8, 7, 7, 7, 8]
+[ Info: Tracking Edge (5 -> 1): 1 new paths to track.
+[ Info: Status (Edge 6 done): Correspondences => [8, 8, 8, 8, 8, 8, 7, 7, 8]
+[ Info: Tracking Edge (1 -> 6): 1 new paths to track.
+[ Info: Status (Edge 7 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 7, 8]
+[ Info: Tracking Edge (6 -> 7): 1 new paths to track.
+[ Info: Status (Edge 8 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Status (Edge 9 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Tracking Edge (1 -> 2): 1 new paths to track.
+[ Info: Status (Edge 1 done): Correspondences => [1, 0, 0, 0, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (2 -> 3): 1 new paths to track.
+[ Info: Status (Edge 2 done): Correspondences => [1, 1, 0, 0, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (3 -> 1): 1 new paths to track.
+[ Info: Tracking Edge (1 -> 3): 1 new paths to track.
+[ Info: Status (Edge 3 done): Correspondences => [1, 1, 2, 0, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (1 -> 4): 2 new paths to track.
+[ Info: Status (Edge 4 done): Correspondences => [1, 1, 2, 2, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (4 -> 5): 2 new paths to track.
+[ Info: Status (Edge 5 done): Correspondences => [1, 1, 2, 2, 2, 0, 0, 0, 0]
+[ Info: Tracking Edge (5 -> 1): 2 new paths to track.
+[ Info: Status (Edge 6 done): Correspondences => [1, 1, 2, 2, 2, 2, 0, 0, 0]
+[ Info: Tracking Edge (1 -> 6): 2 new paths to track.
+[ Info: Status (Edge 7 done): Correspondences => [1, 1, 2, 2, 2, 2, 2, 0, 0]
+[ Info: Tracking Edge (6 -> 7): 2 new paths to track.
+[ Info: Status (Edge 8 done): Correspondences => [1, 1, 2, 2, 2, 2, 2, 2, 0]
+[ Info: Tracking Edge (7 -> 1): 2 new paths to track.
+[ Info: Tracking Edge (1 -> 7): 1 new paths to track.
+[ Info: Status (Edge 9 done): Correspondences => [1, 1, 2, 2, 2, 2, 2, 2, 3]
+[ Info: Tracking Edge (1 -> 2): 2 new paths to track.
+[ Info: Status (Edge 1 done): Correspondences => [3, 1, 2, 2, 2, 2, 2, 2, 3]
+[ Info: Tracking Edge (2 -> 3): 2 new paths to track.
+[ Info: Tracking Edge (3 -> 2): 1 new paths to track.
+[ Info: Status (Edge 2 done): Correspondences => [3, 4, 2, 2, 2, 2, 2, 2, 3]
+[ Info: Tracking Edge (3 -> 1): 2 new paths to track.
+[ Info: Status (Edge 3 done): Correspondences => [3, 4, 4, 2, 2, 2, 2, 2, 3]
+[ Info: Tracking Edge (1 -> 4): 2 new paths to track.
+[ Info: Status (Edge 4 done): Correspondences => [3, 4, 4, 4, 2, 2, 2, 2, 3]
+[ Info: Tracking Edge (4 -> 5): 2 new paths to track.
+[ Info: Status (Edge 5 done): Correspondences => [3, 4, 4, 4, 4, 2, 2, 2, 3]
+[ Info: Tracking Edge (5 -> 1): 2 new paths to track.
+[ Info: Tracking Edge (1 -> 5): 2 new paths to track.
+[ Info: Status (Edge 6 done): Correspondences => [3, 4, 4, 4, 4, 6, 2, 2, 3]
+[ Info: Tracking Edge (1 -> 6): 4 new paths to track.
+[ Info: Status (Edge 7 done): Correspondences => [3, 4, 4, 4, 4, 6, 6, 2, 3]
+[ Info: Tracking Edge (6 -> 7): 4 new paths to track.
+[ Info: Status (Edge 8 done): Correspondences => [3, 4, 4, 4, 4, 6, 6, 6, 3]
+[ Info: Tracking Edge (7 -> 1): 3 new paths to track.
+[ Info: Tracking Edge (1 -> 7): 1 new paths to track.
+[ Info: Status (Edge 9 done): Correspondences => [3, 4, 4, 4, 4, 6, 6, 6, 7]
+[ Info: Tracking Edge (1 -> 2): 4 new paths to track.
+[ Info: Status (Edge 1 done): Correspondences => [7, 4, 4, 4, 4, 6, 6, 6, 7]
+[ Info: Tracking Edge (2 -> 3): 3 new paths to track.
+[ Info: Status (Edge 2 done): Correspondences => [7, 7, 4, 4, 4, 6, 6, 6, 7]
+[ Info: Tracking Edge (3 -> 1): 3 new paths to track.
+[ Info: Tracking Edge (1 -> 3): 1 new paths to track.
+[ Info: Status (Edge 3 done): Correspondences => [7, 7, 8, 4, 4, 6, 6, 6, 7]
+[ Info: Tracking Edge (1 -> 4): 4 new paths to track.
+[ Info: Status (Edge 4 done): Correspondences => [7, 7, 8, 8, 4, 6, 6, 6, 7]
+[ Info: Tracking Edge (4 -> 5): 4 new paths to track.
+[ Info: Status (Edge 5 done): Correspondences => [7, 7, 8, 8, 8, 6, 6, 6, 7]
+[ Info: Tracking Edge (5 -> 1): 2 new paths to track.
+[ Info: Status (Edge 6 done): Correspondences => [7, 7, 8, 8, 8, 8, 6, 6, 7]
+[ Info: Tracking Edge (1 -> 6): 2 new paths to track.
+[ Info: Status (Edge 7 done): Correspondences => [7, 7, 8, 8, 8, 8, 8, 6, 7]
+[ Info: Tracking Edge (6 -> 7): 2 new paths to track.
+[ Info: Status (Edge 8 done): Correspondences => [7, 7, 8, 8, 8, 8, 8, 8, 7]
+[ Info: Tracking Edge (7 -> 1): 1 new paths to track.
+[ Info: Status (Edge 9 done): Correspondences => [7, 7, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Tracking Edge (1 -> 2): 1 new paths to track.
+[ Info: Status (Edge 1 done): Correspondences => [8, 7, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Tracking Edge (2 -> 3): 1 new paths to track.
+[ Info: Status (Edge 2 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Status (Edge 3 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Status (Edge 4 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Status (Edge 5 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Status (Edge 6 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Status (Edge 7 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Status (Edge 8 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Status (Edge 9 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Tracking Edge (1 -> 2): 1 new paths to track.
+[ Info: Status (Edge 1 done): Correspondences => [1, 0, 0, 0, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (2 -> 3): 1 new paths to track.
+[ Info: Status (Edge 2 done): Correspondences => [1, 1, 0, 0, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (3 -> 1): 1 new paths to track.
+[ Info: Tracking Edge (1 -> 3): 1 new paths to track.
+[ Info: Status (Edge 3 done): Correspondences => [1, 1, 2, 0, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (1 -> 4): 2 new paths to track.
+[ Info: Status (Edge 4 done): Correspondences => [1, 1, 2, 2, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (4 -> 5): 2 new paths to track.
+[ Info: Status (Edge 5 done): Correspondences => [1, 1, 2, 2, 2, 0, 0, 0, 0]
+[ Info: Tracking Edge (5 -> 1): 2 new paths to track.
+[ Info: Tracking Edge (1 -> 5): 2 new paths to track.
+[ Info: Status (Edge 6 done): Correspondences => [1, 1, 2, 2, 2, 4, 0, 0, 0]
+[ Info: Tracking Edge (1 -> 6): 4 new paths to track.
+[ Info: Status (Edge 7 done): Correspondences => [1, 1, 2, 2, 2, 4, 4, 0, 0]
+[ Info: Tracking Edge (6 -> 7): 4 new paths to track.
+[ Info: Status (Edge 8 done): Correspondences => [1, 1, 2, 2, 2, 4, 4, 4, 0]
+[ Info: Tracking Edge (7 -> 1): 4 new paths to track.
+[ Info: Tracking Edge (1 -> 7): 2 new paths to track.
+[ Info: Status (Edge 9 done): Correspondences => [1, 1, 2, 2, 2, 4, 4, 4, 6]
+[ Info: Tracking Edge (1 -> 2): 5 new paths to track.
+[ Info: Status (Edge 1 done): Correspondences => [6, 1, 2, 2, 2, 4, 4, 4, 6]
+[ Info: Tracking Edge (2 -> 3): 5 new paths to track.

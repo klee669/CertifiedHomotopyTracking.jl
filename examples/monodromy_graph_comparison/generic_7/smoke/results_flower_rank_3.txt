@@ -1,0 +1,10 @@
+G#1 description: GAP: "S7"
+    isomorphic?: true
+    correspondences: 7
+    tracking seconds: 8.407764166
+    status: success
+
+number of incomplete correspondences: 0
+false count: 0
+tracking error count: 0
+Galois width counts:

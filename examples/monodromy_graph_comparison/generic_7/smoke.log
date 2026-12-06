@@ -1,0 +1,70 @@
+
+[58340] signal 15: Terminated: 15
+in expression starting at /Users/kisunlee/Documents/GitHub/CertifiedHomotopyTracking.jl/examples/monodromy_graph_comparison/generic_7/run.jl:60
+__psynch_cvwait at /usr/lib/system/libsystem_kernel.dylib (unknown line)
+unknown function (ip: 0x0) at (unknown file)
+gc_sweep_pool at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-HL2F7YQ3XH.0/build/default-honeycrisp-HL2F7YQ3XH-0/julialang/julia-release-1-dot-12/src/gc-stock.c:1422 [inlined]
+_jl_gc_collect at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-HL2F7YQ3XH.0/build/default-honeycrisp-HL2F7YQ3XH-0/julialang/julia-release-1-dot-12/src/gc-stock.c:3187
+ijl_gc_collect at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-HL2F7YQ3XH.0/build/default-honeycrisp-HL2F7YQ3XH-0/julialang/julia-release-1-dot-12/src/gc-stock.c:3475
+maybe_collect at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-HL2F7YQ3XH.0/build/default-honeycrisp-HL2F7YQ3XH-0/julialang/julia-release-1-dot-12/src/gc-stock.c:351 [inlined]
+jl_gc_small_alloc_inner at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-HL2F7YQ3XH.0/build/default-honeycrisp-HL2F7YQ3XH-0/julialang/julia-release-1-dot-12/src/gc-stock.c:727 [inlined]
+ijl_gc_small_alloc at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-HL2F7YQ3XH.0/build/default-honeycrisp-HL2F7YQ3XH-0/julialang/julia-release-1-dot-12/src/gc-stock.c:776
+ArbFieldElem at /Users/kisunlee/.julia/packages/Nemo/1ce8i/src/arb/ArbTypes.jl:164 [inlined]
+ArbField at /Users/kisunlee/.julia/packages/Nemo/1ce8i/src/arb/arb.jl:2001 [inlined]
+* at /Users/kisunlee/.julia/packages/Nemo/1ce8i/src/arb/arb.jl:664
+* at /Users/kisunlee/.julia/packages/Nemo/1ce8i/src/arb/arb.jl:669 [inlined]
+macro expansion at /Users/kisunlee/.julia/packages/SymbolicUtils/OHQUf/src/code.jl:1284 [inlined]
+macro expansion at /Users/kisunlee/.julia/packages/Symbolics/pAi72/src/build_function.jl:381 [inlined]
+macro expansion at /Users/kisunlee/.julia/packages/RuntimeGeneratedFunctions/GM6er/src/RuntimeGeneratedFunctions.jl:210 [inlined]
+macro expansion at ./none:0 [inlined]
+generated_callfunc at ./none:0
+RuntimeGeneratedFunction at /Users/kisunlee/.julia/packages/RuntimeGeneratedFunctions/GM6er/src/RuntimeGeneratedFunctions.jl:197
+unknown function (ip: 0x1655b01f3) at (unknown file)
+jl_apply at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-HL2F7YQ3XH.0/build/default-honeycrisp-HL2F7YQ3XH-0/julialang/julia-release-1-dot-12/src/./julia.h:2391 [inlined]
+jl_f__apply_iterate at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-HL2F7YQ3XH.0/build/default-honeycrisp-HL2F7YQ3XH-0/julialang/julia-release-1-dot-12/src/builtins.c:868
+evaluate_Jac at /Users/kisunlee/Documents/GitHub/CertifiedHomotopyTracking.jl/src/internals/systems.jl:409
+krawczyk_operator at /Users/kisunlee/Documents/GitHub/CertifiedHomotopyTracking.jl/src/internals/krawczyk.jl:149
+#krawczyk_test#38 at /Users/kisunlee/Documents/GitHub/CertifiedHomotopyTracking.jl/src/internals/krawczyk.jl:161
+krawczyk_test at /Users/kisunlee/Documents/GitHub/CertifiedHomotopyTracking.jl/src/internals/krawczyk.jl:160 [inlined]
+_moore_test at /Users/kisunlee/Documents/GitHub/CertifiedHomotopyTracking.jl/src/internals/moore_box.jl:100
+unknown function (ip: 0x165578073) at (unknown file)
+#_refine_moore_box#106 at /Users/kisunlee/Documents/GitHub/CertifiedHomotopyTracking.jl/src/internals/moore_box.jl:73
+_refine_moore_box at /Users/kisunlee/Documents/GitHub/CertifiedHomotopyTracking.jl/src/internals/moore_box.jl:55 [inlined]
+#refine_moore_box#105 at /Users/kisunlee/Documents/GitHub/CertifiedHomotopyTracking.jl/src/internals/moore_box.jl:52 [inlined]
+refine_moore_box at /Users/kisunlee/Documents/GitHub/CertifiedHomotopyTracking.jl/src/internals/moore_box.jl:50
+#_track_path_at_precision#174 at /Users/kisunlee/Documents/GitHub/CertifiedHomotopyTracking.jl/src/tracking.jl:403
+_track_path_at_precision at /Users/kisunlee/Documents/GitHub/CertifiedHomotopyTracking.jl/src/tracking.jl:261 [inlined]
+#track_path#199 at /Users/kisunlee/Documents/GitHub/CertifiedHomotopyTracking.jl/src/tracking.jl:798
+track_path at /Users/kisunlee/Documents/GitHub/CertifiedHomotopyTracking.jl/src/tracking.jl:768 [inlined]
+#_track_compiled_edge_path#202 at /Users/kisunlee/Documents/GitHub/CertifiedHomotopyTracking.jl/src/monodromy.jl:292
+_track_compiled_edge_path at /Users/kisunlee/Documents/GitHub/CertifiedHomotopyTracking.jl/src/monodromy.jl:270 [inlined]
+#track_edge!#223 at /Users/kisunlee/Documents/GitHub/CertifiedHomotopyTracking.jl/src/monodromy.jl:628
+track_edge! at /Users/kisunlee/Documents/GitHub/CertifiedHomotopyTracking.jl/src/monodromy.jl:536 [inlined]
+#solve_monodromy#237 at /Users/kisunlee/Documents/GitHub/CertifiedHomotopyTracking.jl/src/monodromy.jl:866
+solve_monodromy at /Users/kisunlee/Documents/GitHub/CertifiedHomotopyTracking.jl/src/monodromy.jl:801
+unknown function (ip: 0x1652d820f) at (unknown file)
+macro expansion at ./timing.jl:461 [inlined]
+#4 at /Users/kisunlee/Documents/GitHub/CertifiedHomotopyTracking.jl/examples/monodromy_graph_comparison/generic_7/run.jl:94
+#open#330 at ./io.jl:412
+open at ./io.jl:409
+jl_apply at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-HL2F7YQ3XH.0/build/default-honeycrisp-HL2F7YQ3XH-0/julialang/julia-release-1-dot-12/src/./julia.h:2391 [inlined]
+do_call at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-HL2F7YQ3XH.0/build/default-honeycrisp-HL2F7YQ3XH-0/julialang/julia-release-1-dot-12/src/interpreter.c:123
+eval_stmt_value at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-HL2F7YQ3XH.0/build/default-honeycrisp-HL2F7YQ3XH-0/julialang/julia-release-1-dot-12/src/interpreter.c:194
+eval_body at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-HL2F7YQ3XH.0/build/default-honeycrisp-HL2F7YQ3XH-0/julialang/julia-release-1-dot-12/src/interpreter.c:689
+jl_interpret_toplevel_thunk at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-HL2F7YQ3XH.0/build/default-honeycrisp-HL2F7YQ3XH-0/julialang/julia-release-1-dot-12/src/interpreter.c:898
+jl_toplevel_eval_flex at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-HL2F7YQ3XH.0/build/default-honeycrisp-HL2F7YQ3XH-0/julialang/julia-release-1-dot-12/src/toplevel.c:1035
+jl_toplevel_eval_flex at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-HL2F7YQ3XH.0/build/default-honeycrisp-HL2F7YQ3XH-0/julialang/julia-release-1-dot-12/src/toplevel.c:975
+ijl_toplevel_eval at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-HL2F7YQ3XH.0/build/default-honeycrisp-HL2F7YQ3XH-0/julialang/julia-release-1-dot-12/src/toplevel.c:1047 [inlined]
+ijl_toplevel_eval_in at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-HL2F7YQ3XH.0/build/default-honeycrisp-HL2F7YQ3XH-0/julialang/julia-release-1-dot-12/src/toplevel.c:1092
+eval at ./boot.jl:489
+include_string at ./loading.jl:2874
+_include at ./loading.jl:2934
+include at ./Base.jl:306
+exec_options at ./client.jl:317
+_start at ./client.jl:550
+jfptr__start_29115.1 at /Users/kisunlee/.julia/juliaup/julia-1.12.6+0.aarch64.apple.darwin14/lib/julia/sys.dylib (unknown line)
+jl_apply at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-HL2F7YQ3XH.0/build/default-honeycrisp-HL2F7YQ3XH-0/julialang/julia-release-1-dot-12/src/./julia.h:2391 [inlined]
+true_main at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-HL2F7YQ3XH.0/build/default-honeycrisp-HL2F7YQ3XH-0/julialang/julia-release-1-dot-12/src/jlapi.c:971
+jl_repl_entrypoint at /Users/julia/.julia/scratchspaces/a66863c6-20e8-4ff4-8a62-49f30b1f605e/agent-cache/default-honeycrisp-HL2F7YQ3XH.0/build/default-honeycrisp-HL2F7YQ3XH-0/julialang/julia-release-1-dot-12/src/jlapi.c:1139
+unknown function (ip: 0x0) at (unknown file)
+Allocations: 404572224 (Pool: 404540491; Big: 31733); GC: 47

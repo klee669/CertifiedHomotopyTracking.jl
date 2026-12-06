@@ -1,0 +1,6 @@
+G#1 description: GAP: "((((C2 x C2 x C2 x C2) : C2) : C2) : C3) : C2"
+    isomorphic?: true
+    correspondences: 8
+    tracking seconds: 15.324449709
+    status: success
+

@@ -1,0 +1,25 @@
+G#1 description: GAP: "A4"
+    isomorphic?: false
+    Galois width: 3
+    correspondences: 6
+    tracking seconds: 94.806059792
+    status: stagnant
+
+G#2 description: GAP: "(((C2 x C2 x C2) : (C2 x C2)) : C3) : C2"
+    isomorphic?: true
+    correspondences: 8
+    tracking seconds: 50.747094834
+    status: success
+
+G#3 description: GAP: "(((C2 x C2 x C2) : (C2 x C2)) : C3) : C2"
+    isomorphic?: true
+    correspondences: 8
+    tracking seconds: 54.134557792
+    status: success
+
+G#4 description: GAP: "(((C2 x C2 x C2) : (C2 x C2)) : C3) : C2"
+    isomorphic?: true
+    correspondences: 8
+    tracking seconds: 48.872728167
+    status: success
+

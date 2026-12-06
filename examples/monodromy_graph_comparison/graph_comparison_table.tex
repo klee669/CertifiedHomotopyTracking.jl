@@ -1,0 +1,74 @@
+\begin{table}[ht]
+    \centering
+    \small
+    \setlength{\tabcolsep}{4pt}
+    % For the generic and even families, all three columns come from the new
+    % graph-comparison runs. For the squared-coefficient and palindrome
+    % families, the complete-graph columns reuse the corresponding entries of
+    % Table 2, while the flower and book columns come from the new runs.
+    \begin{tabular}{l *{3}{r@{\,}>{\scriptsize}l} @{\hspace{1.5em}} l *{3}{r@{\,}>{\scriptsize}l}}
+        \toprule
+        \multicolumn{7}{l}{\textbf{Generic coefficients degree: 7}} &
+        \multicolumn{7}{l}{\textbf{Sum of even degree terms: Deg 8}} \\
+        \multicolumn{7}{l}{$\Mon_\pi=S_7$, Galois width: 7} &
+        \multicolumn{7}{l}{$\Mon_\pi=S_2\wr S_4$, Galois width: 3} \\
+        \cmidrule(r){1-7} \cmidrule(l){8-14}
+        Cycle rank & \multicolumn{2}{c}{Complete} & \multicolumn{2}{c}{Flower} & \multicolumn{2}{c}{Book} &
+        Cycle rank & \multicolumn{2}{c}{Complete} & \multicolumn{2}{c}{Flower} & \multicolumn{2}{c}{Book} \\
+        $3$ & \multicolumn{2}{c}{$K_4$} & \multicolumn{2}{c}{$F_3$} & \multicolumn{2}{c}{$B_3$} &
+        $3$ & \multicolumn{2}{c}{$K_4$} & \multicolumn{2}{c}{$F_3$} & \multicolumn{2}{c}{$B_3$} \\
+        \midrule
+        $\Mon_\pi=\Mon_{\mathcal G}$ & 34 & \% & 33 & \% & 36 & \% &
+        $\Mon_\pi=\Mon_{\mathcal G}$ & 22 & \% & 39 & \% & 31 & \% \\
+        $\Mon_{\mathcal G}\transitive\pi^{-1}(p)$ & 38 & \% & 42 & \% & 39 & \% &
+        $\Mon_{\mathcal G}\transitive\pi^{-1}(p)$ & 41 & \% & 63 & \% & 54 & \% \\
+        $\gw(\Mon_\pi)=\gw(\Mon_{\mathcal G})$ & 38 & \% & 42 & \% & 39 & \% &
+        $\gw(\Mon_\pi)=\gw(\Mon_{\mathcal G})$ & 67 & \% & 77 & \% & 60 & \% \\
+
+        \addlinespace[1.2em]
+
+        $6$ & \multicolumn{2}{c}{$K_5$} & \multicolumn{2}{c}{$F_6$} & \multicolumn{2}{c}{$B_6$} &
+        $6$ & \multicolumn{2}{c}{$K_5$} & \multicolumn{2}{c}{$F_6$} & \multicolumn{2}{c}{$B_6$} \\
+        \midrule
+        $\Mon_\pi=\Mon_{\mathcal G}$ & 69 & \% & 93 & \% & 88 & \% &
+        $\Mon_\pi=\Mon_{\mathcal G}$ & 72 & \% & 88 & \% & 76 & \% \\
+        $\Mon_{\mathcal G}\transitive\pi^{-1}(p)$ & 70 & \% & 94 & \% & 89 & \% &
+        $\Mon_{\mathcal G}\transitive\pi^{-1}(p)$ & 77 & \% & 92 & \% & 85 & \% \\
+        $\gw(\Mon_\pi)=\gw(\Mon_{\mathcal G})$ & 70 & \% & 94 & \% & 89 & \% &
+        $\gw(\Mon_\pi)=\gw(\Mon_{\mathcal G})$ & 85 & \% & 97 & \% & 88 & \% \\
+
+        \addlinespace[1.5em]
+
+        \multicolumn{7}{l}{\textbf{Even degree (squared coeffs): Deg 8}} &
+        \multicolumn{7}{l}{\textbf{Palindrome: Deg 8}} \\
+        \multicolumn{7}{l}{$\Mon_\pi=S_2^3\rtimes S_4$, Galois width: 3} &
+        \multicolumn{7}{l}{$\Mon_\pi=S_2\wr S_4$, Galois width: 3} \\
+        \cmidrule(r){1-7} \cmidrule(l){8-14}
+        Cycle rank & \multicolumn{2}{c}{Complete} & \multicolumn{2}{c}{Flower} & \multicolumn{2}{c}{Book} &
+        Cycle rank & \multicolumn{2}{c}{Complete} & \multicolumn{2}{c}{Flower} & \multicolumn{2}{c}{Book} \\
+        $3$ & \multicolumn{2}{c}{$K_4$} & \multicolumn{2}{c}{$F_3$} & \multicolumn{2}{c}{$B_3$} &
+        $3$ & \multicolumn{2}{c}{$K_4$} & \multicolumn{2}{c}{$F_3$} & \multicolumn{2}{c}{$B_3$} \\
+        \midrule
+        $\Mon_\pi=\Mon_{\mathcal G}$ & 35 & \% & 67 & \% & 45 & \% &
+        $\Mon_\pi=\Mon_{\mathcal G}$ & 21 & \% & 36 & \% & 31 & \% \\
+        $\Mon_{\mathcal G}\transitive\pi^{-1}(p)$ & 54 & \% & 85 & \% & 62 & \% &
+        $\Mon_{\mathcal G}\transitive\pi^{-1}(p)$ & 44 & \% & 62 & \% & 52 & \% \\
+        $\gw(\Mon_\pi)=\gw(\Mon_{\mathcal G})$ & 81 & \% & 91 & \% & 90 & \% &
+        $\gw(\Mon_\pi)=\gw(\Mon_{\mathcal G})$ & 65 & \% & 63 & \% & 59 & \% \\
+
+        \addlinespace[1.2em]
+
+        $6$ & \multicolumn{2}{c}{$K_5$} & \multicolumn{2}{c}{$F_6$} & \multicolumn{2}{c}{$B_6$} &
+        $6$ & \multicolumn{2}{c}{$K_5$} & \multicolumn{2}{c}{$F_6$} & \multicolumn{2}{c}{$B_6$} \\
+        \midrule
+        $\Mon_\pi=\Mon_{\mathcal G}$ & 83 & \% & 100 & \% & 91 & \% &
+        $\Mon_\pi=\Mon_{\mathcal G}$ & 66 & \% & 88 & \% & 78 & \% \\
+        $\Mon_{\mathcal G}\transitive\pi^{-1}(p)$ & 87 & \% & 100 & \% & 94 & \% &
+        $\Mon_{\mathcal G}\transitive\pi^{-1}(p)$ & 78 & \% & 94 & \% & 86 & \% \\
+        $\gw(\Mon_\pi)=\gw(\Mon_{\mathcal G})$ & 98 & \% & 100 & \% & 98 & \% &
+        $\gw(\Mon_\pi)=\gw(\Mon_{\mathcal G})$ & 89 & \% & 96 & \% & 94 & \% \\
+        \bottomrule
+    \end{tabular}
+    \caption{Experimental results comparing complete, flower, and book homotopy graphs. Here $F_r$ consists of $r$ triangles sharing one vertex and $B_r$ consists of $r$ triangles sharing one edge; both have cycle rank $r$. Each percentage is computed over $100$ trials.}
+    \label{tab:graph-comparison}
+\end{table}

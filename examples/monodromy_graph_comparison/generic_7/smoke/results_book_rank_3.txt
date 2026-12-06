@@ -1,0 +1,12 @@
+G#1 description: GAP: "S6"
+    isomorphic?: false
+    Galois width: 6
+    correspondences: 6
+    tracking seconds: 7.9963885
+    status: stagnant
+
+number of incomplete correspondences: 1
+false count: 1
+tracking error count: 0
+Galois width counts:
+gw = 6 occurred 1 times

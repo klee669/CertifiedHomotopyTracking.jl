@@ -1,0 +1,45 @@
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+    vertex/.style={circle, draw=black, fill=black, inner sep=1.5pt, minimum size=4pt},
+    thick_edge/.style={thick, draw=black},
+    every label/.style={font=\small}
+]
+    \begin{scope}[xshift=-3.8cm]
+        \node[vertex, label=below right:$v_0$] (f0) at (0,0) {};
+
+        \node[vertex, label=above:$v_1$] (f1) at (1.6,0.9) {};
+        \node[vertex, label=below:$v_2$] (f2) at (1.6,-0.9) {};
+
+        \node[vertex, label=above:$v_3$] (f3) at (-0.2,1.8) {};
+        \node[vertex, label=left:$v_4$] (f4) at (-1.6,1.0) {};
+
+        \node[vertex, label=left:$v_5$] (f5) at (-1.6,-1.0) {};
+        \node[vertex, label=below:$v_6$] (f6) at (-0.2,-1.8) {};
+
+        \draw[thick_edge] (f0) -- (f1) -- (f2) -- (f0);
+        \draw[thick_edge] (f0) -- (f3) -- (f4) -- (f0);
+        \draw[thick_edge] (f0) -- (f5) -- (f6) -- (f0);
+
+        \node at (0,-2.5) {$F_3$};
+    \end{scope}
+
+    \begin{scope}[xshift=3.8cm,yshift=-1.2cm]
+        \node[vertex, label=below left:$v_0$] (b0) at (-1.1,0) {};
+        \node[vertex, label=below right:$v_1$] (b1) at (1.1,0) {};
+
+        \node[vertex, label=right:$v_2$] (b2) at (0,1.0) {};
+        \node[vertex, label=right:$v_3$] (b3) at (0,2.0) {};
+        \node[vertex, label=right:$v_4$] (b4) at (0,3.0) {};
+
+        \draw[thick_edge] (b0) -- (b1);
+        \draw[thick_edge] (b0) -- (b2) -- (b1);
+        \draw[thick_edge] (b0) -- (b3) -- (b1);
+        \draw[thick_edge] (b0) -- (b4) -- (b1);
+
+        \node at (0,-0.7) {$B_3$};
+    \end{scope}
+\end{tikzpicture}
+\caption{The two non-complete homotopy graph families used in the experiments. The flower graph $F_r$ consists of $r$ triangles sharing a single vertex, while the book graph $B_r$ consists of $r$ triangles sharing a single edge. The figure shows the cases $r=3$; the experiments use $r\in\{3,6\}$.}
+\label{fig:homotopy-graph-types}
+\end{figure}

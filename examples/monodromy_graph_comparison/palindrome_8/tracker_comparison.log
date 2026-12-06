@@ -1,0 +1,1165 @@
+Compilation Done.
+
+======================================================================
+ Iteration 1 | Target: 8 | Max Found: 1 | Stored: 1 | Stagnant: 1
+----------------------------------------------------------------------
++ Done. (Ok: 1, New: 1, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
+++ Done. (Ok: 2, New: 2, Collision: 0)
+++ Done. (Ok: 2, New: 2, Collision: 0)
+.+ Done. (Ok: 2, New: 1, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
++++ Done. (Ok: 3, New: 3, Collision: 0)
++++ Done. (Ok: 3, New: 3, Collision: 0)
+..+ Done. (Ok: 3, New: 1, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
+
+======================================================================
+ Iteration 2 | Target: 8 | Max Found: 4 | Stored: 19 | Stagnant: 0
+----------------------------------------------------------------------
++++ Done. (Ok: 3, New: 3, Collision: 0)
+.++ Done. (Ok: 3, New: 2, Collision: 0)
+.. Done. (Ok: 2, New: 0, Collision: 0)
+++ Done. (Ok: 2, New: 2, Collision: 0)
+++ Done. (Ok: 2, New: 2, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
++. Done. (Ok: 2, New: 1, Collision: 0)
+++ Done. (Ok: 2, New: 2, Collision: 0)
+.+ Done. (Ok: 2, New: 1, Collision: 0)
+. Done. (Ok: 1, New: 0, Collision: 0)
+
+======================================================================
+ Iteration 3 | Target: 8 | Max Found: 5 | Stored: 33 | Stagnant: 0
+----------------------------------------------------------------------
++ Done. (Ok: 1, New: 1, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
+++ Done. (Ok: 2, New: 2, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
+++ Done. (Ok: 2, New: 2, Collision: 0)
+.. Done. (Ok: 2, New: 0, Collision: 0)
+++ Done. (Ok: 2, New: 2, Collision: 0)
+++ Done. (Ok: 2, New: 2, Collision: 0)
+.+ Done. (Ok: 2, New: 1, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
+
+======================================================================
+ Iteration 4 | Target: 8 | Max Found: 8 | Stored: 48 | Stagnant: 0
+----------------------------------------------------------------------
++++ Done. (Ok: 3, New: 3, Collision: 0)
+.++ Done. (Ok: 3, New: 2, Collision: 0)
+.. Done. (Ok: 2, New: 0, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
+. Done. (Ok: 1, New: 0, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
+. Done. (Ok: 1, New: 0, Collision: 0)
+
+======================================================================
+ Iteration 5 | Target: 8 | Max Found: 8 | Stored: 56 | Stagnant: 0
+----------------------------------------------------------------------
+Success! All edges reached 8 correspondences.
+BENCHMARK_DONE 0 default 20.747711792
+
+======================================================================
+ Iteration 1 | Target: 8 | Max Found: 1 | Stored: 1 | Stagnant: 1
+----------------------------------------------------------------------
++ Done. (Ok: 1, New: 1, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
+++ Done. (Ok: 2, New: 2, Collision: 0)
+++ Done. (Ok: 2, New: 2, Collision: 0)
+.+ Done. (Ok: 2, New: 1, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
++++ Done. (Ok: 3, New: 3, Collision: 0)
++++ Done. (Ok: 3, New: 3, Collision: 0)
+..+ Done. (Ok: 3, New: 1, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
+
+======================================================================
+ Iteration 2 | Target: 8 | Max Found: 4 | Stored: 19 | Stagnant: 0
+----------------------------------------------------------------------
++++ Done. (Ok: 3, New: 3, Collision: 0)
+.++ Done. (Ok: 3, New: 2, Collision: 0)
+.. Done. (Ok: 2, New: 0, Collision: 0)
+++ Done. (Ok: 2, New: 2, Collision: 0)
+++ Done. (Ok: 2, New: 2, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
++. Done. (Ok: 2, New: 1, Collision: 0)
+++ Done. (Ok: 2, New: 2, Collision: 0)
+.+ Done. (Ok: 2, New: 1, Collision: 0)
+. Done. (Ok: 1, New: 0, Collision: 0)
+
+======================================================================
+ Iteration 3 | Target: 8 | Max Found: 5 | Stored: 33 | Stagnant: 0
+----------------------------------------------------------------------
++ Done. (Ok: 1, New: 1, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
+++ Done. (Ok: 2, New: 2, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
+++ Done. (Ok: 2, New: 2, Collision: 0)
+.. Done. (Ok: 2, New: 0, Collision: 0)
+++ Done. (Ok: 2, New: 2, Collision: 0)
+++ Done. (Ok: 2, New: 2, Collision: 0)
+.+ Done. (Ok: 2, New: 1, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
+
+======================================================================
+ Iteration 4 | Target: 8 | Max Found: 8 | Stored: 48 | Stagnant: 0
+----------------------------------------------------------------------
++++ Done. (Ok: 3, New: 3, Collision: 0)
+.++ Done. (Ok: 3, New: 2, Collision: 0)
+.. Done. (Ok: 2, New: 0, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
+. Done. (Ok: 1, New: 0, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
+. Done. (Ok: 1, New: 0, Collision: 0)
+
+======================================================================
+ Iteration 5 | Target: 8 | Max Found: 8 | Stored: 56 | Stagnant: 0
+----------------------------------------------------------------------
+Success! All edges reached 8 correspondences.
+BENCHMARK_DONE 0 posteriori 12.77564275
+
+======================================================================
+ Iteration 1 | Target: 8 | Max Found: 1 | Stored: 1 | Stagnant: 1
+----------------------------------------------------------------------
++ Done. (Ok: 1, New: 1, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
+++ Done. (Ok: 2, New: 2, Collision: 0)
+++ Done. (Ok: 2, New: 2, Collision: 0)
+++ Done. (Ok: 2, New: 2, Collision: 0)
+++ Done. (Ok: 2, New: 2, Collision: 0)
+++++ Done. (Ok: 4, New: 4, Collision: 0)
+++++ Done. (Ok: 4, New: 4, Collision: 0)
+.+.. Done. (Ok: 4, New: 1, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
+
+======================================================================
+ Iteration 2 | Target: 8 | Max Found: 5 | Stored: 23 | Stagnant: 0
+----------------------------------------------------------------------
+++++ Done. (Ok: 4, New: 4, Collision: 0)
+.+++ Done. (Ok: 4, New: 3, Collision: 0)
+... Done. (Ok: 3, New: 0, Collision: 0)
++++ Done. (Ok: 3, New: 3, Collision: 0)
+..+ Done. (Ok: 3, New: 1, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
+++ Done. (Ok: 2, New: 2, Collision: 0)
+++ Done. (Ok: 2, New: 2, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
++. Done. (Ok: 2, New: 1, Collision: 0)
+
+======================================================================
+ Iteration 3 | Target: 8 | Max Found: 7 | Stored: 42 | Stagnant: 0
+----------------------------------------------------------------------
+++ Done. (Ok: 2, New: 2, Collision: 0)
+++ Done. (Ok: 2, New: 2, Collision: 0)
+.. Done. (Ok: 2, New: 0, Collision: 0)
+++ Done. (Ok: 2, New: 2, Collision: 0)
+.+ Done. (Ok: 2, New: 1, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
+.+ Done. (Ok: 2, New: 1, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
+. Done. (Ok: 1, New: 0, Collision: 0)
+
+======================================================================
+ Iteration 4 | Target: 8 | Max Found: 8 | Stored: 53 | Stagnant: 0
+----------------------------------------------------------------------
++ Done. (Ok: 1, New: 1, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
+. Done. (Ok: 1, New: 0, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
+. Done. (Ok: 1, New: 0, Collision: 0)
+
+======================================================================
+ Iteration 5 | Target: 8 | Max Found: 8 | Stored: 56 | Stagnant: 0
+----------------------------------------------------------------------
+Success! All edges reached 8 correspondences.
+BENCHMARK_DONE 1 posteriori 1.422497459
+
+======================================================================
+ Iteration 1 | Target: 8 | Max Found: 1 | Stored: 1 | Stagnant: 1
+----------------------------------------------------------------------
++ Done. (Ok: 1, New: 1, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
+++ Done. (Ok: 2, New: 2, Collision: 0)
+++ Done. (Ok: 2, New: 2, Collision: 0)
+++ Done. (Ok: 2, New: 2, Collision: 0)
+++ Done. (Ok: 2, New: 2, Collision: 0)
+++++ Done. (Ok: 4, New: 4, Collision: 0)
+++++ Done. (Ok: 4, New: 4, Collision: 0)
+.+.. Done. (Ok: 4, New: 1, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
+
+======================================================================
+ Iteration 2 | Target: 8 | Max Found: 5 | Stored: 23 | Stagnant: 0
+----------------------------------------------------------------------
+++++ Done. (Ok: 4, New: 4, Collision: 0)
+.+++ Done. (Ok: 4, New: 3, Collision: 0)
+... Done. (Ok: 3, New: 0, Collision: 0)
++++ Done. (Ok: 3, New: 3, Collision: 0)
+..+ Done. (Ok: 3, New: 1, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
+++ Done. (Ok: 2, New: 2, Collision: 0)
+++ Done. (Ok: 2, New: 2, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
++. Done. (Ok: 2, New: 1, Collision: 0)
+
+======================================================================
+ Iteration 3 | Target: 8 | Max Found: 7 | Stored: 42 | Stagnant: 0
+----------------------------------------------------------------------
+++ Done. (Ok: 2, New: 2, Collision: 0)
+++ Done. (Ok: 2, New: 2, Collision: 0)
+.. Done. (Ok: 2, New: 0, Collision: 0)
+++ Done. (Ok: 2, New: 2, Collision: 0)
+.+ Done. (Ok: 2, New: 1, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
+.+ Done. (Ok: 2, New: 1, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
+. Done. (Ok: 1, New: 0, Collision: 0)
+
+======================================================================
+ Iteration 4 | Target: 8 | Max Found: 8 | Stored: 53 | Stagnant: 0
+----------------------------------------------------------------------
++ Done. (Ok: 1, New: 1, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
+. Done. (Ok: 1, New: 0, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
+. Done. (Ok: 1, New: 0, Collision: 0)
+
+======================================================================
+ Iteration 5 | Target: 8 | Max Found: 8 | Stored: 56 | Stagnant: 0
+----------------------------------------------------------------------
+Success! All edges reached 8 correspondences.
+BENCHMARK_DONE 1 default 18.15717625
+
+======================================================================
+ Iteration 1 | Target: 8 | Max Found: 1 | Stored: 1 | Stagnant: 1
+----------------------------------------------------------------------
++ Done. (Ok: 1, New: 1, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
+++ Done. (Ok: 2, New: 2, Collision: 0)
+++ Done. (Ok: 2, New: 2, Collision: 0)
+++ Done. (Ok: 2, New: 2, Collision: 0)
+++ Done. (Ok: 2, New: 2, Collision: 0)
+++++ Done. (Ok: 4, New: 4, Collision: 0)
+++++ Done. (Ok: 4, New: 4, Collision: 0)
+..++ Done. (Ok: 4, New: 2, Collision: 0)
+++ Done. (Ok: 2, New: 2, Collision: 0)
+
+======================================================================
+ Iteration 2 | Target: 8 | Max Found: 6 | Stored: 25 | Stagnant: 0
+----------------------------------------------------------------------
++++++ Done. (Ok: 5, New: 5, Collision: 0)
+.++++ Done. (Ok: 5, New: 4, Collision: 0)
+..++ Done. (Ok: 4, New: 2, Collision: 0)
+++ Done. (Ok: 2, New: 2, Collision: 0)
+++++++ Done. (Ok: 6, New: 6, Collision: 0)
+++++.. Done. (Ok: 6, New: 4, Collision: 0)
+.... Done. (Ok: 4, New: 0, Collision: 0)
+++++ Done. (Ok: 4, New: 4, Collision: 0)
+++.. Done. (Ok: 4, New: 2, Collision: 0)
+.. Done. (Ok: 2, New: 0, Collision: 0)
+
+======================================================================
+ Iteration 3 | Target: 8 | Max Found: 8 | Stored: 54 | Stagnant: 0
+----------------------------------------------------------------------
+++ Done. (Ok: 2, New: 2, Collision: 0)
+.. Done. (Ok: 2, New: 0, Collision: 0)
+
+======================================================================
+ Iteration 4 | Target: 8 | Max Found: 8 | Stored: 56 | Stagnant: 0
+----------------------------------------------------------------------
+Success! All edges reached 8 correspondences.
+BENCHMARK_DONE 2 default 19.946831875
+
+======================================================================
+ Iteration 1 | Target: 8 | Max Found: 1 | Stored: 1 | Stagnant: 1
+----------------------------------------------------------------------
++ Done. (Ok: 1, New: 1, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
+++ Done. (Ok: 2, New: 2, Collision: 0)
+++ Done. (Ok: 2, New: 2, Collision: 0)
+++ Done. (Ok: 2, New: 2, Collision: 0)
+++ Done. (Ok: 2, New: 2, Collision: 0)
+++++ Done. (Ok: 4, New: 4, Collision: 0)
+++++ Done. (Ok: 4, New: 4, Collision: 0)
+..++ Done. (Ok: 4, New: 2, Collision: 0)
+++ Done. (Ok: 2, New: 2, Collision: 0)
+
+======================================================================
+ Iteration 2 | Target: 8 | Max Found: 6 | Stored: 25 | Stagnant: 0
+----------------------------------------------------------------------
++++++ Done. (Ok: 5, New: 5, Collision: 0)
+.++++ Done. (Ok: 5, New: 4, Collision: 0)
+..++ Done. (Ok: 4, New: 2, Collision: 0)
+++ Done. (Ok: 2, New: 2, Collision: 0)
+++++++ Done. (Ok: 6, New: 6, Collision: 0)
+++++.. Done. (Ok: 6, New: 4, Collision: 0)
+.... Done. (Ok: 4, New: 0, Collision: 0)
+++++ Done. (Ok: 4, New: 4, Collision: 0)
+++.. Done. (Ok: 4, New: 2, Collision: 0)
+.. Done. (Ok: 2, New: 0, Collision: 0)
+
+======================================================================
+ Iteration 3 | Target: 8 | Max Found: 8 | Stored: 54 | Stagnant: 0
+----------------------------------------------------------------------
+++ Done. (Ok: 2, New: 2, Collision: 0)
+.. Done. (Ok: 2, New: 0, Collision: 0)
+
+======================================================================
+ Iteration 4 | Target: 8 | Max Found: 8 | Stored: 56 | Stagnant: 0
+----------------------------------------------------------------------
+Success! All edges reached 8 correspondences.
+BENCHMARK_DONE 2 posteriori 1.683652875
+[ Info: Tracking Edge (1 -> 2): 1 new paths to track.
+[ Info: Status (Edge 1 done): Correspondences => [1, 0, 0, 0, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (2 -> 3): 1 new paths to track.
+[ Info: Status (Edge 2 done): Correspondences => [1, 1, 0, 0, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (3 -> 1): 1 new paths to track.
+[ Info: Tracking Edge (1 -> 3): 1 new paths to track.
+[ Info: Status (Edge 3 done): Correspondences => [1, 1, 2, 0, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (1 -> 4): 2 new paths to track.
+[ Info: Status (Edge 4 done): Correspondences => [1, 1, 2, 2, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (4 -> 5): 2 new paths to track.
+[ Info: Status (Edge 5 done): Correspondences => [1, 1, 2, 2, 2, 0, 0, 0, 0]
+[ Info: Tracking Edge (5 -> 1): 2 new paths to track.
+[ Info: Tracking Edge (1 -> 5): 1 new paths to track.
+[ Info: Status (Edge 6 done): Correspondences => [1, 1, 2, 2, 2, 3, 0, 0, 0]
+[ Info: Tracking Edge (1 -> 6): 3 new paths to track.
+[ Info: Status (Edge 7 done): Correspondences => [1, 1, 2, 2, 2, 3, 3, 0, 0]
+[ Info: Tracking Edge (6 -> 7): 3 new paths to track.
+[ Info: Status (Edge 8 done): Correspondences => [1, 1, 2, 2, 2, 3, 3, 3, 0]
+[ Info: Tracking Edge (7 -> 1): 3 new paths to track.
+[ Info: Tracking Edge (1 -> 7): 1 new paths to track.
+[ Info: Status (Edge 9 done): Correspondences => [1, 1, 2, 2, 2, 3, 3, 3, 4]
+[ Info: Tracking Edge (1 -> 2): 3 new paths to track.
+[ Info: Status (Edge 1 done): Correspondences => [4, 1, 2, 2, 2, 3, 3, 3, 4]
+[ Info: Tracking Edge (2 -> 3): 3 new paths to track.
+[ Info: Status (Edge 2 done): Correspondences => [4, 4, 2, 2, 2, 3, 3, 3, 4]
+[ Info: Tracking Edge (3 -> 1): 2 new paths to track.
+[ Info: Status (Edge 3 done): Correspondences => [4, 4, 4, 2, 2, 3, 3, 3, 4]
+[ Info: Tracking Edge (1 -> 4): 2 new paths to track.
+[ Info: Status (Edge 4 done): Correspondences => [4, 4, 4, 4, 2, 3, 3, 3, 4]
+[ Info: Tracking Edge (4 -> 5): 2 new paths to track.
+[ Info: Tracking Edge (5 -> 4): 1 new paths to track.
+[ Info: Status (Edge 5 done): Correspondences => [4, 4, 4, 4, 5, 3, 3, 3, 4]
+[ Info: Tracking Edge (5 -> 1): 2 new paths to track.
+[ Info: Status (Edge 6 done): Correspondences => [4, 4, 4, 4, 5, 5, 3, 3, 4]
+[ Info: Tracking Edge (1 -> 6): 2 new paths to track.
+[ Info: Status (Edge 7 done): Correspondences => [4, 4, 4, 4, 5, 5, 5, 3, 4]
+[ Info: Tracking Edge (6 -> 7): 2 new paths to track.
+[ Info: Status (Edge 8 done): Correspondences => [4, 4, 4, 4, 5, 5, 5, 5, 4]
+[ Info: Tracking Edge (7 -> 1): 1 new paths to track.
+[ Info: Status (Edge 9 done): Correspondences => [4, 4, 4, 4, 5, 5, 5, 5, 5]
+[ Info: Tracking Edge (1 -> 2): 1 new paths to track.
+[ Info: Status (Edge 1 done): Correspondences => [5, 4, 4, 4, 5, 5, 5, 5, 5]
+[ Info: Tracking Edge (2 -> 3): 1 new paths to track.
+[ Info: Status (Edge 2 done): Correspondences => [5, 5, 4, 4, 5, 5, 5, 5, 5]
+[ Info: Tracking Edge (3 -> 1): 1 new paths to track.
+[ Info: Tracking Edge (1 -> 3): 1 new paths to track.
+[ Info: Status (Edge 3 done): Correspondences => [5, 5, 6, 4, 5, 5, 5, 5, 5]
+[ Info: Tracking Edge (1 -> 4): 2 new paths to track.
+[ Info: Tracking Edge (4 -> 1): 1 new paths to track.
+[ Info: Status (Edge 4 done): Correspondences => [5, 5, 6, 7, 5, 5, 5, 5, 5]
+[ Info: Tracking Edge (4 -> 5): 2 new paths to track.
+[ Info: Status (Edge 5 done): Correspondences => [5, 5, 6, 7, 7, 5, 5, 5, 5]
+[ Info: Tracking Edge (5 -> 1): 2 new paths to track.
+[ Info: Status (Edge 6 done): Correspondences => [5, 5, 6, 7, 7, 7, 5, 5, 5]
+[ Info: Tracking Edge (1 -> 6): 2 new paths to track.
+[ Info: Status (Edge 7 done): Correspondences => [5, 5, 6, 7, 7, 7, 7, 5, 5]
+[ Info: Tracking Edge (6 -> 7): 2 new paths to track.
+[ Info: Status (Edge 8 done): Correspondences => [5, 5, 6, 7, 7, 7, 7, 7, 5]
+[ Info: Tracking Edge (7 -> 1): 2 new paths to track.
+[ Info: Tracking Edge (1 -> 7): 1 new paths to track.
+[ Info: Status (Edge 9 done): Correspondences => [5, 5, 6, 7, 7, 7, 7, 7, 8]
+[ Info: Tracking Edge (1 -> 2): 3 new paths to track.
+[ Info: Status (Edge 1 done): Correspondences => [8, 5, 6, 7, 7, 7, 7, 7, 8]
+[ Info: Tracking Edge (2 -> 3): 3 new paths to track.
+[ Info: Status (Edge 2 done): Correspondences => [8, 8, 6, 7, 7, 7, 7, 7, 8]
+[ Info: Tracking Edge (3 -> 1): 2 new paths to track.
+[ Info: Status (Edge 3 done): Correspondences => [8, 8, 8, 7, 7, 7, 7, 7, 8]
+[ Info: Tracking Edge (1 -> 4): 1 new paths to track.
+[ Info: Status (Edge 4 done): Correspondences => [8, 8, 8, 8, 7, 7, 7, 7, 8]
+[ Info: Tracking Edge (4 -> 5): 1 new paths to track.
+[ Info: Status (Edge 5 done): Correspondences => [8, 8, 8, 8, 8, 7, 7, 7, 8]
+[ Info: Tracking Edge (5 -> 1): 1 new paths to track.
+[ Info: Status (Edge 6 done): Correspondences => [8, 8, 8, 8, 8, 8, 7, 7, 8]
+[ Info: Tracking Edge (1 -> 6): 1 new paths to track.
+[ Info: Status (Edge 7 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 7, 8]
+[ Info: Tracking Edge (6 -> 7): 1 new paths to track.
+[ Info: Status (Edge 8 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Status (Edge 9 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Tracking Edge (1 -> 2): 1 new paths to track.
+[ Info: Status (Edge 1 done): Correspondences => [1, 0, 0, 0, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (2 -> 3): 1 new paths to track.
+[ Info: Status (Edge 2 done): Correspondences => [1, 1, 0, 0, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (3 -> 1): 1 new paths to track.
+[ Info: Tracking Edge (1 -> 3): 1 new paths to track.
+[ Info: Status (Edge 3 done): Correspondences => [1, 1, 2, 0, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (1 -> 4): 2 new paths to track.
+[ Info: Status (Edge 4 done): Correspondences => [1, 1, 2, 2, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (4 -> 5): 2 new paths to track.
+[ Info: Status (Edge 5 done): Correspondences => [1, 1, 2, 2, 2, 0, 0, 0, 0]
+[ Info: Tracking Edge (5 -> 1): 2 new paths to track.
+[ Info: Tracking Edge (1 -> 5): 1 new paths to track.
+[ Info: Status (Edge 6 done): Correspondences => [1, 1, 2, 2, 2, 3, 0, 0, 0]
+[ Info: Tracking Edge (1 -> 6): 3 new paths to track.
+[ Info: Status (Edge 7 done): Correspondences => [1, 1, 2, 2, 2, 3, 3, 0, 0]
+[ Info: Tracking Edge (6 -> 7): 3 new paths to track.
+[ Info: Status (Edge 8 done): Correspondences => [1, 1, 2, 2, 2, 3, 3, 3, 0]
+[ Info: Tracking Edge (7 -> 1): 3 new paths to track.
+[ Info: Tracking Edge (1 -> 7): 1 new paths to track.
+[ Info: Status (Edge 9 done): Correspondences => [1, 1, 2, 2, 2, 3, 3, 3, 4]
+[ Info: Tracking Edge (1 -> 2): 3 new paths to track.
+[ Info: Status (Edge 1 done): Correspondences => [4, 1, 2, 2, 2, 3, 3, 3, 4]
+[ Info: Tracking Edge (2 -> 3): 3 new paths to track.
+[ Info: Status (Edge 2 done): Correspondences => [4, 4, 2, 2, 2, 3, 3, 3, 4]
+[ Info: Tracking Edge (3 -> 1): 2 new paths to track.
+[ Info: Status (Edge 3 done): Correspondences => [4, 4, 4, 2, 2, 3, 3, 3, 4]
+[ Info: Tracking Edge (1 -> 4): 2 new paths to track.
+[ Info: Status (Edge 4 done): Correspondences => [4, 4, 4, 4, 2, 3, 3, 3, 4]
+[ Info: Tracking Edge (4 -> 5): 2 new paths to track.
+[ Info: Tracking Edge (5 -> 4): 1 new paths to track.
+[ Info: Status (Edge 5 done): Correspondences => [4, 4, 4, 4, 5, 3, 3, 3, 4]
+[ Info: Tracking Edge (5 -> 1): 2 new paths to track.
+[ Info: Status (Edge 6 done): Correspondences => [4, 4, 4, 4, 5, 5, 3, 3, 4]
+[ Info: Tracking Edge (1 -> 6): 2 new paths to track.
+[ Info: Status (Edge 7 done): Correspondences => [4, 4, 4, 4, 5, 5, 5, 3, 4]
+[ Info: Tracking Edge (6 -> 7): 2 new paths to track.
+[ Info: Status (Edge 8 done): Correspondences => [4, 4, 4, 4, 5, 5, 5, 5, 4]
+[ Info: Tracking Edge (7 -> 1): 1 new paths to track.
+[ Info: Status (Edge 9 done): Correspondences => [4, 4, 4, 4, 5, 5, 5, 5, 5]
+[ Info: Tracking Edge (1 -> 2): 1 new paths to track.
+[ Info: Status (Edge 1 done): Correspondences => [5, 4, 4, 4, 5, 5, 5, 5, 5]
+[ Info: Tracking Edge (2 -> 3): 1 new paths to track.
+[ Info: Status (Edge 2 done): Correspondences => [5, 5, 4, 4, 5, 5, 5, 5, 5]
+[ Info: Tracking Edge (3 -> 1): 1 new paths to track.
+[ Info: Tracking Edge (1 -> 3): 1 new paths to track.
+[ Info: Status (Edge 3 done): Correspondences => [5, 5, 6, 4, 5, 5, 5, 5, 5]
+[ Info: Tracking Edge (1 -> 4): 2 new paths to track.
+[ Info: Tracking Edge (4 -> 1): 1 new paths to track.
+[ Info: Status (Edge 4 done): Correspondences => [5, 5, 6, 7, 5, 5, 5, 5, 5]
+[ Info: Tracking Edge (4 -> 5): 2 new paths to track.
+[ Info: Status (Edge 5 done): Correspondences => [5, 5, 6, 7, 7, 5, 5, 5, 5]
+[ Info: Tracking Edge (5 -> 1): 2 new paths to track.
+[ Info: Status (Edge 6 done): Correspondences => [5, 5, 6, 7, 7, 7, 5, 5, 5]
+[ Info: Tracking Edge (1 -> 6): 2 new paths to track.
+[ Info: Status (Edge 7 done): Correspondences => [5, 5, 6, 7, 7, 7, 7, 5, 5]
+[ Info: Tracking Edge (6 -> 7): 2 new paths to track.
+[ Info: Status (Edge 8 done): Correspondences => [5, 5, 6, 7, 7, 7, 7, 7, 5]
+[ Info: Tracking Edge (7 -> 1): 2 new paths to track.
+[ Info: Tracking Edge (1 -> 7): 1 new paths to track.
+[ Info: Status (Edge 9 done): Correspondences => [5, 5, 6, 7, 7, 7, 7, 7, 8]
+[ Info: Tracking Edge (1 -> 2): 3 new paths to track.
+[ Info: Status (Edge 1 done): Correspondences => [8, 5, 6, 7, 7, 7, 7, 7, 8]
+[ Info: Tracking Edge (2 -> 3): 3 new paths to track.
+[ Info: Status (Edge 2 done): Correspondences => [8, 8, 6, 7, 7, 7, 7, 7, 8]
+[ Info: Tracking Edge (3 -> 1): 2 new paths to track.
+[ Info: Status (Edge 3 done): Correspondences => [8, 8, 8, 7, 7, 7, 7, 7, 8]
+[ Info: Tracking Edge (1 -> 4): 1 new paths to track.
+[ Info: Status (Edge 4 done): Correspondences => [8, 8, 8, 8, 7, 7, 7, 7, 8]
+[ Info: Tracking Edge (4 -> 5): 1 new paths to track.
+[ Info: Status (Edge 5 done): Correspondences => [8, 8, 8, 8, 8, 7, 7, 7, 8]
+[ Info: Tracking Edge (5 -> 1): 1 new paths to track.
+[ Info: Status (Edge 6 done): Correspondences => [8, 8, 8, 8, 8, 8, 7, 7, 8]
+[ Info: Tracking Edge (1 -> 6): 1 new paths to track.
+[ Info: Status (Edge 7 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 7, 8]
+[ Info: Tracking Edge (6 -> 7): 1 new paths to track.
+[ Info: Status (Edge 8 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Status (Edge 9 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Tracking Edge (1 -> 2): 1 new paths to track.
+[ Info: Status (Edge 1 done): Correspondences => [1, 0, 0, 0, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (2 -> 3): 1 new paths to track.
+[ Info: Status (Edge 2 done): Correspondences => [1, 1, 0, 0, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (3 -> 1): 1 new paths to track.
+[ Info: Tracking Edge (1 -> 3): 1 new paths to track.
+[ Info: Status (Edge 3 done): Correspondences => [1, 1, 2, 0, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (1 -> 4): 2 new paths to track.
+[ Info: Status (Edge 4 done): Correspondences => [1, 1, 2, 2, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (4 -> 5): 2 new paths to track.
+[ Info: Status (Edge 5 done): Correspondences => [1, 1, 2, 2, 2, 0, 0, 0, 0]
+[ Info: Tracking Edge (5 -> 1): 2 new paths to track.
+[ Info: Tracking Edge (1 -> 5): 2 new paths to track.
+[ Info: Status (Edge 6 done): Correspondences => [1, 1, 2, 2, 2, 4, 0, 0, 0]
+[ Info: Tracking Edge (1 -> 6): 4 new paths to track.
+[ Info: Status (Edge 7 done): Correspondences => [1, 1, 2, 2, 2, 4, 4, 0, 0]
+[ Info: Tracking Edge (6 -> 7): 4 new paths to track.
+[ Info: Status (Edge 8 done): Correspondences => [1, 1, 2, 2, 2, 4, 4, 4, 0]
+[ Info: Tracking Edge (7 -> 1): 4 new paths to track.
+[ Info: Tracking Edge (1 -> 7): 1 new paths to track.
+[ Info: Status (Edge 9 done): Correspondences => [1, 1, 2, 2, 2, 4, 4, 4, 5]
+[ Info: Tracking Edge (1 -> 2): 4 new paths to track.
+[ Info: Status (Edge 1 done): Correspondences => [5, 1, 2, 2, 2, 4, 4, 4, 5]
+[ Info: Tracking Edge (2 -> 3): 4 new paths to track.
+[ Info: Status (Edge 2 done): Correspondences => [5, 5, 2, 2, 2, 4, 4, 4, 5]
+[ Info: Tracking Edge (3 -> 1): 3 new paths to track.
+[ Info: Status (Edge 3 done): Correspondences => [5, 5, 5, 2, 2, 4, 4, 4, 5]
+[ Info: Tracking Edge (1 -> 4): 3 new paths to track.
+[ Info: Status (Edge 4 done): Correspondences => [5, 5, 5, 5, 2, 4, 4, 4, 5]
+[ Info: Tracking Edge (4 -> 5): 3 new paths to track.
+[ Info: Status (Edge 5 done): Correspondences => [5, 5, 5, 5, 5, 4, 4, 4, 5]
+[ Info: Tracking Edge (5 -> 1): 1 new paths to track.
+[ Info: Tracking Edge (1 -> 5): 1 new paths to track.
+[ Info: Status (Edge 6 done): Correspondences => [5, 5, 5, 5, 5, 6, 4, 4, 5]
+[ Info: Tracking Edge (1 -> 6): 2 new paths to track.
+[ Info: Status (Edge 7 done): Correspondences => [5, 5, 5, 5, 5, 6, 6, 4, 5]
+[ Info: Tracking Edge (6 -> 7): 2 new paths to track.
+[ Info: Tracking Edge (7 -> 6): 1 new paths to track.
+[ Info: Status (Edge 8 done): Correspondences => [5, 5, 5, 5, 5, 6, 6, 7, 5]
+[ Info: Tracking Edge (7 -> 1): 2 new paths to track.
+[ Info: Status (Edge 9 done): Correspondences => [5, 5, 5, 5, 5, 6, 6, 7, 7]
+[ Info: Tracking Edge (1 -> 2): 2 new paths to track.
+[ Info: Status (Edge 1 done): Correspondences => [7, 5, 5, 5, 5, 6, 6, 7, 7]
+[ Info: Tracking Edge (2 -> 3): 2 new paths to track.
+[ Info: Status (Edge 2 done): Correspondences => [7, 7, 5, 5, 5, 6, 6, 7, 7]
+[ Info: Tracking Edge (3 -> 1): 2 new paths to track.
+[ Info: Status (Edge 3 done): Correspondences => [7, 7, 7, 5, 5, 6, 6, 7, 7]
+[ Info: Tracking Edge (1 -> 4): 2 new paths to track.
+[ Info: Status (Edge 4 done): Correspondences => [7, 7, 7, 7, 5, 6, 6, 7, 7]
+[ Info: Tracking Edge (4 -> 5): 2 new paths to track.
+[ Info: Status (Edge 5 done): Correspondences => [7, 7, 7, 7, 7, 6, 6, 7, 7]
+[ Info: Tracking Edge (5 -> 1): 1 new paths to track.
+[ Info: Tracking Edge (1 -> 5): 1 new paths to track.
+[ Info: Status (Edge 6 done): Correspondences => [7, 7, 7, 7, 7, 8, 6, 7, 7]
+[ Info: Tracking Edge (1 -> 6): 2 new paths to track.
+[ Info: Status (Edge 7 done): Correspondences => [7, 7, 7, 7, 7, 8, 8, 7, 7]
+[ Info: Tracking Edge (6 -> 7): 1 new paths to track.
+[ Info: Status (Edge 8 done): Correspondences => [7, 7, 7, 7, 7, 8, 8, 8, 7]
+[ Info: Tracking Edge (7 -> 1): 1 new paths to track.
+[ Info: Status (Edge 9 done): Correspondences => [7, 7, 7, 7, 7, 8, 8, 8, 8]
+[ Info: Tracking Edge (1 -> 2): 1 new paths to track.
+[ Info: Status (Edge 1 done): Correspondences => [8, 7, 7, 7, 7, 8, 8, 8, 8]
+[ Info: Tracking Edge (2 -> 3): 1 new paths to track.
+[ Info: Status (Edge 2 done): Correspondences => [8, 8, 7, 7, 7, 8, 8, 8, 8]
+[ Info: Tracking Edge (3 -> 1): 1 new paths to track.
+[ Info: Status (Edge 3 done): Correspondences => [8, 8, 8, 7, 7, 8, 8, 8, 8]
+[ Info: Tracking Edge (1 -> 4): 1 new paths to track.
+[ Info: Status (Edge 4 done): Correspondences => [8, 8, 8, 8, 7, 8, 8, 8, 8]
+[ Info: Tracking Edge (4 -> 5): 1 new paths to track.
+[ Info: Status (Edge 5 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Status (Edge 6 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Status (Edge 7 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Status (Edge 8 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Status (Edge 9 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Tracking Edge (1 -> 2): 1 new paths to track.
+[ Info: Status (Edge 1 done): Correspondences => [1, 0, 0, 0, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (2 -> 3): 1 new paths to track.
+[ Info: Status (Edge 2 done): Correspondences => [1, 1, 0, 0, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (3 -> 1): 1 new paths to track.
+[ Info: Tracking Edge (1 -> 3): 1 new paths to track.
+[ Info: Status (Edge 3 done): Correspondences => [1, 1, 2, 0, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (1 -> 4): 2 new paths to track.
+[ Info: Status (Edge 4 done): Correspondences => [1, 1, 2, 2, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (4 -> 5): 2 new paths to track.
+[ Info: Status (Edge 5 done): Correspondences => [1, 1, 2, 2, 2, 0, 0, 0, 0]
+[ Info: Tracking Edge (5 -> 1): 2 new paths to track.
+[ Info: Tracking Edge (1 -> 5): 2 new paths to track.
+[ Info: Status (Edge 6 done): Correspondences => [1, 1, 2, 2, 2, 4, 0, 0, 0]
+[ Info: Tracking Edge (1 -> 6): 4 new paths to track.
+[ Info: Status (Edge 7 done): Correspondences => [1, 1, 2, 2, 2, 4, 4, 0, 0]
+[ Info: Tracking Edge (6 -> 7): 4 new paths to track.
+[ Info: Status (Edge 8 done): Correspondences => [1, 1, 2, 2, 2, 4, 4, 4, 0]
+[ Info: Tracking Edge (7 -> 1): 4 new paths to track.
+[ Info: Tracking Edge (1 -> 7): 1 new paths to track.
+[ Info: Status (Edge 9 done): Correspondences => [1, 1, 2, 2, 2, 4, 4, 4, 5]
+[ Info: Tracking Edge (1 -> 2): 4 new paths to track.
+[ Info: Status (Edge 1 done): Correspondences => [5, 1, 2, 2, 2, 4, 4, 4, 5]
+[ Info: Tracking Edge (2 -> 3): 4 new paths to track.
+[ Info: Status (Edge 2 done): Correspondences => [5, 5, 2, 2, 2, 4, 4, 4, 5]
+[ Info: Tracking Edge (3 -> 1): 3 new paths to track.
+[ Info: Status (Edge 3 done): Correspondences => [5, 5, 5, 2, 2, 4, 4, 4, 5]
+[ Info: Tracking Edge (1 -> 4): 3 new paths to track.
+[ Info: Status (Edge 4 done): Correspondences => [5, 5, 5, 5, 2, 4, 4, 4, 5]
+[ Info: Tracking Edge (4 -> 5): 3 new paths to track.
+[ Info: Status (Edge 5 done): Correspondences => [5, 5, 5, 5, 5, 4, 4, 4, 5]
+[ Info: Tracking Edge (5 -> 1): 1 new paths to track.
+[ Info: Tracking Edge (1 -> 5): 1 new paths to track.
+[ Info: Status (Edge 6 done): Correspondences => [5, 5, 5, 5, 5, 6, 4, 4, 5]
+[ Info: Tracking Edge (1 -> 6): 2 new paths to track.
+[ Info: Status (Edge 7 done): Correspondences => [5, 5, 5, 5, 5, 6, 6, 4, 5]
+[ Info: Tracking Edge (6 -> 7): 2 new paths to track.
+[ Info: Tracking Edge (7 -> 6): 1 new paths to track.
+[ Info: Status (Edge 8 done): Correspondences => [5, 5, 5, 5, 5, 6, 6, 7, 5]
+[ Info: Tracking Edge (7 -> 1): 2 new paths to track.
+[ Info: Status (Edge 9 done): Correspondences => [5, 5, 5, 5, 5, 6, 6, 7, 7]
+[ Info: Tracking Edge (1 -> 2): 2 new paths to track.
+[ Info: Status (Edge 1 done): Correspondences => [7, 5, 5, 5, 5, 6, 6, 7, 7]
+[ Info: Tracking Edge (2 -> 3): 2 new paths to track.
+[ Info: Status (Edge 2 done): Correspondences => [7, 7, 5, 5, 5, 6, 6, 7, 7]
+[ Info: Tracking Edge (3 -> 1): 2 new paths to track.
+[ Info: Status (Edge 3 done): Correspondences => [7, 7, 7, 5, 5, 6, 6, 7, 7]
+[ Info: Tracking Edge (1 -> 4): 2 new paths to track.
+[ Info: Status (Edge 4 done): Correspondences => [7, 7, 7, 7, 5, 6, 6, 7, 7]
+[ Info: Tracking Edge (4 -> 5): 2 new paths to track.
+[ Info: Status (Edge 5 done): Correspondences => [7, 7, 7, 7, 7, 6, 6, 7, 7]
+[ Info: Tracking Edge (5 -> 1): 1 new paths to track.
+[ Info: Tracking Edge (1 -> 5): 1 new paths to track.
+[ Info: Status (Edge 6 done): Correspondences => [7, 7, 7, 7, 7, 8, 6, 7, 7]
+[ Info: Tracking Edge (1 -> 6): 2 new paths to track.
+[ Info: Status (Edge 7 done): Correspondences => [7, 7, 7, 7, 7, 8, 8, 7, 7]
+[ Info: Tracking Edge (6 -> 7): 1 new paths to track.
+[ Info: Status (Edge 8 done): Correspondences => [7, 7, 7, 7, 7, 8, 8, 8, 7]
+[ Info: Tracking Edge (7 -> 1): 1 new paths to track.
+[ Info: Status (Edge 9 done): Correspondences => [7, 7, 7, 7, 7, 8, 8, 8, 8]
+[ Info: Tracking Edge (1 -> 2): 1 new paths to track.
+[ Info: Status (Edge 1 done): Correspondences => [8, 7, 7, 7, 7, 8, 8, 8, 8]
+[ Info: Tracking Edge (2 -> 3): 1 new paths to track.
+[ Info: Status (Edge 2 done): Correspondences => [8, 8, 7, 7, 7, 8, 8, 8, 8]
+[ Info: Tracking Edge (3 -> 1): 1 new paths to track.
+[ Info: Status (Edge 3 done): Correspondences => [8, 8, 8, 7, 7, 8, 8, 8, 8]
+[ Info: Tracking Edge (1 -> 4): 1 new paths to track.
+[ Info: Status (Edge 4 done): Correspondences => [8, 8, 8, 8, 7, 8, 8, 8, 8]
+[ Info: Tracking Edge (4 -> 5): 1 new paths to track.
+[ Info: Status (Edge 5 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Status (Edge 6 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Status (Edge 7 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Status (Edge 8 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Status (Edge 9 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Tracking Edge (1 -> 2): 1 new paths to track.
+[ Info: Status (Edge 1 done): Correspondences => [1, 0, 0, 0, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (2 -> 3): 1 new paths to track.
+[ Info: Status (Edge 2 done): Correspondences => [1, 1, 0, 0, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (3 -> 1): 1 new paths to track.
+[ Info: Tracking Edge (1 -> 3): 1 new paths to track.
+[ Info: Status (Edge 3 done): Correspondences => [1, 1, 2, 0, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (1 -> 4): 2 new paths to track.
+[ Info: Status (Edge 4 done): Correspondences => [1, 1, 2, 2, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (4 -> 5): 2 new paths to track.
+[ Info: Status (Edge 5 done): Correspondences => [1, 1, 2, 2, 2, 0, 0, 0, 0]
+[ Info: Tracking Edge (5 -> 1): 2 new paths to track.
+[ Info: Tracking Edge (1 -> 5): 2 new paths to track.
+[ Info: Status (Edge 6 done): Correspondences => [1, 1, 2, 2, 2, 4, 0, 0, 0]
+[ Info: Tracking Edge (1 -> 6): 4 new paths to track.
+[ Info: Status (Edge 7 done): Correspondences => [1, 1, 2, 2, 2, 4, 4, 0, 0]
+[ Info: Tracking Edge (6 -> 7): 4 new paths to track.
+[ Info: Status (Edge 8 done): Correspondences => [1, 1, 2, 2, 2, 4, 4, 4, 0]
+[ Info: Tracking Edge (7 -> 1): 4 new paths to track.
+[ Info: Tracking Edge (1 -> 7): 2 new paths to track.
+[ Info: Status (Edge 9 done): Correspondences => [1, 1, 2, 2, 2, 4, 4, 4, 6]
+[ Info: Tracking Edge (1 -> 2): 5 new paths to track.
+[ Info: Status (Edge 1 done): Correspondences => [6, 1, 2, 2, 2, 4, 4, 4, 6]
+[ Info: Tracking Edge (2 -> 3): 5 new paths to track.
+[ Info: Status (Edge 2 done): Correspondences => [6, 6, 2, 2, 2, 4, 4, 4, 6]
+[ Info: Tracking Edge (3 -> 1): 4 new paths to track.
+[ Info: Tracking Edge (1 -> 3): 2 new paths to track.
+[ Info: Status (Edge 3 done): Correspondences => [6, 6, 8, 2, 2, 4, 4, 4, 6]
+[ Info: Tracking Edge (1 -> 4): 6 new paths to track.
+[ Info: Status (Edge 4 done): Correspondences => [6, 6, 8, 8, 2, 4, 4, 4, 6]
+[ Info: Tracking Edge (4 -> 5): 6 new paths to track.
+[ Info: Status (Edge 5 done): Correspondences => [6, 6, 8, 8, 8, 4, 4, 4, 6]
+[ Info: Tracking Edge (5 -> 1): 4 new paths to track.
+[ Info: Status (Edge 6 done): Correspondences => [6, 6, 8, 8, 8, 8, 4, 4, 6]
+[ Info: Tracking Edge (1 -> 6): 4 new paths to track.
+[ Info: Status (Edge 7 done): Correspondences => [6, 6, 8, 8, 8, 8, 8, 4, 6]
+[ Info: Tracking Edge (6 -> 7): 4 new paths to track.
+[ Info: Status (Edge 8 done): Correspondences => [6, 6, 8, 8, 8, 8, 8, 8, 6]
+[ Info: Tracking Edge (7 -> 1): 2 new paths to track.
+[ Info: Status (Edge 9 done): Correspondences => [6, 6, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Tracking Edge (1 -> 2): 2 new paths to track.
+[ Info: Status (Edge 1 done): Correspondences => [8, 6, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Tracking Edge (2 -> 3): 2 new paths to track.
+[ Info: Status (Edge 2 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Status (Edge 3 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Status (Edge 4 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Status (Edge 5 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Status (Edge 6 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Status (Edge 7 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Status (Edge 8 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Status (Edge 9 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Tracking Edge (1 -> 2): 1 new paths to track.
+[ Info: Status (Edge 1 done): Correspondences => [1, 0, 0, 0, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (2 -> 3): 1 new paths to track.
+[ Info: Status (Edge 2 done): Correspondences => [1, 1, 0, 0, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (3 -> 1): 1 new paths to track.
+[ Info: Tracking Edge (1 -> 3): 1 new paths to track.
+[ Info: Status (Edge 3 done): Correspondences => [1, 1, 2, 0, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (1 -> 4): 2 new paths to track.
+[ Info: Status (Edge 4 done): Correspondences => [1, 1, 2, 2, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (4 -> 5): 2 new paths to track.
+[ Info: Status (Edge 5 done): Correspondences => [1, 1, 2, 2, 2, 0, 0, 0, 0]
+[ Info: Tracking Edge (5 -> 1): 2 new paths to track.
+[ Info: Tracking Edge (1 -> 5): 2 new paths to track.
+[ Info: Status (Edge 6 done): Correspondences => [1, 1, 2, 2, 2, 4, 0, 0, 0]
+[ Info: Tracking Edge (1 -> 6): 4 new paths to track.
+[ Info: Status (Edge 7 done): Correspondences => [1, 1, 2, 2, 2, 4, 4, 0, 0]
+[ Info: Tracking Edge (6 -> 7): 4 new paths to track.
+[ Info: Status (Edge 8 done): Correspondences => [1, 1, 2, 2, 2, 4, 4, 4, 0]
+[ Info: Tracking Edge (7 -> 1): 4 new paths to track.
+[ Info: Tracking Edge (1 -> 7): 2 new paths to track.
+[ Info: Status (Edge 9 done): Correspondences => [1, 1, 2, 2, 2, 4, 4, 4, 6]
+[ Info: Tracking Edge (1 -> 2): 5 new paths to track.
+[ Info: Status (Edge 1 done): Correspondences => [6, 1, 2, 2, 2, 4, 4, 4, 6]
+[ Info: Tracking Edge (2 -> 3): 5 new paths to track.
+[ Info: Status (Edge 2 done): Correspondences => [6, 6, 2, 2, 2, 4, 4, 4, 6]
+[ Info: Tracking Edge (3 -> 1): 4 new paths to track.
+[ Info: Tracking Edge (1 -> 3): 2 new paths to track.
+[ Info: Status (Edge 3 done): Correspondences => [6, 6, 8, 2, 2, 4, 4, 4, 6]
+[ Info: Tracking Edge (1 -> 4): 6 new paths to track.
+[ Info: Status (Edge 4 done): Correspondences => [6, 6, 8, 8, 2, 4, 4, 4, 6]
+[ Info: Tracking Edge (4 -> 5): 6 new paths to track.
+[ Info: Status (Edge 5 done): Correspondences => [6, 6, 8, 8, 8, 4, 4, 4, 6]
+[ Info: Tracking Edge (5 -> 1): 4 new paths to track.
+[ Info: Status (Edge 6 done): Correspondences => [6, 6, 8, 8, 8, 8, 4, 4, 6]
+[ Info: Tracking Edge (1 -> 6): 4 new paths to track.
+[ Info: Status (Edge 7 done): Correspondences => [6, 6, 8, 8, 8, 8, 8, 4, 6]
+[ Info: Tracking Edge (6 -> 7): 4 new paths to track.
+[ Info: Status (Edge 8 done): Correspondences => [6, 6, 8, 8, 8, 8, 8, 8, 6]
+[ Info: Tracking Edge (7 -> 1): 2 new paths to track.
+[ Info: Status (Edge 9 done): Correspondences => [6, 6, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Tracking Edge (1 -> 2): 2 new paths to track.
+[ Info: Status (Edge 1 done): Correspondences => [8, 6, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Tracking Edge (2 -> 3): 2 new paths to track.
+[ Info: Status (Edge 2 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Status (Edge 3 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Status (Edge 4 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Status (Edge 5 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Status (Edge 6 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Status (Edge 7 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Status (Edge 8 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Status (Edge 9 done): Correspondences => [8, 8, 8, 8, 8, 8, 8, 8, 8]
+[ Info: Tracking Edge (1 -> 2): 1 new paths to track.
+[ Info: Status (Edge 1 done): Correspondences => [1, 0, 0, 0, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (2 -> 3): 1 new paths to track.
+[ Info: Status (Edge 2 done): Correspondences => [1, 1, 0, 0, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (3 -> 1): 1 new paths to track.
+[ Info: Tracking Edge (1 -> 3): 1 new paths to track.
+[ Info: Status (Edge 3 done): Correspondences => [1, 1, 2, 0, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (1 -> 4): 2 new paths to track.
+[ Info: Status (Edge 4 done): Correspondences => [1, 1, 2, 2, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (4 -> 5): 2 new paths to track.
+[ Info: Status (Edge 5 done): Correspondences => [1, 1, 2, 2, 2, 0, 0, 0, 0]
+[ Info: Tracking Edge (5 -> 1): 2 new paths to track.
+[ Info: Status (Edge 6 done): Correspondences => [1, 1, 2, 2, 2, 2, 0, 0, 0]
+[ Info: Tracking Edge (1 -> 6): 2 new paths to track.
+[ Info: Status (Edge 7 done): Correspondences => [1, 1, 2, 2, 2, 2, 2, 0, 0]
+[ Info: Tracking Edge (6 -> 7): 2 new paths to track.
+[ Info: Status (Edge 8 done): Correspondences => [1, 1, 2, 2, 2, 2, 2, 2, 0]
+[ Info: Tracking Edge (7 -> 1): 2 new paths to track.
+[ Info: Tracking Edge (1 -> 7): 1 new paths to track.
+[ Info: Status (Edge 9 done): Correspondences => [1, 1, 2, 2, 2, 2, 2, 2, 3]
+[ Info: Tracking Edge (1 -> 2): 2 new paths to track.
+[ Info: Status (Edge 1 done): Correspondences => [3, 1, 2, 2, 2, 2, 2, 2, 3]
+[ Info: Tracking Edge (2 -> 3): 2 new paths to track.
+[ Info: Status (Edge 2 done): Correspondences => [3, 3, 2, 2, 2, 2, 2, 2, 3]
+[ Info: Tracking Edge (3 -> 1): 1 new paths to track.
+[ Info: Status (Edge 3 done): Correspondences => [3, 3, 3, 2, 2, 2, 2, 2, 3]
+[ Info: Tracking Edge (1 -> 4): 1 new paths to track.
+[ Info: Status (Edge 4 done): Correspondences => [3, 3, 3, 3, 2, 2, 2, 2, 3]
+[ Info: Tracking Edge (4 -> 5): 1 new paths to track.
+[ Info: Status (Edge 5 done): Correspondences => [3, 3, 3, 3, 3, 2, 2, 2, 3]
+[ Info: Tracking Edge (5 -> 1): 1 new paths to track.
+[ Info: Status (Edge 6 done): Correspondences => [3, 3, 3, 3, 3, 3, 2, 2, 3]
+[ Info: Tracking Edge (1 -> 6): 1 new paths to track.
+[ Info: Status (Edge 7 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 2, 3]
+[ Info: Tracking Edge (6 -> 7): 1 new paths to track.
+[ Info: Status (Edge 8 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 9 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 1 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 2 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 3 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 4 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 5 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 6 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 7 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 8 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 9 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 1 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 2 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 3 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 4 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 5 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 6 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 7 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 8 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 9 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 1 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 2 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 3 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 4 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 5 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 6 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 7 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 8 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 9 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 1 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 2 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 3 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 4 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 5 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 6 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 7 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 8 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 9 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 1 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 2 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 3 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 4 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 5 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 6 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 7 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 8 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 9 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 1 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 2 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 3 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 4 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 5 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+
+======================================================================
+ Iteration 1 | Target: 8 | Max Found: 1 | Stored: 1 | Stagnant: 1
+----------------------------------------------------------------------
++ Done. (Ok: 1, New: 1, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
+++ Done. (Ok: 2, New: 2, Collision: 0)
+++ Done. (Ok: 2, New: 2, Collision: 0)
+.. Done. (Ok: 2, New: 0, Collision: 0)
+++ Done. (Ok: 2, New: 2, Collision: 0)
+++ Done. (Ok: 2, New: 2, Collision: 0)
+.+ Done. (Ok: 2, New: 1, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
+
+======================================================================
+ Iteration 2 | Target: 8 | Max Found: 3 | Stored: 15 | Stagnant: 0
+----------------------------------------------------------------------
+++ Done. (Ok: 2, New: 2, Collision: 0)
+.+ Done. (Ok: 2, New: 1, Collision: 0)
+. Done. (Ok: 1, New: 0, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
+. Done. (Ok: 1, New: 0, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
+. Done. (Ok: 1, New: 0, Collision: 0)
+
+======================================================================
+ Iteration 3 | Target: 8 | Max Found: 3 | Stored: 21 | Stagnant: 0
+----------------------------------------------------------------------
+
+======================================================================
+ Iteration 4 | Target: 8 | Max Found: 3 | Stored: 21 | Stagnant: 1
+----------------------------------------------------------------------
+
+======================================================================
+ Iteration 5 | Target: 8 | Max Found: 3 | Stored: 21 | Stagnant: 2
+----------------------------------------------------------------------
+
+======================================================================
+ Iteration 6 | Target: 8 | Max Found: 3 | Stored: 21 | Stagnant: 3
+----------------------------------------------------------------------
+
+======================================================================
+ Iteration 7 | Target: 8 | Max Found: 3 | Stored: 21 | Stagnant: 4
+----------------------------------------------------------------------
+
+======================================================================
+ Iteration 8 | Target: 8 | Max Found: 3 | Stored: 21 | Stagnant: 5
+----------------------------------------------------------------------
+
+======================================================================
+ Iteration 9 | Target: 8 | Max Found: 3 | Stored: 21 | Stagnant: 6
+----------------------------------------------------------------------
+
+======================================================================
+ Iteration 10 | Target: 8 | Max Found: 3 | Stored: 21 | Stagnant: 7
+----------------------------------------------------------------------
+
+======================================================================
+ Iteration 11 | Target: 8 | Max Found: 3 | Stored: 21 | Stagnant: 8
+----------------------------------------------------------------------
+
+======================================================================
+ Iteration 12 | Target: 8 | Max Found: 3 | Stored: 21 | Stagnant: 9
+----------------------------------------------------------------------
+
+======================================================================
+ Iteration 13 | Target: 8 | Max Found: 3 | Stored: 21 | Stagnant: 10
+----------------------------------------------------------------------
+
+======================================================================
+ Iteration 14 | Target: 8 | Max Found: 3 | Stored: 21 | Stagnant: 11
+----------------------------------------------------------------------
+Stopping: No new solutions found after 10 iterations.
+BENCHMARK_DONE 3 posteriori 0.178710708
+
+======================================================================
+ Iteration 1 | Target: 8 | Max Found: 1 | Stored: 1 | Stagnant: 1
+----------------------------------------------------------------------
++ Done. (Ok: 1, New: 1, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
+++ Done. (Ok: 2, New: 2, Collision: 0)
+++ Done. (Ok: 2, New: 2, Collision: 0)
+.. Done. (Ok: 2, New: 0, Collision: 0)
+++ Done. (Ok: 2, New: 2, Collision: 0)
+++ Done. (Ok: 2, New: 2, Collision: 0)
+.+ Done. (Ok: 2, New: 1, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
+
+======================================================================
+ Iteration 2 | Target: 8 | Max Found: 3 | Stored: 15 | Stagnant: 0
+----------------------------------------------------------------------
+++ Done. (Ok: 2, New: 2, Collision: 0)
+.+ Done. (Ok: 2, New: 1, Collision: 0)
+. Done. (Ok: 1, New: 0, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
+. Done. (Ok: 1, New: 0, Collision: 0)
++ Done. (Ok: 1, New: 1, Collision: 0)
+. Done. (Ok: 1, New: 0, Collision: 0)
+
+======================================================================
+ Iteration 3 | Target: 8 | Max Found: 3 | Stored: 21 | Stagnant: 0
+----------------------------------------------------------------------
+
+======================================================================
+ Iteration 4 | Target: 8 | Max Found: 3 | Stored: 21 | Stagnant: 1
+----------------------------------------------------------------------
+
+======================================================================
+ Iteration 5 | Target: 8 | Max Found: 3 | Stored: 21 | Stagnant: 2
+----------------------------------------------------------------------
+
+======================================================================
+ Iteration 6 | Target: 8 | Max Found: 3 | Stored: 21 | Stagnant: 3
+----------------------------------------------------------------------
+
+======================================================================
+ Iteration 7 | Target: 8 | Max Found: 3 | Stored: 21 | Stagnant: 4
+----------------------------------------------------------------------
+
+======================================================================
+ Iteration 8 | Target: 8 | Max Found: 3 | Stored: 21 | Stagnant: 5
+----------------------------------------------------------------------
+
+======================================================================
+ Iteration 9 | Target: 8 | Max Found: 3 | Stored: 21 | Stagnant: 6
+----------------------------------------------------------------------
+
+======================================================================
+ Iteration 10 | Target: 8 | Max Found: 3 | Stored: 21 | Stagnant: 7
+----------------------------------------------------------------------
+
+======================================================================
+ Iteration 11 | Target: 8 | Max Found: 3 | Stored: 21 | Stagnant: 8
+----------------------------------------------------------------------
+
+======================================================================
+ Iteration 12 | Target: 8 | Max Found: 3 | Stored: 21 | Stagnant: 9
+----------------------------------------------------------------------
+
+======================================================================
+ Iteration 13 | Target: 8 | Max Found: 3 | Stored: 21 | Stagnant: 10
+----------------------------------------------------------------------
+
+======================================================================
+ Iteration 14 | Target: 8 | Max Found: 3 | Stored: 21 | Stagnant: 11
+----------------------------------------------------------------------
+Stopping: No new solutions found after 10 iterations.
+BENCHMARK_DONE 3 default 3.851133333
+[ Info: Status (Edge 6 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 7 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 8 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 9 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 1 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 2 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 3 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 4 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 5 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 6 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 7 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 8 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 9 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 1 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 2 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 3 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 4 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 5 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 6 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 7 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 8 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 9 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 1 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 2 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 3 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 4 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 5 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 6 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 7 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 8 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 9 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 1 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 2 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 3 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 4 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 5 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 6 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 7 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 8 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 9 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 1 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 2 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 3 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 4 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 5 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 6 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 7 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 8 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 9 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Tracking Edge (1 -> 2): 1 new paths to track.
+[ Info: Status (Edge 1 done): Correspondences => [1, 0, 0, 0, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (2 -> 3): 1 new paths to track.
+[ Info: Status (Edge 2 done): Correspondences => [1, 1, 0, 0, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (3 -> 1): 1 new paths to track.
+[ Info: Tracking Edge (1 -> 3): 1 new paths to track.
+[ Info: Status (Edge 3 done): Correspondences => [1, 1, 2, 0, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (1 -> 4): 2 new paths to track.
+[ Info: Status (Edge 4 done): Correspondences => [1, 1, 2, 2, 0, 0, 0, 0, 0]
+[ Info: Tracking Edge (4 -> 5): 2 new paths to track.
+[ Info: Status (Edge 5 done): Correspondences => [1, 1, 2, 2, 2, 0, 0, 0, 0]
+[ Info: Tracking Edge (5 -> 1): 2 new paths to track.
+[ Info: Status (Edge 6 done): Correspondences => [1, 1, 2, 2, 2, 2, 0, 0, 0]
+[ Info: Tracking Edge (1 -> 6): 2 new paths to track.
+[ Info: Status (Edge 7 done): Correspondences => [1, 1, 2, 2, 2, 2, 2, 0, 0]
+[ Info: Tracking Edge (6 -> 7): 2 new paths to track.
+[ Info: Status (Edge 8 done): Correspondences => [1, 1, 2, 2, 2, 2, 2, 2, 0]
+[ Info: Tracking Edge (7 -> 1): 2 new paths to track.
+[ Info: Tracking Edge (1 -> 7): 1 new paths to track.
+[ Info: Status (Edge 9 done): Correspondences => [1, 1, 2, 2, 2, 2, 2, 2, 3]
+[ Info: Tracking Edge (1 -> 2): 2 new paths to track.
+[ Info: Status (Edge 1 done): Correspondences => [3, 1, 2, 2, 2, 2, 2, 2, 3]
+[ Info: Tracking Edge (2 -> 3): 2 new paths to track.
+[ Info: Status (Edge 2 done): Correspondences => [3, 3, 2, 2, 2, 2, 2, 2, 3]
+[ Info: Tracking Edge (3 -> 1): 1 new paths to track.
+[ Info: Status (Edge 3 done): Correspondences => [3, 3, 3, 2, 2, 2, 2, 2, 3]
+[ Info: Tracking Edge (1 -> 4): 1 new paths to track.
+[ Info: Status (Edge 4 done): Correspondences => [3, 3, 3, 3, 2, 2, 2, 2, 3]
+[ Info: Tracking Edge (4 -> 5): 1 new paths to track.
+[ Info: Status (Edge 5 done): Correspondences => [3, 3, 3, 3, 3, 2, 2, 2, 3]
+[ Info: Tracking Edge (5 -> 1): 1 new paths to track.
+[ Info: Status (Edge 6 done): Correspondences => [3, 3, 3, 3, 3, 3, 2, 2, 3]
+[ Info: Tracking Edge (1 -> 6): 1 new paths to track.
+[ Info: Status (Edge 7 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 2, 3]
+[ Info: Tracking Edge (6 -> 7): 1 new paths to track.
+[ Info: Status (Edge 8 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 9 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 1 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 2 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 3 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 4 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 5 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 6 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 7 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 8 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 9 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 1 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 2 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 3 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 4 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 5 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 6 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 7 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 8 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 9 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 1 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 2 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 3 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 4 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 5 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 6 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 7 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 8 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 9 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 1 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 2 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 3 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 4 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 5 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 6 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 7 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 8 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 9 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 1 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 2 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 3 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 4 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 5 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 6 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 7 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 8 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 9 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 1 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 2 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 3 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 4 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 5 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 6 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 7 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 8 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 9 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 1 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 2 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 3 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 4 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 5 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 6 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 7 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 8 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 9 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 1 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 2 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 3 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 4 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 5 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 6 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 7 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 8 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 9 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 1 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 2 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 3 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 4 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 5 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 6 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 7 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 8 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 9 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 1 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 2 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 3 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 4 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 5 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 6 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 7 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 8 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 9 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 1 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 2 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 3 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 4 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 5 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 6 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 7 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 8 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]
+[ Info: Status (Edge 9 done): Correspondences => [3, 3, 3, 3, 3, 3, 3, 3, 3]

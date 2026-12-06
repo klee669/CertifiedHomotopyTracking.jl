@@ -1,0 +1,7 @@
+G#1 description: GAP: "1"
+    isomorphic?: false
+    Galois width: 1
+    correspondences: 1
+    tracking seconds: 16.772700375
+    status: stagnant
+

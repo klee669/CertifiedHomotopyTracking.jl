@@ -1,0 +1,193 @@
+G#1 description: GAP: "A4"
+    isomorphic?: false
+    Galois width: 3
+    correspondences: 6
+    tracking seconds: 53.303559208
+    status: stagnant
+
+G#2 description: GAP: "(((C2 x C2 x C2) : (C2 x C2)) : C3) : C2"
+    isomorphic?: true
+    correspondences: 8
+    tracking seconds: 40.19146875
+    status: success
+
+G#3 description: GAP: "(((C2 x C2 x C2) : (C2 x C2)) : C3) : C2"
+    isomorphic?: true
+    correspondences: 8
+    tracking seconds: 41.707179333
+    status: success
+
+G#4 description: GAP: "(((C2 x C2 x C2) : (C2 x C2)) : C3) : C2"
+    isomorphic?: true
+    correspondences: 8
+    tracking seconds: 47.2414845
+    status: success
+
+G#5 description: GAP: "((C2 x C2 x C2) : (C2 x C2)) : C2"
+    isomorphic?: false
+    Galois width: 2
+    correspondences: 8
+    tracking seconds: 72.263711
+    status: success
+
+G#6 description: GAP: "(((C2 x C2 x C2) : (C2 x C2)) : C3) : C2"
+    isomorphic?: true
+    correspondences: 8
+    tracking seconds: 45.277401
+    status: success
+
+G#7 description: GAP: "C2 x S4"
+    isomorphic?: false
+    Galois width: 3
+    correspondences: 8
+    tracking seconds: 65.046465875
+    status: success
+
+G#8 description: GAP: "S4"
+    isomorphic?: false
+    Galois width: 3
+    correspondences: 8
+    tracking seconds: 50.971361583
+    status: success
+
+G#9 description: GAP: "C2 x S4"
+    isomorphic?: false
+    Galois width: 3
+    correspondences: 8
+    tracking seconds: 36.899639208
+    status: success
+
+G#10 description: GAP: "S4"
+    isomorphic?: false
+    Galois width: 3
+    correspondences: 6
+    tracking seconds: 22.283369083
+    status: stagnant
+
+G#11 description: GAP: "A4"
+    isomorphic?: false
+    Galois width: 3
+    correspondences: 4
+    tracking seconds: 10.967605875
+    status: stagnant
+
+G#12 description: GAP: "C2 x S4"
+    isomorphic?: false
+    Galois width: 3
+    correspondences: 8
+    tracking seconds: 36.722660583
+    status: success
+
+G#13 description: GAP: "S4"
+    isomorphic?: false
+    Galois width: 3
+    correspondences: 4
+    tracking seconds: 9.128440791
+    status: stagnant
+
+G#14 description: GAP: "(((C2 x C2 x C2) : (C2 x C2)) : C3) : C2"
+    isomorphic?: true
+    correspondences: 8
+    tracking seconds: 40.42167675
+    status: success
+
+G#15 description: GAP: "S4"
+    isomorphic?: false
+    Galois width: 3
+    correspondences: 4
+    tracking seconds: 6.072802709
+    status: stagnant
+
+G#16 description: GAP: "S4"
+    isomorphic?: false
+    Galois width: 3
+    correspondences: 4
+    tracking seconds: 15.653741208
+    status: stagnant
+
+G#17 description: GAP: "(((C2 x C2 x C2) : (C2 x C2)) : C3) : C2"
+    isomorphic?: true
+    correspondences: 8
+    tracking seconds: 39.864099125
+    status: success
+
+G#18 description: GAP: "(((C2 x C2 x C2) : (C2 x C2)) : C3) : C2"
+    isomorphic?: true
+    correspondences: 8
+    tracking seconds: 22.351791875
+    status: success
+
+G#19 description: GAP: "S3"
+    isomorphic?: false
+    Galois width: 3
+    correspondences: 3
+    tracking seconds: 9.386355333
+    status: stagnant
+
+G#20 description: GAP: "S3"
+    isomorphic?: false
+    Galois width: 3
+    correspondences: 3
+    tracking seconds: 0.9636845
+    status: stagnant
+
+G#21 description: GAP: "(((C2 x C2 x C2) : (C2 x C2)) : C3) : C2"
+    isomorphic?: true
+    correspondences: 8
+    tracking seconds: 30.118480667
+    status: success
+
+G#22 description: GAP: "S4"
+    isomorphic?: false
+    Galois width: 3
+    correspondences: 6
+    tracking seconds: 32.571162125
+    status: stagnant
+
+G#23 description: GAP: "S4"
+    isomorphic?: false
+    Galois width: 3
+    correspondences: 4
+    tracking seconds: 24.719250083
+    status: stagnant
+
+G#24 description: GAP: "C2"
+    isomorphic?: false
+    Galois width: 2
+    correspondences: 2
+    tracking seconds: 0.883051583
+    status: stagnant
+
+G#25 description: GAP: "S3"
+    isomorphic?: false
+    Galois width: 3
+    correspondences: 3
+    tracking seconds: 17.305780917
+    status: stagnant
+
+G#26 description: GAP: "C2 x S4"
+    isomorphic?: false
+    Galois width: 3
+    correspondences: 8
+    tracking seconds: 47.770614541
+    status: success
+
+G#27 description: GAP: "(((C2 x C2 x C2) : (C2 x C2)) : C3) : C2"
+    isomorphic?: true
+    correspondences: 8
+    tracking seconds: 46.384659417
+    status: success
+
+G#28 description: GAP: "(((C2 x C2 x C2) : (C2 x C2)) : C3) : C2"
+    isomorphic?: true
+    correspondences: 8
+    tracking seconds: 52.102283958
+    status: success
+
+G#29 description: GAP: "A4"
+    isomorphic?: false
+    Galois width: 3
+    correspondences: 4
+    tracking seconds: 15.920502542
+    status: stagnant
+

@@ -1,0 +1,676 @@
+G#1 description: GAP: "S7"
+    isomorphic?: true
+    correspondences: 7
+    tracking seconds: 7.202490791
+    status: success
+
+G#2 description: GAP: "S7"
+    isomorphic?: true
+    correspondences: 7
+    tracking seconds: 5.100070875
+    status: success
+
+G#3 description: GAP: "S7"
+    isomorphic?: true
+    correspondences: 7
+    tracking seconds: 3.1060195
+    status: success
+
+G#4 description: GAP: "S6"
+    isomorphic?: false
+    Galois width: 6
+    correspondences: 6
+    tracking seconds: 5.185088041
+    status: stagnant
+
+G#5 description: GAP: "S3"
+    isomorphic?: false
+    Galois width: 3
+    correspondences: 3
+    tracking seconds: 0.885303583
+    status: stagnant
+
+G#6 description: GAP: "S7"
+    isomorphic?: true
+    correspondences: 7
+    tracking seconds: 5.245379667
+    status: success
+
+G#7 description: GAP: "S5"
+    isomorphic?: false
+    Galois width: 5
+    correspondences: 5
+    tracking seconds: 4.547671459
+    status: stagnant
+
+G#8 description: GAP: "S5"
+    isomorphic?: false
+    Galois width: 5
+    correspondences: 5
+    tracking seconds: 3.882332041
+    status: stagnant
+
+G#9 description: GAP: "S4"
+    isomorphic?: false
+    Galois width: 3
+    correspondences: 4
+    tracking seconds: 1.179506958
+    status: stagnant
+
+G#10 description: GAP: "S6"
+    isomorphic?: false
+    Galois width: 6
+    correspondences: 6
+    tracking seconds: 3.005085167
+    status: stagnant
+
+G#11 description: GAP: "S7"
+    isomorphic?: true
+    correspondences: 7
+    tracking seconds: 5.723409833
+    status: success
+
+G#12 description: GAP: "S6"
+    isomorphic?: false
+    Galois width: 6
+    correspondences: 6
+    tracking seconds: 3.450065583
+    status: stagnant
+
+G#13 description: GAP: "1"
+    isomorphic?: false
+    Galois width: 1
+    correspondences: 1
+    tracking seconds: 0.0931585
+    status: stagnant
+
+G#14 description: GAP: "S7"
+    isomorphic?: true
+    correspondences: 7
+    tracking seconds: 2.617507333
+    status: success
+
+G#15 description: GAP: "S5"
+    isomorphic?: false
+    Galois width: 5
+    correspondences: 5
+    tracking seconds: 2.26623725
+    status: stagnant
+
+G#16 description: GAP: "C2"
+    isomorphic?: false
+    Galois width: 2
+    correspondences: 2
+    tracking seconds: 0.211527667
+    status: stagnant
+
+G#17 description: GAP: "S6"
+    isomorphic?: false
+    Galois width: 6
+    correspondences: 6
+    tracking seconds: 5.85653825
+    status: stagnant
+
+G#18 description: GAP: "S7"
+    isomorphic?: true
+    correspondences: 7
+    tracking seconds: 6.525965417
+    status: success
+
+G#19 description: GAP: "S4"
+    isomorphic?: false
+    Galois width: 3
+    correspondences: 4
+    tracking seconds: 4.126419209
+    status: stagnant
+
+G#20 description: GAP: "C2"
+    isomorphic?: false
+    Galois width: 2
+    correspondences: 2
+    tracking seconds: 0.34033425
+    status: stagnant
+
+G#21 description: GAP: "S7"
+    isomorphic?: true
+    correspondences: 7
+    tracking seconds: 4.377506875
+    status: success
+
+G#22 description: GAP: "S6"
+    isomorphic?: false
+    Galois width: 6
+    correspondences: 6
+    tracking seconds: 3.251034666
+    status: stagnant
+
+G#23 description: GAP: "S4"
+    isomorphic?: false
+    Galois width: 3
+    correspondences: 4
+    tracking seconds: 1.623403542
+    status: stagnant
+
+G#24 description: GAP: "A6"
+    isomorphic?: false
+    Galois width: 6
+    correspondences: 6
+    tracking seconds: 3.783709667
+    status: stagnant
+
+G#25 description: GAP: "S7"
+    isomorphic?: true
+    correspondences: 7
+    tracking seconds: 6.779876709
+    status: success
+
+G#26 description: GAP: "S5"
+    isomorphic?: false
+    Galois width: 5
+    correspondences: 5
+    tracking seconds: 2.4743645
+    status: stagnant
+
+G#27 description: GAP: "S5"
+    isomorphic?: false
+    Galois width: 5
+    correspondences: 5
+    tracking seconds: 3.354996042
+    status: stagnant
+
+G#28 description: GAP: "A6"
+    isomorphic?: false
+    Galois width: 6
+    correspondences: 6
+    tracking seconds: 3.558112833
+    status: stagnant
+
+G#29 description: GAP: "A7"
+    isomorphic?: false
+    Galois width: 7
+    correspondences: 7
+    tracking seconds: 5.476571583
+    status: success
+
+G#30 description: GAP: "A7"
+    isomorphic?: false
+    Galois width: 7
+    correspondences: 7
+    tracking seconds: 2.542682666
+    status: success
+
+G#31 description: GAP: "1"
+    isomorphic?: false
+    Galois width: 1
+    correspondences: 1
+    tracking seconds: 0.122754167
+    status: stagnant
+
+G#32 description: GAP: "1"
+    isomorphic?: false
+    Galois width: 1
+    correspondences: 1
+    tracking seconds: 0.230457084
+    status: stagnant
+
+G#33 description: GAP: "S5"
+    isomorphic?: false
+    Galois width: 5
+    correspondences: 5
+    tracking seconds: 4.250002667
+    status: stagnant
+
+G#34 description: GAP: "C2"
+    isomorphic?: false
+    Galois width: 2
+    correspondences: 2
+    tracking seconds: 0.195284375
+    status: stagnant
+
+G#35 description: GAP: "S7"
+    isomorphic?: true
+    correspondences: 7
+    tracking seconds: 5.561434459
+    status: success
+
+G#36 description: GAP: "S7"
+    isomorphic?: true
+    correspondences: 7
+    tracking seconds: 4.936342958
+    status: success
+
+G#37 description: GAP: "C2"
+    isomorphic?: false
+    Galois width: 2
+    correspondences: 2
+    tracking seconds: 2.424712417
+    status: stagnant
+
+G#38 description: GAP: "C5 : C4"
+    isomorphic?: false
+    Galois width: 5
+    correspondences: 5
+    tracking seconds: 2.448547833
+    status: stagnant
+
+G#39 description: GAP: "S7"
+    isomorphic?: true
+    correspondences: 7
+    tracking seconds: 2.986673125
+    status: success
+
+G#40 description: GAP: "S7"
+    isomorphic?: true
+    correspondences: 7
+    tracking seconds: 5.746191083
+    status: success
+
+G#41 description: GAP: "S4"
+    isomorphic?: false
+    Galois width: 3
+    correspondences: 4
+    tracking seconds: 0.70106075
+    status: stagnant
+
+G#42 description: GAP: "S7"
+    isomorphic?: true
+    correspondences: 7
+    tracking seconds: 7.36707775
+    status: success
+
+G#43 description: GAP: "A7"
+    isomorphic?: false
+    Galois width: 7
+    correspondences: 7
+    tracking seconds: 5.657223833
+    status: success
+
+G#44 description: GAP: "1"
+    isomorphic?: false
+    Galois width: 1
+    correspondences: 1
+    tracking seconds: 0.064700875
+    status: stagnant
+
+G#45 description: GAP: "1"
+    isomorphic?: false
+    Galois width: 1
+    correspondences: 1
+    tracking seconds: 0.110797541
+    status: stagnant
+
+G#46 description: GAP: "S6"
+    isomorphic?: false
+    Galois width: 6
+    correspondences: 6
+    tracking seconds: 11.981420667
+    status: stagnant
+
+G#47 description: GAP: "S7"
+    isomorphic?: true
+    correspondences: 7
+    tracking seconds: 8.458835334
+    status: success
+
+G#48 description: GAP: "S5"
+    isomorphic?: false
+    Galois width: 5
+    correspondences: 5
+    tracking seconds: 4.90685625
+    status: stagnant
+
+G#49 description: GAP: "A4"
+    isomorphic?: false
+    Galois width: 3
+    correspondences: 4
+    tracking seconds: 2.619147041
+    status: stagnant
+
+G#50 description: GAP: "S7"
+    isomorphic?: true
+    correspondences: 7
+    tracking seconds: 5.443464958
+    status: success
+
+G#51 description: GAP: "S7"
+    isomorphic?: true
+    correspondences: 7
+    tracking seconds: 6.539844208
+    status: success
+
+G#52 description: GAP: "S7"
+    isomorphic?: true
+    correspondences: 7
+    tracking seconds: 9.626421583
+    status: success
+
+G#53 description: GAP: "S5"
+    isomorphic?: false
+    Galois width: 5
+    correspondences: 5
+    tracking seconds: 5.656317917
+    status: stagnant
+
+G#54 description: GAP: "S7"
+    isomorphic?: true
+    correspondences: 7
+    tracking seconds: 12.742282042
+    status: success
+
+G#55 description: GAP: "S5"
+    isomorphic?: false
+    Galois width: 5
+    correspondences: 5
+    tracking seconds: 0.894291083
+    status: stagnant
+
+G#56 description: GAP: "1"
+    isomorphic?: false
+    Galois width: 1
+    correspondences: 1
+    tracking seconds: 0.10199975
+    status: stagnant
+
+G#57 description: GAP: "1"
+    isomorphic?: false
+    Galois width: 1
+    correspondences: 1
+    tracking seconds: 0.438424791
+    status: stagnant
+
+G#58 description: GAP: "S7"
+    isomorphic?: true
+    correspondences: 7
+    tracking seconds: 6.278448625
+    status: success
+
+G#59 description: GAP: "S7"
+    isomorphic?: true
+    correspondences: 7
+    tracking seconds: 11.53482
+    status: success
+
+G#60 description: GAP: "1"
+    isomorphic?: false
+    Galois width: 1
+    correspondences: 1
+    tracking seconds: 0.090791083
+    status: stagnant
+
+G#61 description: GAP: "C2"
+    isomorphic?: false
+    Galois width: 2
+    correspondences: 2
+    tracking seconds: 0.280820041
+    status: stagnant
+
+G#62 description: GAP: "S7"
+    isomorphic?: true
+    correspondences: 7
+    tracking seconds: 6.971744291
+    status: success
+
+G#63 description: GAP: "C5 : C4"
+    isomorphic?: false
+    Galois width: 5
+    correspondences: 5
+    tracking seconds: 6.192763125
+    status: stagnant
+
+G#64 description: GAP: "1"
+    isomorphic?: false
+    Galois width: 1
+    correspondences: 1
+    tracking seconds: 0.033202584
+    status: stagnant
+
+G#65 description: GAP: "C3"
+    isomorphic?: false
+    Galois width: 3
+    correspondences: 3
+    tracking seconds: 0.496151
+    status: stagnant
+
+G#66 description: GAP: "S7"
+    isomorphic?: true
+    correspondences: 7
+    tracking seconds: 7.357701167
+    status: success
+
+G#67 description: GAP: "1"
+    isomorphic?: false
+    Galois width: 1
+    correspondences: 1
+    tracking seconds: 5.178509959
+    status: stagnant
+
+G#68 description: GAP: "1"
+    isomorphic?: false
+    Galois width: 1
+    correspondences: 1
+    tracking seconds: 0.15834525
+    status: stagnant
+
+G#69 description: GAP: "1"
+    isomorphic?: false
+    Galois width: 1
+    correspondences: 1
+    tracking seconds: 0.063529209
+    status: stagnant
+
+G#70 description: GAP: "C2"
+    isomorphic?: false
+    Galois width: 2
+    correspondences: 2
+    tracking seconds: 0.307106958
+    status: stagnant
+
+G#71 description: GAP: "S7"
+    isomorphic?: true
+    correspondences: 7
+    tracking seconds: 7.8503325
+    status: success
+
+G#72 description: GAP: "S7"
+    isomorphic?: true
+    correspondences: 7
+    tracking seconds: 14.362148167
+    status: success
+
+G#73 description: GAP: "S7"
+    isomorphic?: true
+    correspondences: 7
+    tracking seconds: 7.598403291
+    status: success
+
+G#74 description: GAP: "S6"
+    isomorphic?: false
+    Galois width: 6
+    correspondences: 6
+    tracking seconds: 0.966410709
+    status: stagnant
+
+G#75 description: GAP: "S6"
+    isomorphic?: false
+    Galois width: 6
+    correspondences: 6
+    tracking seconds: 9.077608833
+    status: stagnant
+
+G#76 description: GAP: "1"
+    isomorphic?: false
+    Galois width: 1
+    correspondences: 1
+    tracking seconds: 0.117495416
+    status: stagnant
+
+G#77 description: GAP: "S5"
+    isomorphic?: false
+    Galois width: 5
+    correspondences: 5
+    tracking seconds: 7.954462625
+    status: stagnant
+
+G#78 description: GAP: "C2"
+    isomorphic?: false
+    Galois width: 2
+    correspondences: 2
+    tracking seconds: 0.542158875
+    status: stagnant
+
+G#79 description: GAP: "S7"
+    isomorphic?: true
+    correspondences: 7
+    tracking seconds: 18.034775958
+    status: success
+
+G#80 description: GAP: "S7"
+    isomorphic?: true
+    correspondences: 7
+    tracking seconds: 8.983898167
+    status: success
+
+G#81 description: GAP: "1"
+    isomorphic?: false
+    Galois width: 1
+    correspondences: 1
+    tracking seconds: 0.081742958
+    status: stagnant
+
+G#82 description: GAP: "C2"
+    isomorphic?: false
+    Galois width: 2
+    correspondences: 2
+    tracking seconds: 0.287212041
+    status: stagnant
+
+G#83 description: GAP: "S5"
+    isomorphic?: false
+    Galois width: 5
+    correspondences: 5
+    tracking seconds: 17.95982825
+    status: stagnant
+
+G#84 description: GAP: "A7"
+    isomorphic?: false
+    Galois width: 7
+    correspondences: 7
+    tracking seconds: 10.041691959
+    status: success
+
+G#85 description: GAP: "C2"
+    isomorphic?: false
+    Galois width: 2
+    correspondences: 2
+    tracking seconds: 0.510782875
+    status: stagnant
+
+G#86 description: GAP: "S7"
+    isomorphic?: true
+    correspondences: 7
+    tracking seconds: 10.292257625
+    status: success
+
+G#87 description: GAP: "S5"
+    isomorphic?: false
+    Galois width: 5
+    correspondences: 5
+    tracking seconds: 10.598339542
+    status: stagnant
+
+G#88 description: GAP: "S7"
+    isomorphic?: true
+    correspondences: 7
+    tracking seconds: 1.804333042
+    status: success
+
+G#89 description: GAP: "S7"
+    isomorphic?: true
+    correspondences: 7
+    tracking seconds: 21.237763375
+    status: success
+
+G#90 description: GAP: "1"
+    isomorphic?: false
+    Galois width: 1
+    correspondences: 1
+    tracking seconds: 0.110764125
+    status: stagnant
+
+G#91 description: GAP: "S6"
+    isomorphic?: false
+    Galois width: 6
+    correspondences: 6
+    tracking seconds: 10.59499775
+    status: stagnant
+
+G#92 description: GAP: "S3"
+    isomorphic?: false
+    Galois width: 3
+    correspondences: 3
+    tracking seconds: 0.587528542
+    status: stagnant
+
+G#93 description: GAP: "S7"
+    isomorphic?: true
+    correspondences: 7
+    tracking seconds: 10.076746208
+    status: success
+
+G#94 description: GAP: "S7"
+    isomorphic?: true
+    correspondences: 7
+    tracking seconds: 10.8186525
+    status: success
+
+G#95 description: GAP: "S3"
+    isomorphic?: false
+    Galois width: 3
+    correspondences: 3
+    tracking seconds: 0.595944791
+    status: stagnant
+
+G#96 description: GAP: "S3"
+    isomorphic?: false
+    Galois width: 3
+    correspondences: 3
+    tracking seconds: 8.690993958
+    status: stagnant
+
+G#97 description: GAP: "A6"
+    isomorphic?: false
+    Galois width: 6
+    correspondences: 6
+    tracking seconds: 1.271816542
+    status: stagnant
+
+G#98 description: GAP: "S6"
+    isomorphic?: false
+    Galois width: 6
+    correspondences: 6
+    tracking seconds: 10.853490125
+    status: stagnant
+
+G#99 description: GAP: "C2"
+    isomorphic?: false
+    Galois width: 2
+    correspondences: 2
+    tracking seconds: 0.584987708
+    status: stagnant
+
+G#100 description: GAP: "S7"
+    isomorphic?: true
+    correspondences: 7
+    tracking seconds: 21.046292208
+    status: success
+
+number of incomplete correspondences: 62
+false count: 66
+tracking error count: 0
+Galois width counts:
+gw = 1 occurred 15 times
+gw = 2 occurred 10 times
+gw = 3 occurred 10 times
+gw = 5 occurred 14 times
+gw = 6 occurred 13 times
+gw = 7 occurred 4 times
