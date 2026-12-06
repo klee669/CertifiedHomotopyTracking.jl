@@ -34,15 +34,17 @@ function main_native()
     for (ev,ref) in ((plain,Reuse.arb_refine),(prof,refine))
         @assert run(ev,ref,1/128).status===:success
     end
-    boxes=nothing
+    dense=evaluator(Reuse,Val(:plain),nothing,jac,dense_defect)
+    control=run(dense,Reuse.arb_refine,1.)
+    @assert control.status===:success && control.t==1
+    println((;control=:dense_cse,control.accepted,control.builds,control.raises))
     for mode in (:plain,:time,:plain,:time,:plain,:time)
         ev,ref=mode==:plain ? (plain,Reuse.arb_refine) : (prof,refine)
         GC.gc();fill!(ns,0)
         tic=time_ns(); r=run(ev,ref,1.); elapsed=time_ns()-tic
         println(join(("ROW",mode,r.status,r.t,r.accepted,r.builds,r.bits_used,elapsed,ns...),","));flush(stdout)
-        @assert r.status===:success && r.t==1 && r.accepted==19778 && r.builds==19788 && r.bits_used==69
-        isnothing(boxes) || @assert all(isequal.(boxes,r.rootbox))
-        boxes=r.rootbox
+        @assert r.status===:success && r.t==1 && r.accepted==control.accepted && r.builds==control.builds
+        @assert r.bits_used==control.bits_used && r.raises==control.raises && all(isequal.(control.rootbox,r.rootbox))
     end
 end
 main_native()
