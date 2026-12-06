@@ -11,7 +11,7 @@ function sweep()
         for line in eachline(joinpath(@__DIR__,"mac","targets.csv"))
             ss=split(line,",");seed=parse(Int,ss[1])
             function rational(q)
-                a,b=split(q,"/"); parse(BigInt,a)//parse(BigInt,b)
+                num,den=split(q,"/"); parse(BigInt,num)//parse(BigInt,den)
             end
             u=cc.(rational.(ss[2:end]))
             sys=Reuse.make_edge_system(compiled,cc.([1-m/4,0,1.5]),[u[i]+cc(0,1)*u[i+1] for i=1:2:6])

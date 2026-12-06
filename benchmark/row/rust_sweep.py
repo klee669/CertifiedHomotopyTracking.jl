@@ -13,7 +13,7 @@ with open("benchmark/row/mac/targets.csv") as f:
         goal = [f"{a} {'-' if b < 0 else '+'} ({abs(b)})*I" for a,b in zip(q[::2], q[1::2])]
         for m in (3,5,7):
             system = [f"2*({x}-{p}) - {2*m}*l*(x^2+y^2)^{m-1}*{x}" for x,p in zip("xy","ab")]
-            data = dict(system=system+["2*(z-d)+4*l*z^3",f"z^4-(x^2+y^2)^{m}"],
+            data = dict(system=system+["2*(z-d) + 4*l*z^3",f"z^4-(x^2+y^2)^{m}"],
                         variables=list("xyzl"),parameters=list("abd"),
                         path=[[str(1-Fraction(m,4)),"0","3/2"],goal],fiber=[["1","0","1","1/4"]])
             case = out / f"seed{seed}-m{m}.json"
@@ -28,4 +28,5 @@ with open("benchmark/row/mac/targets.csv") as f:
                 except subprocess.TimeoutExpired:
                     log = "budget: 90s"; ok = False
                 (out/f"rust-{seed}-{m}-{rep}.log").write_text(log)
+                if "Unrecognized token" in log: raise ValueError(log)
                 if not ok: break
