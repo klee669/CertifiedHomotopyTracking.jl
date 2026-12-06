@@ -335,7 +335,8 @@ function _posteriori_default_t_target(source::HomotopySourceData)
 end
 
 function _posteriori_default_time_map(source::HomotopySourceData)
-    return source.kind === :edge ? (t -> 1.0 - t) : identity
+    # Near the HC target, distinct Float64 times can round to the same 1-t.
+    return source.kind === :edge ? (t -> 1 - Rational{BigInt}(t)) : identity
 end
 
 const DEFAULT_POSTERIORI_DEPTH_SCHEDULE = (6, 8, 10, 12)
@@ -695,6 +696,11 @@ Public options are intentionally compact:
 * `local_parameter_method = :endpoint_box`: validate each segment by enclosing
   the endpoints in an interval box for the chosen local parameter and applying
   an interval Krawczyk test to the remaining coordinates.
+  Experimental `:secant` tries a fixed-time secant tube first, then falls
+  back to the endpoint box, local-parameter search and subdivision.
+  On a symbolic affine parameter edge, experimental `:weighted_switch` tries
+  a coordinate-width secant tube in t, then moving secant tubes parameterized
+  by a real/imaginary coordinate, with independent real widths including time.
 * `certification_chart = :affine`: use `:projective` to certify the same HC trace
   in a projective chart. Use `:auto` to try affine certification first and retry
   in a projective chart only if affine certification fails. With
@@ -753,8 +759,11 @@ function certify_posteriori(
     threading = false,
     ntasks = Base.Threads.nthreads(),
 )
-    local_parameter_method in (:endpoint_box, :hermite) ||
-        throw(ArgumentError("local_parameter_method must be :endpoint_box or :hermite."))
+    local_parameter_method in (:endpoint_box, :hermite, :secant, :weighted_switch) ||
+        throw(ArgumentError("unknown local_parameter_method: $local_parameter_method"))
+    if local_parameter_method === :weighted_switch && certification_chart !== :affine
+        throw(ArgumentError(":weighted_switch currently supports only certification_chart=:affine"))
+    end
     certification_chart in (:affine, :projective, :auto) ||
         throw(ArgumentError("certification_chart must be :affine, :projective, or :auto."))
     _thread_count(threading, ntasks)

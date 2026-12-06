@@ -1,0 +1,61 @@
+name: Seed 4 native comparison
+on:
+  push:
+    branches: [codex/seed4-native-comparison]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 80
+    env:
+      JULIA_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      RUSTFLAGS: '-Ctarget-cpu=native'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check AVX2 and select one allowed CPU
+        run: |
+          mkdir results
+          lscpu > results/cpu.txt
+          grep -qw avx2 /proc/cpuinfo
+          echo "CPU=$(python3 -c 'import os; print(min(os.sched_getaffinity(0)))')" >> "$GITHUB_ENV"
+      - name: Build pinned algpath
+        id: build
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libgmp-dev libmpfr-dev autoconf automake libtool libclang-dev
+          git clone https://gitlab.inria.fr/numag/algpath.git "$RUNNER_TEMP/algpath"
+          cd "$RUNNER_TEMP/algpath"
+          git checkout --detach af0f7d891710f9ac097fefc7138b34198f4365a9
+          rustc -V | tee "$GITHUB_WORKSPACE/results/rust.txt"
+          cargo build --release
+          cp Cargo.lock "$GITHUB_WORKSPACE/results/"
+      - name: Track original input in both modes
+        if: steps.build.outcome == 'success'
+        run: |
+          for mode in arb-reckless arb; do
+            status=0
+            /usr/bin/time -p taskset -c "$CPU" timeout -k 3s 90s "$RUNNER_TEMP/algpath/target/release/algpath" \
+              --jobs 1 --stats --arithmetic "$mode" benchmark/fixtures/algpath_seed4_m5.json > "results/$mode.log" 2>&1 || status=$?
+            echo "exit=$status" >> "results/$mode.log"
+            cat "results/$mode.log"
+          done
+      - uses: julia-actions/setup-julia@v2
+        if: '!cancelled() && env.CPU != '''''
+        with:
+          version: '1.12.6'
+      - name: Instantiate CHT
+        id: instantiate
+        if: '!cancelled() && env.CPU != '''''
+        run: julia --project=. -e 'using Pkg; Pkg.instantiate()'
+      - name: Time HC trace and linked posteriori proof
+        if: '!cancelled() && steps.instantiate.outcome == ''success'''
+        run: taskset -c "$CPU" julia --project=. benchmark/native_comparison.jl 2>&1 | tee results/cht.log
+      - uses: actions/upload-artifact@v4
+        if: '!cancelled()'
+        with:
+          name: seed4-native-results
+          path: results/

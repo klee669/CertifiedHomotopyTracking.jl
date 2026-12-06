@@ -117,9 +117,10 @@ function convert_to_box_matrix(M,ring)
 end
 
 function mag_complex(z::AcbFieldElem)
-    return Float64(abs(z))
+    return Float64(abs(z), RoundUp)
 end
-norm_inf(v::AbstractArray{AcbFieldElem}) = maximum(mag_complex.(v))
+_box_norm(z::AcbFieldElem) = max(Float64(abs(real(z)), RoundUp), Float64(abs(imag(z)), RoundUp))
+norm_inf(v::AbstractArray{AcbFieldElem}) = maximum(_box_norm, v)
 
 function get_mid(z::AcbFieldElem)
     CC = parent(z) 
