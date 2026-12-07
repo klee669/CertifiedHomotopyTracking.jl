@@ -1,0 +1,30 @@
+Compilation Done.
+PUBLIC true 10626 196.272891916 NamedTuple[(max_step_size = Inf, hc_success = true, hc_status = HomotopyContinuation.TrackerCode.success, trace_points = 23, cert_success = false, cert_status = missing, total_boxes = 86, max_depth = 6), (max_step_size = Inf, hc_success = true, hc_status = HomotopyContinuation.TrackerCode.success, trace_points = 23, cert_success = false, cert_status = missing, total_boxes = 978, max_depth = 8), (max_step_size = Inf, hc_success = true, hc_status = HomotopyContinuation.TrackerCode.success, trace_points = 23, cert_success = false, cert_status = missing, total_boxes = 4207, max_depth = 10), (max_step_size = Inf, hc_success = true, hc_status = HomotopyContinuation.TrackerCode.success, trace_points = 23, cert_success = true, cert_status = missing, total_boxes = 10626, max_depth = 11)]
+TRACE 23 12 adfe68467133589e576b62ed3707154ea677374e83756806ec80e26636db8af9
+START 1 base
+RESULT 1 base true 10626 11 108.859728713 52644013216 true true 0
+DIAG base (node_refinements = 23, midpoint_refinements = 0, segment_attempts = 21230, krawczyk_validation_calls = 186942, velocity_computations = 23, preconditioner_computations = 23, local_parameter_choices = Dict(:t => 10626), max_Y = 70.95265872281422, max_Z = 942893.8666992189, max_Y_over_r = 4.8112543370926045e6)
+START 1 shared
+RESULT 1 shared true 1343 7 20.714595881 7977296672 true true 0
+DIAG shared (node_refinements = 23, midpoint_refinements = 0, segment_attempts = 2664, krawczyk_validation_calls = 20151, velocity_computations = 23, preconditioner_computations = 23, local_parameter_choices = Dict(:t => 1343), max_Y = 70.95265872281422, max_Z = 36804.020160675056, max_Y_over_r = 4.8112543370926045e6)
+START 1 weighted
+RESULT 1 weighted true 321 5 10.606140448 2422774936 true true 0
+DIAG weighted (node_refinements = 23, midpoint_refinements = 0, segment_attempts = 620, krawczyk_validation_calls = 1013, velocity_computations = 23, preconditioner_computations = 23, local_parameter_choices = Dict(:x0_re => 75, :t => 221, :x0_im => 25), max_Y = 0.0, max_Z = 0.0, max_Y_over_r = 0.0)
+START 2 weighted
+RESULT 2 weighted true 321 5 5.113647381 1879163288 true true 0
+DIAG weighted (node_refinements = 23, midpoint_refinements = 0, segment_attempts = 620, krawczyk_validation_calls = 1013, velocity_computations = 23, preconditioner_computations = 23, local_parameter_choices = Dict(:x0_re => 75, :t => 221, :x0_im => 25), max_Y = 0.0, max_Z = 0.0, max_Y_over_r = 0.0)
+START 2 base
+RESULT 2 base true 10626 11 117.41173592 52554608336 true true 0
+DIAG base (node_refinements = 23, midpoint_refinements = 0, segment_attempts = 21230, krawczyk_validation_calls = 186942, velocity_computations = 23, preconditioner_computations = 23, local_parameter_choices = Dict(:t => 10626), max_Y = 70.95265872281422, max_Z = 942893.8666992189, max_Y_over_r = 4.8112543370926045e6)
+START 2 shared
+RESULT 2 shared true 1343 7 21.691057139 7929267296 true true 0
+DIAG shared (node_refinements = 23, midpoint_refinements = 0, segment_attempts = 2664, krawczyk_validation_calls = 20151, velocity_computations = 23, preconditioner_computations = 23, local_parameter_choices = Dict(:t => 1343), max_Y = 70.95265872281422, max_Z = 36804.020160675056, max_Y_over_r = 4.8112543370926045e6)
+START 3 shared
+RESULT 3 shared true 1343 7 22.178344173 7930199376 true true 0
+DIAG shared (node_refinements = 23, midpoint_refinements = 0, segment_attempts = 2664, krawczyk_validation_calls = 20151, velocity_computations = 23, preconditioner_computations = 23, local_parameter_choices = Dict(:t => 1343), max_Y = 70.95265872281422, max_Z = 36804.020160675056, max_Y_over_r = 4.8112543370926045e6)
+START 3 base
+RESULT 3 base true 10626 11 116.778335914 52555489960 true true 0
+DIAG base (node_refinements = 23, midpoint_refinements = 0, segment_attempts = 21230, krawczyk_validation_calls = 186942, velocity_computations = 23, preconditioner_computations = 23, local_parameter_choices = Dict(:t => 10626), max_Y = 70.95265872281422, max_Z = 942893.8666992189, max_Y_over_r = 4.8112543370926045e6)
+START 3 weighted
+RESULT 3 weighted true 321 5 4.784762623 1878883408 true true 0
+DIAG weighted (node_refinements = 23, midpoint_refinements = 0, segment_attempts = 620, krawczyk_validation_calls = 1013, velocity_computations = 23, preconditioner_computations = 23, local_parameter_choices = Dict(:x0_re => 75, :t => 221, :x0_im => 25), max_Y = 0.0, max_Z = 0.0, max_Y_over_r = 0.0)
