@@ -1,0 +1,35 @@
+name: Four ED paths with projective algpath
+on:
+  push:
+    branches: [codex/ed-four-hom]
+jobs:
+  four:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: gl-linux
+          run-id: 47826951958
+          github-token: ${{ github.token }}
+          path: dist
+      - run: |
+          mkdir results
+          chmod +x dist/algpath
+          lscpu > results/cpu.txt
+          sha256sum dist/algpath > results/binary.txt
+          for rep in 1 2 3; do
+            for tag in seed1-m3 seed1-m5 seed1-m7 seed4-m3; do
+              /usr/bin/time -f '%e' -o results/$tag-$rep.wall dist/algpath --jobs 1 --stats --arithmetic arb --homogenize bench_cubic/inputs/$tag.json > results/$tag-$rep.log 2>&1
+            done
+          done
+      - if: always()
+        run: |
+          git config user.name github-actions
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f results
+          git commit -m 'Archive four homogeneous pure-Arb comparisons'
+          git push origin HEAD:refs/heads/codex/ed-four-hom-result-${{ github.run_id }}
