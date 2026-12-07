@@ -41,6 +41,9 @@ with (base/"terms").open("w") as out:
             assert exp[0]<=1
             print(i,*exp,*[str(v) for v in c.as_real_imag()],file=out)
 inp=Path("results")/(tag+".json");inp.write_text(json.dumps(data))
+if len(sys.argv)>2 and sys.argv[2]=="prepare":
+    (base/"anchor").write_text("".join(" ".join(map(str,parse(v).as_real_imag()))+"\n" for v in data["fiber"][0]))
+    sys.exit(0)
 for mode in ["aff","hom"]:
     for rep in range(3):
         log=sp.check_output(["dist/algpath","--jobs","1","--arithmetic","arb","--stats",*(["--homogenize"] if mode=="hom" else []),str(inp)],text=True)

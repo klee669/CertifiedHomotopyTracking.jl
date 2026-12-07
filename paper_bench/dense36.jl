@@ -34,7 +34,19 @@ function try36(a,b,p,T,fl,raw,g)
         allb=vcat(low,hi);perm=sortperm(allb)
         return chooser((y,d,allb[perm],hcat(kl,makek(hi))[:,perm]),fl).ok
     end
-    chooser((y,d,bs,makek(bs)),fl).ok
+    h=chooser((y,d,bs,makek(bs)),fl)
+    if h.ok && get(ENV,"PROOF_OUT","")!=""
+        @assert g==2
+        line(x)=join([string(real(z)," ",imag(z)) for z in ComplexF64.(vec(collect(x)))]," ")
+        pack(n)=join((string(n.t),string(n.radius),line(n.x),line(n.v),line([n.A[i,j] for i=1:n36,j=1:n36]))," ")
+        firstedge=!isfile(ENV["PROOF_OUT"])
+        open(ENV["PROOF_OUT"],"a") do io
+            firstedge && println(io,pack(a))
+            println(io,join(h.r," ")," ",line([evaluate(A[i,j],C(1//2)) for i=1:n36,j=1:n36]))
+            println(io,pack(b))
+        end
+    end
+    h.ok
 end
 function dense_run()
     tic=time_ns();hc=CH.posteriori_hc_homotopy(CH.prepare_posteriori_tracker(sys))
@@ -63,4 +75,8 @@ function dense_run()
     println("EP ",join([string(real(z)," ",imag(z)) for z in ComplexF64.(ns[end].x)]," "))
     flush(stdout)
 end
-for rep=0:3;GC.gc();dense_run();end
+if get(ENV,"PROOF_OUT","")==""
+    for rep=0:3;GC.gc();dense_run();end
+else
+    dense_run()
+end

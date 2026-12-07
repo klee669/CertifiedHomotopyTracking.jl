@@ -1,7 +1,7 @@
-name: Dense Newton dimension and degree sweep
+name: Standalone GL36 disk proof replay
 on:
   push:
-    branches: [codex/gl36-dense-sweep]
+    branches: [codex/gl36-proof-costs]
 jobs:
   audit:
     runs-on: ubuntu-24.04
@@ -37,8 +37,11 @@ jobs:
           julia --project=. -e 'using Pkg;Pkg.instantiate(;allow_autoprecomp=false);using CertifiedHomotopyTracking'
       - run: |
           set -o pipefail
-          for tag in gl36 derived2 derived4 gl37; do
-            taskset -c "$(python3 -c 'import os; print(min(os.sched_getaffinity(0)))')" /tmp/py/bin/python -u paper_bench/dense36.py "$tag" 2>&1 | tee "results/$tag-cht.log"
+          /tmp/py/bin/python paper_bench/dense36.py gl36 prepare
+          cp /tmp/gl36/{terms,anchor} results/
+          PROOF_OUT=results/gl36.cert julia -t1 --project=. paper_bench/dense36.jl /tmp/gl36 | tee results/producer.log
+          for t in 1 2 4; do
+            julia -t$t --project=. paper_bench/check_disk.jl /tmp/gl36 results/gl36.cert 4 2>&1 | tee results/verify-$t.log
           done
       - if: always()
         run: |
@@ -46,4 +49,4 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -f results
           git commit -m 'Archive dense Newton comparisons and fixtures'
-          git push origin HEAD:refs/heads/codex/dense36-result-${{ github.run_id }}
+          git push origin HEAD:refs/heads/codex/gl36-proof-result-${{ github.run_id }}
