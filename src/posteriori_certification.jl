@@ -920,6 +920,7 @@ function _secant_shared_defect(sys, x, t, rb, A, I_n)
 end
 
 abstract type _SecantRadiusPolicy end
+const ROOT12_SHARED_JAC = Ref(false) # Single-threaded benchmark switch only.
 _secant_first(policy) = policy isa _SecantRadiusPolicy || policy in (:cubic_first,:secant_first,:secant_shared_jacobian)
 
 function _local_parameter_midpoint_point(sys::SpecializedHomotopy, p0, p1; midpoint_policy, node_refinement_radius, tau)
@@ -972,7 +973,8 @@ function _certify_local_parameter_endpoint_box_segment!(
     if _secant_first(midpoint_policy)
         row = _secant_certificate(sys,p0,p1,rho,tube_radius_floor,max_radius,diagnostics;
             cubic=midpoint_policy === :cubic_first || (midpoint_policy isa _WeightedSecantPolicy && midpoint_policy.cubic),
-            shared_jacobian=midpoint_policy === :secant_shared_jacobian,
+            shared_jacobian=midpoint_policy === :secant_shared_jacobian ||
+                (midpoint_policy === :cubic_first && ROOT12_SHARED_JAC[]),
             radius_policy=midpoint_policy isa _SecantRadiusPolicy ? midpoint_policy : nothing)
         if row !== nothing
             push!(boxes,_local_parameter_stored_row(row; parent_index,depth,mode=store_boxes))

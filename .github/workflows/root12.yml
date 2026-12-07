@@ -1,0 +1,43 @@
+name: Independent root 12 Jacobian diagnostic
+on:
+  push:
+    branches: [codex/gl-root12-jacobian]
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      JULIA_PKG_PRECOMPILE_AUTO: 0
+      JULIA_NUM_PRECOMPILE_TASKS: 2
+      OPENBLAS_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12.6'
+      - uses: julia-actions/cache@v2
+      - name: Prepare immutable input
+        run: |
+          mkdir -p results /tmp/input
+          lscpu > results/cpu.txt
+          git clone -q --depth=1 --branch issac_2024 --no-checkout https://gitlab.inria.fr/numag/algpath-bench.git /tmp/data
+          PYTHONPATH=paper_bench python3 -c "from inputs import *;convert(readgit('/tmp/data','d30c9880c46d3b8b5486b0092570dc8d06a48e32','data/linear_dense-20_all-paths_1.json'),Path('/tmp/input'))"
+          julia bench_cubic/lean_env.jl
+          sed -i '/^@reexport using GAP$/d' src/CertifiedHomotopyTracking.jl
+          sed -i '/^# GAP Integration$/,/^# Helper Functions$/d' src/monodromy.jl
+          julia --project=. -e 'using Pkg;Pkg.instantiate(;allow_autoprecomp=false);using CertifiedHomotopyTracking'
+      - name: Same-trace comparison
+        run: |
+          set -o pipefail
+          cpu=$(python3 -c 'import os;print(min(os.sched_getaffinity(0)))')
+          taskset -c "$cpu" julia --project=. -t 1 paper_bench/root12.jl 2>&1 | tee results/root12.log
+          test "$(grep -c '^RESULT ' results/root12.log)" = 9
+          ! grep -q '^ERROR ' results/root12.log
+      - if: always()
+        run: |
+          git config user.name github-actions
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f results
+          git commit -m 'Archive independent single-root replay'
+          git push origin HEAD:refs/heads/codex/gl-root12-results-${{github.run_id}}
