@@ -1,7 +1,7 @@
-name: Two fixed ED tubes only
+name: Two fixed ED chains, anisotropic disks
 on:
   push:
-    branches: [codex/ed-first-edge-radii]
+    branches: [codex/ed-chain-radii]
 jobs:
   audit:
     permissions:
@@ -19,17 +19,19 @@ jobs:
       - uses: julia-actions/cache@v2
       - run: |
           mkdir results
+          git fetch --depth=1 origin codex/ed-first-edge-result-47864359989
+          git show a72584ccfa1788f97d119ddfc3ae2c1306f2d44f:results/seed1-prefix.tsv > /tmp/prefix.tsv
           julia bench_cubic/lean_env.jl
           sed -i '/^@reexport using GAP$/d' src/CertifiedHomotopyTracking.jl
           sed -i '/^# GAP Integration$/,/^# Helper Functions$/d' src/monodromy.jl
           julia --project=. -e 'using Pkg;Pkg.instantiate(;allow_autoprecomp=false);using CertifiedHomotopyTracking'
       - run: |
           set -o pipefail
-          julia -t 1 --project=. paper_bench/ed_first.jl seed4-m5 seed1-m7 2>&1 | tee results/edges.log
+          julia -t 1 --project=. paper_bench/ed_chain.jl seed4-m5 seed1-m7 2>&1 | tee results/chains.log
       - if: always()
         run: |
           git config user.name github-actions
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -f results
-          git commit -m 'Archive local radius witnesses for two ED edges'
-          git push origin HEAD:refs/heads/codex/ed-first-edge-result-${{ github.run_id }}
+          git commit -m 'Archive ED chains, fixed trace and radius witnesses'
+          git push origin HEAD:refs/heads/codex/ed-chain-result-${{ github.run_id }}

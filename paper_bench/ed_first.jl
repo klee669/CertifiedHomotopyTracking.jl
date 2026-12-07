@@ -123,4 +123,6 @@ function probe(tag)
         flush(stdout)
     end
 end
-foreach(probe,ARGS)
+if abspath(PROGRAM_FILE)==@__FILE__
+    foreach(probe,ARGS)
+end
