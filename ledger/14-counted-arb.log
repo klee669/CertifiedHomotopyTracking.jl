@@ -2,3 +2,14 @@ COMMAND ['dist/counted', '--jobs', '1', '--stats', '--hide-solutions', '--arithm
 PROCESS TIMEOUT seconds 55.001876506999906
 RESUME_META 47839482518 [0] 14 counted 2500
 RUST_ROOT 1 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 2.5028305053710938, "steplist": [49], "time": 2.409179925918579, "weightedmeanpreclist": [53.00000000000001]} GL_DISTORT 130
+RUST_ROOT 2 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 7.836858749389648, "steplist": [162], "time": 7.736875057220459, "weightedmeanpreclist": [53.000000000000014]} GL_DISTORT 374
+RUST_ROOT 3 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 2.8466503620147705, "steplist": [56], "time": 2.753941535949707, "weightedmeanpreclist": [53.00000000000001]} GL_DISTORT 145
+RUST_ROOT 4 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 2.760286808013916, "steplist": [54], "time": 2.665165901184082, "weightedmeanpreclist": [53.0]} GL_DISTORT 140
+RUST_ROOT 5 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 4.181657791137695, "steplist": [84], "time": 4.0890655517578125, "weightedmeanpreclist": [52.99999999999999]} GL_DISTORT 208
+RUST_ROOT 6 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 4.257099628448486, "steplist": [86], "time": 4.161485195159912, "weightedmeanpreclist": [53.0]} GL_DISTORT 212
+RUST_ROOT 7 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 11.239788055419922, "steplist": [234], "time": 11.146970748901367, "weightedmeanpreclist": [52.999999999999964]} GL_DISTORT 531
+RUST_ROOT 8 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 6.3705363273620605, "steplist": [132], "time": 6.280389308929443, "weightedmeanpreclist": [52.99999999999999]} GL_DISTORT 304
+RUST_ROOT 9 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 4.028554439544678, "steplist": [81], "time": 3.9347140789031982, "weightedmeanpreclist": [53.0]} GL_DISTORT 200
+RUST_ROOT 10 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 6.175004005432129, "steplist": [128], "time": 6.081887245178223, "weightedmeanpreclist": [53.0]} GL_DISTORT 301
+RUST_ROOT 11 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 7.211856842041016, "steplist": [151], "time": 7.115678787231445, "weightedmeanpreclist": [52.99999999999999]} GL_DISTORT 350
+RUST_ROOT 12 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 7.981855869293213, "steplist": [167], "time": 7.890839099884033, "weightedmeanpreclist": [52.99999999999999]} GL_DISTORT 386
