@@ -1,0 +1,4 @@
+COMMAND ['dist/counted', '--jobs', '1', '--stats', '--hide-solutions', '--arithmetic', 'arb', '/tmp/gl-input-12/input.json'] budget 55 cpus [0]
+PROCESS TIMEOUT seconds 55.00173587299969
+RESUME_META 47839482518 [0] 12 counted 900
+RUST_ROOT 1 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 1.6188855171203613, "steplist": [89], "time": 1.5908474922180176, "weightedmeanpreclist": [52.99999999999997]} GL_DISTORT 213
