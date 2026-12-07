@@ -1,14 +1,36 @@
 name: Five path native comparison
 on:
   push:
-    branches: [codex/five-path-native-dec7]
+    branches: [codex/five-path-native-dec7, codex/five-path-result-export]
 permissions:
   contents: read
 defaults:
   run:
     shell: bash
 jobs:
+  export:
+    if: github.ref_name == 'codex/five-path-result-export'
+    permissions:
+      actions: read
+      contents: write
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: five-native-results
+          run-id: 47738532155
+          github-token: ${{ github.token }}
+          path: benchmark/five/native-results
+      - name: Keep measurement files with their benchmark
+        run: |
+          git config user.name github-actions
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f benchmark/five/native-results
+          git commit -m 'Record five-path native runner measurements'
+          git push origin HEAD:refs/heads/codex/five-path-result-export
   compare:
+    if: github.ref_name == 'codex/five-path-native-dec7'
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
