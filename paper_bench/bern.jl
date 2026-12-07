@@ -153,6 +153,7 @@ function points(S,start,label)
     @assert pts[1].t==0 && pts[end].t==1
     pts,hcsecs
 end
+if abspath(PROGRAM_FILE)==@__FILE__
 tag=only(ARGS)
 if tag=="d20"
     include("/tmp/input/system.jl");include("/tmp/input/coeff.jl")
@@ -167,4 +168,5 @@ else
     S,start,m=edsystem(tag)
     pts,hc=points(S,start,tag)
     measure(S,start,pts,m,tag,hc)
+end
 end
