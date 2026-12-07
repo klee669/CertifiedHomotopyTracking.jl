@@ -50,14 +50,14 @@ function node(S,terms,t,guess)
     for _=1:12
         A=CH.compute_preconditioner(S,x,T); dx=A*CH.evaluate_H(S,x,T)
         all(isfinite,dx) || return nothing
-        x=CH.get_mid_vec(x-dx)
+        x=CH.get_mid_vec(AcbFieldElem[x[i]-dx[i] for i in eachindex(x)])
         maximum(Float64(abs(z),RoundUp) for z in dx)<nr/16 && break
     end
     A=map(CH.get_mid,CH.compute_preconditioner(S,x,T))
     all(isfinite,A) || return nothing
     M=model(terms,P.(x),P(T),P.(A)); r=fill(R(nr),length(x))
     all(cost(M,r).<r) || return nothing
-    (;x,t,A,s=CH.get_mid_vec(CH.compute_velocity(S,x,T,A)))
+    (;x,t,A,s=CH.get_mid_vec(AcbFieldElem[z for z in CH.compute_velocity(S,x,T,A)]))
 end
 function tube(S,terms,a,b)
     h=C(b.t-a.t); T=P(C(a.t))+u*h

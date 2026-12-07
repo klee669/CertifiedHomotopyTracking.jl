@@ -29,7 +29,7 @@ jobs:
           lscpu > results/cpu.txt
           chmod +x dist/algpath
           c=$(python3 -c 'import os;print(min(os.sched_getaffinity(0)))')
-          for tag in katsura3 katsura5 seed4-m5; do
+          for tag in katsura3 katsura5; do
             for mode in aff hom; do
               if test -f online_rouche/sweep/cases/$tag/${mode}1.log; then continue; fi
               args=(); if test "$mode" = hom; then args+=(--homogenize); fi
@@ -46,7 +46,7 @@ jobs:
       - run: |
           set -o pipefail
           c=$(python3 -c 'import os;print(min(os.sched_getaffinity(0)))')
-          taskset -c "$c" julia -t1 --project=. online_rouche/sweep/track.jl derived2 gl36 derived4 gl37 katsura3 katsura5 seed1-m3 seed4-m3 seed1-m5 seed4-m5 seed1-m7 | tee results/online.log
+          taskset -c "$c" julia -t1 --project=. online_rouche/sweep/track.jl seed1-m3 seed4-m3 seed1-m5 seed4-m5 seed1-m7 | tee results/online.log
       - if: always()
         run: |
           git config user.name github-actions
