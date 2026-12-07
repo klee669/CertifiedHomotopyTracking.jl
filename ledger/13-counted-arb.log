@@ -2,3 +2,4 @@ COMMAND ['dist/counted', '--jobs', '1', '--stats', '--hide-solutions', '--arithm
 PROCESS TIMEOUT seconds 55.00159527300002
 RESUME_META 47839482518 [0] 13 counted 1600
 RUST_ROOT 1 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 1.7641172409057617, "steplist": [51], "time": 1.6950358152389526, "weightedmeanpreclist": [52.99999999999999]} GL_DISTORT 135
+RUST_ROOT 2 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 64.25082397460938, "steplist": [2082], "time": 64.1888656616211, "weightedmeanpreclist": [53.00000000000004]} GL_DISTORT 4480
