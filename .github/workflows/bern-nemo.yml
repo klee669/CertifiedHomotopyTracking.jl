@@ -1,0 +1,55 @@
+name: Single-root Bernstein and pure Arb
+on:
+  push:
+    branches: [codex/gl-bern-nemo]
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [d20,seed1-m7,seed4-m5]
+    env:
+      JULIA_PKG_PRECOMPILE_AUTO: 0
+      JULIA_NUM_PRECOMPILE_TASKS: 2
+      OPENBLAS_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: gl-linux
+          run-id: 47826951958
+          github-token: ${{ github.token }}
+          path: dist
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12.6'
+      - uses: julia-actions/cache@v2
+      - name: Prepare
+        run: |
+          mkdir -p results /tmp/input
+          lscpu > results/cpu.txt
+          git fetch --depth=1 origin codex/gl-root12-results-47849190397
+          git show de28f27a746c84b73e3d742995f2d87c624b8bc5:results/trace.tsv >/tmp/input/trace.tsv
+          git clone -q --depth=1 --branch issac_2024 --no-checkout https://gitlab.inria.fr/numag/algpath-bench.git /tmp/data
+          julia bench_cubic/lean_env.jl
+          sed -i '/^@reexport using GAP$/d' src/CertifiedHomotopyTracking.jl
+          sed -i '/^# GAP Integration$/,/^# Helper Functions$/d' src/monodromy.jl
+          julia --project=. -e 'using Pkg;Pkg.instantiate(;allow_autoprecomp=false);using CertifiedHomotopyTracking'
+      - name: Compare on one core
+        run: |
+          set -o pipefail
+          cpu=$(python3 -c 'import os;print(min(os.sched_getaffinity(0)))')
+          chmod +x dist/algpath
+          taskset -c "$cpu" python3 -u paper_bench/bern_inputs.py ${{ matrix.case }} | tee results/rust.log
+          taskset -c "$cpu" julia -t 1 --heap-size-hint=3G --project=. paper_bench/bern.jl ${{ matrix.case }} 2>&1 | tee results/nemo.log
+      - if: always()
+        run: |
+          git config user.name github-actions
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f results
+          git commit -m 'Archive single-root Bernstein measurements'
+          git push origin HEAD:refs/heads/codex/bern-result-${{ github.run_id }}-${{ matrix.case }}
