@@ -1,7 +1,7 @@
 name: Five path native comparison
 on:
   push:
-    branches: [codex/five-path-native-dec7, codex/five-path-result-export]
+    branches: [codex/five-path-native-dec7, codex/five-path-result-export, codex/five-path-native-dec7-v2]
 permissions:
   contents: read
 defaults:
@@ -30,7 +30,9 @@ jobs:
           git commit -m 'Record five-path native runner measurements'
           git push origin HEAD:refs/heads/codex/five-path-result-export
   compare:
-    if: github.ref_name == 'codex/five-path-native-dec7'
+    if: startsWith(github.ref_name, 'codex/five-path-native-dec7')
+    permissions:
+      contents: write
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
@@ -44,7 +46,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          persist-credentials: false
+          persist-credentials: true
       - name: Pin both programs
         run: |
           mkdir results
@@ -99,3 +101,12 @@ jobs:
         with:
           name: five-native-results
           path: results/
+      - name: Publish result data on isolated branch
+        run: |
+          mkdir -p benchmark/five/native-results
+          cp -R results/. benchmark/five/native-results/
+          git config user.name github-actions
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f benchmark/five/native-results
+          git commit -m 'Record corrected five-path native measurement data'
+          git push origin HEAD:refs/heads/codex/five-path-results-v2
