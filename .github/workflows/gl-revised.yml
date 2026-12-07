@@ -1,7 +1,7 @@
-name: Revised posteriori in paper row order
+name: Dense Newton dimension and degree sweep
 on:
   push:
-    branches: [codex/gl-revised-first]
+    branches: [codex/gl36-dense-sweep]
 jobs:
   audit:
     runs-on: ubuntu-24.04
@@ -26,6 +26,8 @@ jobs:
       - uses: julia-actions/cache@v2
       - run: |
           mkdir results
+          python3 -m venv /tmp/py
+          /tmp/py/bin/pip install sympy==1.13.3
           lscpu > results/cpu.txt
           chmod +x dist/algpath
           git clone -q --depth=1 --branch issac_2024 --no-checkout https://gitlab.inria.fr/numag/algpath-bench.git /tmp/data
@@ -35,11 +37,13 @@ jobs:
           julia --project=. -e 'using Pkg;Pkg.instantiate(;allow_autoprecomp=false);using CertifiedHomotopyTracking'
       - run: |
           set -o pipefail
-          taskset -c "$(python3 -c 'import os; print(min(os.sched_getaffinity(0)))')" python3 -u paper_bench/gl_order.py 2>&1 | tee results/rows.log
+          for tag in gl36 derived2 derived4 gl37; do
+            taskset -c "$(python3 -c 'import os; print(min(os.sched_getaffinity(0)))')" /tmp/py/bin/python -u paper_bench/dense36.py "$tag" 2>&1 | tee "results/$tag-cht.log"
+          done
       - if: always()
         run: |
           git config user.name github-actions
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -f results
-          git commit -m 'Archive ordered comparison, including first stop'
-          git push origin HEAD:refs/heads/codex/gl-revised-result-${{ github.run_id }}
+          git commit -m 'Archive dense Newton comparisons and fixtures'
+          git push origin HEAD:refs/heads/codex/dense36-result-${{ github.run_id }}

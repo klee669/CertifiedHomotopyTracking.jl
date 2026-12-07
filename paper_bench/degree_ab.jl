@@ -1,13 +1,14 @@
 include("ed22_point.jl")
 
 function make_degree(S,p,T,a,b,deg)
-    A=[PR([a.A[i,j],b.A[i,j]-a.A[i,j]]) for i=1:4,j=1:4]
+    n=length(p)
+    A=[PR([a.A[i,j],b.A[i,j]-a.A[i,j]]) for i=1:n,j=1:n]
     at(v)=CH.compute_preconditioner(S,[evaluate(q,v) for q in p],evaluate(T,v))
     mid=C(1//2); imid=at(mid)
-    Q=[A[i,j]+4V*(1-V)*(imid[i,j]-evaluate(A[i,j],mid)) for i=1:4,j=1:4]
+    Q=[A[i,j]+4V*(1-V)*(imid[i,j]-evaluate(A[i,j],mid)) for i=1:n,j=1:n]
     deg==2 && return Q
     s=C(1//4); ins=at(s); g=V*(1-V)*(V-C(1//2)); L=g*inv(evaluate(g,s))
-    [Q[i,j]+L*(ins[i,j]-evaluate(Q[i,j],s)) for i=1:4,j=1:4]
+    [Q[i,j]+L*(ins[i,j]-evaluate(Q[i,j],s)) for i=1:n,j=1:n]
 end
 
 function edge_degree(S,m,a,b,deg)

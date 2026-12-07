@@ -54,9 +54,9 @@ function model(f,mode)
 end
 function parts(y,d,bs,k,r)
     p=[v^j for v in r,j=0:maximum(maximum,bs)]
-    mons=[prod(p[j,b[j]+1] for j=1:4) for b in bs]
-    lin=[sum(d[i,j]*r[j] for j=1:4) for i=1:4]
-    nl=[sum(k[i,j]*mons[j] for j in eachindex(bs)) for i=1:4]
+    mons=[prod(p[j,b[j]+1] for j in eachindex(r)) for b in bs]
+    lin=[sum(d[i,j]*r[j] for j in eachindex(r)) for i in eachindex(r)]
+    nl=[sum(k[i,j]*mons[j] for j in eachindex(bs)) for i in eachindex(r)]
     return y,lin,nl
 end
 function fp(y,d,bs,k,floor,t)
@@ -81,12 +81,12 @@ end
 function impossible(M,lower,limit)
     y,d,bs,k=M
     # Every feasible vector obeys k[i,2e_i]*r_i^2 < limit*r_i.
-    caps=fill(Inf,4)
-    for i=1:4
-        idx=findfirst(==(ntuple(j->2*Int(i==j),4)),bs)
+    caps=fill(Inf,length(y))
+    for i in eachindex(y)
+        idx=findfirst(==(ntuple(j->2*Int(i==j),length(y))),bs)
         if !isnothing(idx) && k[i,idx]>0;caps[i]=up(R(limit)/k[i,idx]);end
     end
-    r=zeros(4) # no imposed cap or link floor used in the exclusion
+    r=zeros(length(y)) # no imposed cap or link floor used in the exclusion
     for j=1:500
         a,b,c=parts(M...,R.(r)); r=max.(r,down.((a+b+c)./R(limit)))
         if any(r.>caps)
