@@ -1,0 +1,49 @@
+PHASE system
+Compilation Done.
+PREP 29.70799952 roots 1
+ROW	count	1	false	219.471150259	89	153	6708	0	
+ENCLOSURE 1 5412 6708
+┌ Info: Retrying certified path tracking with higher precision
+│   status = :step_too_small
+│   precision = 53
+└   next_precision = 106
+┌ Info: Retrying certified path tracking with higher precision
+│   status = :step_too_small
+│   precision = 106
+└   next_precision = 212
+┌ Info: Retrying certified path tracking with higher precision
+│   status = :step_too_small
+│   precision = 212
+└   next_precision = 424
+┌ Info: Retrying certified path tracking with higher precision
+│   status = :step_too_small
+│   precision = 424
+└   next_precision = 848
+┌ Info: Retrying certified path tracking with higher precision
+│   status = :step_too_small
+│   precision = 848
+└   next_precision = 1696
+┌ Info: Retrying certified path tracking with higher precision
+│   status = :step_too_small
+│   precision = 1696
+└   next_precision = 3392
+┌ Info: Retrying certified path tracking with higher precision
+│   status = :step_too_small
+│   precision = 3392
+└   next_precision = 6784
+┌ Info: Retrying certified path tracking with higher precision
+│   status = :step_too_small
+│   precision = 6784
+└   next_precision = 13568
+┌ Info: Retrying certified path tracking with higher precision
+│   status = :step_too_small
+│   precision = 13568
+└   next_precision = 27136
+┌ Info: Retrying certified path tracking with higher precision
+│   status = :step_too_small
+│   precision = 27136
+└   next_precision = 54272
+┌ Info: Retrying certified path tracking with higher precision
+│   status = :step_too_small
+│   precision = 54272
+└   next_precision = 100000
