@@ -1,7 +1,7 @@
-name: Seed 4 native comparison
+name: Five path native comparison
 on:
   push:
-    branches: [codex/seed4-native-comparison]
+    branches: [codex/five-path-native-dec7]
 permissions:
   contents: read
 defaults:
@@ -15,7 +15,7 @@ jobs:
       ONLY_M: '7'
       ONLY_SEED: '1'
       CASE_BUDGET: '300'
-      JULIA_NUM_THREADS: '1'
+      JULIA_NUM_THREADS: '2'
       OPENBLAS_NUM_THREADS: '1'
       RUSTFLAGS: '-Ctarget-cpu=native'
       JULIA_PKG_PRECOMPILE_AUTO: '0'
@@ -31,6 +31,8 @@ jobs:
           cpu=$(python3 -c 'import os; print(min(os.sched_getaffinity(0)))')
           echo "CPU=$cpu" >> "$GITHUB_ENV"
           echo "$cpu" > results/core.txt
+          pair=$(python3 -c 'import os; c=sorted(os.sched_getaffinity(0)); print(",".join(map(str,c[:2])))')
+          echo "PAIR=$pair" >> "$GITHUB_ENV"
       - name: Build original algpath
         run: |
           sudo apt-get update -qq
@@ -42,7 +44,9 @@ jobs:
           cp target/release/algpath "$RUNNER_TEMP/original"
       - name: Run algpath pure Arb
         run: |
-          python3 benchmark/row/rust_sweep.py "$RUNNER_TEMP/original"
+          for mode in arb arb-reckless; do
+            taskset -c "$CPU" python3 benchmark/five/broad_path/run_algpath.py "$RUNNER_TEMP/original" results/$mode --mode $mode --budget 90
+          done
       - uses: julia-actions/setup-julia@v2
         with:
           version: '1.12.6'
@@ -66,9 +70,10 @@ jobs:
           fi
       - name: Run seed and exponent matrix
         run: |
-          taskset -c "$CPU" julia --project=. benchmark/row/surface_sweep.jl 2>&1 | tee results/julia.log
+          BROAD_OUTPUT=results taskset -c "$PAIR" julia --threads=2 --project=. benchmark/five/broad_path/suite.jl wilkinson lines 2>&1 | tee results/julia.log
+          python3 benchmark/five/broad_path/compare.py results
       - uses: actions/upload-artifact@v4
         if: '!cancelled()'
         with:
-          name: seed4-native-results
+          name: five-native-results
           path: results/
