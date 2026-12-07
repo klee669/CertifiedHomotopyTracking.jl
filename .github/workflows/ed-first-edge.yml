@@ -27,7 +27,7 @@ jobs:
           julia --project=. -e 'using Pkg;Pkg.instantiate(;allow_autoprecomp=false);using CertifiedHomotopyTracking'
       - run: |
           set -o pipefail
-          julia -t 1 --project=. paper_bench/heldout_policy.jl seed2-m3 seed3-m5 seed1-m5 seed2-m7 seed1-m7 2>&1 | tee results/policy.log
+          julia -t 1 --project=. paper_bench/heldout_policy.jl seed1-m3 seed2-m5 seed3-m3 seed3-m7 seed4-m3 seed4-m7 2>&1 | tee results/policy.log
       - if: always()
         run: |
           git config user.name github-actions
