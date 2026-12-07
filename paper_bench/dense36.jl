@@ -36,6 +36,12 @@ function try36(a,b,p,T,fl,raw,g)
     end
     chooser((y,d,bs,makek(bs)),fl).ok
 end
+function dense_edge(a,b)
+    p=herm(a,b);T=PR([C(a.t),C(b.t-a.t)])
+    fl=[max(linkfloor([p[i]],(;x=[a.x[i]],radius=a.radius),0,true),linkfloor([p[i]],(;x=[b.x[i]],radius=b.radius),1,true)) for i=1:n36]
+    raw=expand36(p,T);ok=try36(a,b,p,T,fl,raw,2)
+    return ok ? (true,false) : (try36(a,b,p,T,fl,raw,3),true)
+end
 function dense_run()
     tic=time_ns();hc=CH.posteriori_hc_homotopy(CH.prepare_posteriori_tracker(sys))
     x=CH._refine_start_for_hc_trace(sys,start36,0;radius=1e-8,tau=.125)
@@ -46,11 +52,9 @@ function dense_run()
     @assert first(ns).t==0 && last(ns).t==1
     leaves=Tuple[];splits=0;cubics=0
     function visit(a,b,depth)
-        p=herm(a,b);T=PR([C(a.t),C(b.t-a.t)])
-        fl=[max(linkfloor([p[i]],(;x=[a.x[i]],radius=a.radius),0,true),linkfloor([p[i]],(;x=[b.x[i]],radius=b.radius),1,true)) for i=1:n36]
-        raw=expand36(p,T);ok=try36(a,b,p,T,fl,raw,2)
-        if !ok;cubics+=1;ok=try36(a,b,p,T,fl,raw,3);end
+        ok,used=dense_edge(a,b);cubics+=used
         if !ok && depth<8
+            p=herm(a,b)
             mid=CH._certify_trace_node(sys,(t=(a.t+b.t)/2,x=[evaluate(q,C(1//2)) for q in p]);node_refinement_radius=1e-8,tau=.125,diagnostics=nothing,compact=true)
             if !isnothing(mid);splits+=1;visit(a,mid,depth+1);visit(mid,b,depth+1);return;end
         end
@@ -63,4 +67,6 @@ function dense_run()
     println("EP ",join([string(real(z)," ",imag(z)) for z in ComplexF64.(ns[end].x)]," "))
     flush(stdout)
 end
-for rep=0:3;GC.gc();dense_run();end
+if abspath(PROGRAM_FILE)==@__FILE__
+    for rep=0:3;GC.gc();dense_run();end
+end
