@@ -1,0 +1,56 @@
+name: Online Rouche vs archived Arb paths
+on:
+  push:
+    branches: [codex/online-rouche-dec8]
+jobs:
+  sweep:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    env:
+      JULIA_PKG_PRECOMPILE_AUTO: 0
+      JULIA_NUM_PRECOMPILE_TASKS: 2
+      OPENBLAS_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: gl-linux
+          run-id: 47826951958
+          github-token: ${{ github.token }}
+          path: dist
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12.6'
+      - uses: julia-actions/cache@v2
+      - run: |
+          mkdir results
+          lscpu > results/cpu.txt
+          chmod +x dist/algpath
+          c=$(python3 -c 'import os;print(min(os.sched_getaffinity(0)))')
+          for tag in katsura3 katsura5 seed4-m5; do
+            for mode in aff hom; do
+              if test -f online_rouche/sweep/cases/$tag/${mode}1.log; then continue; fi
+              args=(); if test "$mode" = hom; then args+=(--homogenize); fi
+              for rep in 1 2 3; do
+                taskset -c "$c" dist/algpath --jobs 1 --arithmetic arb --stats "${args[@]}" online_rouche/sweep/cases/$tag/input.json > results/$tag-$mode$rep.log
+              done
+            done
+          done
+      - run: |
+          julia bench_cubic/lean_env.jl
+          sed -i '/^@reexport using GAP$/d' src/CertifiedHomotopyTracking.jl
+          sed -i '/^# GAP Integration$/,/^# Helper Functions$/d' src/monodromy.jl
+          julia --project=. -e 'using Pkg;Pkg.instantiate(;allow_autoprecomp=false);using CertifiedHomotopyTracking'
+      - run: |
+          set -o pipefail
+          c=$(python3 -c 'import os;print(min(os.sched_getaffinity(0)))')
+          taskset -c "$c" julia -t1 --project=. online_rouche/sweep/track.jl derived2 gl36 derived4 gl37 katsura3 katsura5 seed1-m3 seed4-m3 seed1-m5 seed4-m5 seed1-m7 | tee results/online.log
+      - if: always()
+        run: |
+          git config user.name github-actions
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f results
+          git commit -m 'Archive single-core online tracking observations'
+          git push origin HEAD:refs/heads/codex/online-result-${{ github.run_id }}
