@@ -1,0 +1,1 @@
+{"id": 37, "source": "newton_dense-3-3-3-3-3-3_all-paths_1", "dimension": 6, "degree": 3, "listed": 1, "paper_aggregate": ["dense \\textsuperscript{N}", 6, 3, 1, 3072, 4376, "", "33", "33", "0.12", "2.7", "", "90", "90", "3.6", "0.1", "", "22\\,k", "22\\,k", "13", "1.8"], "cht_eligible": true, "rust_eligible": true}
