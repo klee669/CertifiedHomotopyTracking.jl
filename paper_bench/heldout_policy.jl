@@ -80,4 +80,6 @@ function case_study(tag)
         println("RUN ",tag," ",i," ",gate," ",r.ms," ",join(r.row," "));flush(stdout)
     end
 end
-foreach(case_study,ARGS)
+if abspath(PROGRAM_FILE)==@__FILE__
+    foreach(case_study,ARGS)
+end

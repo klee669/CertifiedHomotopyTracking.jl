@@ -1,0 +1,43 @@
+name: Missing posteriori paths only
+on:
+  push:
+    branches: [codex/posteriori-three-dec8]
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      JULIA_PKG_PRECOMPILE_AUTO: 0
+      JULIA_NUM_PRECOMPILE_TASKS: 2
+      OPENBLAS_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12.6'
+      - uses: julia-actions/cache@v2
+      - run: |
+          mkdir results
+          lscpu > results/cpu.txt
+          julia bench_cubic/lean_env.jl
+          sed -i '/^@reexport using GAP$/d' src/CertifiedHomotopyTracking.jl
+          sed -i '/^# GAP Integration$/,/^# Helper Functions$/d' src/monodromy.jl
+          julia --project=. -e 'using Pkg;Pkg.instantiate(;allow_autoprecomp=false);using CertifiedHomotopyTracking'
+      - name: Three missing single-core paths
+        run: |
+          set -o pipefail
+          core=$(python3 -c 'import os;print(min(os.sched_getaffinity(0)))')
+          for tag in katsura3 katsura5; do
+            d=online_rouche/sweep/cases/$tag
+            PYTHONPATH=paper_bench python3 -c 'import sys,json;from pathlib import Path;from inputs import convert;d=Path(sys.argv[1]);convert(json.loads((d/"input.json").read_text()),d)' "$d"
+            taskset -c "$core" julia -t1 --project=. paper_bench/dense36.jl "$d" | tee results/$tag.log
+          done
+          taskset -c "$core" julia -t1 --project=. paper_bench/three_missing.jl | tee results/seed4-m5.log
+      - if: always()
+        run: |
+          git config user.name github-actions
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f results
+          git commit -m 'Archive only three missing posteriori path measurements'
+          git push origin HEAD:refs/heads/codex/posteriori-three-result-${{ github.run_id }}
