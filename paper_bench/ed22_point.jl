@@ -39,4 +39,6 @@ function audit22()
         end
     end
 end
-audit22()
+if abspath(PROGRAM_FILE)==@__FILE__
+    audit22()
+end
