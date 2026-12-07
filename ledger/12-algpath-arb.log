@@ -2,3 +2,36 @@ COMMAND ['dist/algpath', '--jobs', '1', '--stats', '--hide-solutions', '--arithm
 PROCESS TIMEOUT seconds 55.00149122200014
 RESUME_META 47839482518 [0] 12 arb 900
 RUST_ROOT 1 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 1.7359907627105713, "steplist": [89], "time": 1.7081298828125, "weightedmeanpreclist": [52.99999999999997]} 
+RUST_ROOT 2 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 1.507171630859375, "steplist": [75], "time": 1.4789822101593018, "weightedmeanpreclist": [53.0]} 
+RUST_ROOT 3 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 1.9047898054122925, "steplist": [97], "time": 1.8771617412567139, "weightedmeanpreclist": [52.99999999999999]} 
+RUST_ROOT 4 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 1.0770550966262817, "steplist": [52], "time": 1.0309826135635376, "weightedmeanpreclist": [53.0]} 
+RUST_ROOT 5 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 0.9319668412208557, "steplist": [45], "time": 0.9037361741065979, "weightedmeanpreclist": [53.00000000000001]} 
+RUST_ROOT 6 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 1.7180895805358887, "steplist": [86], "time": 1.689704418182373, "weightedmeanpreclist": [52.99999999999998]} 
+RUST_ROOT 7 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 2.0573651790618896, "steplist": [106], "time": 2.0293021202087402, "weightedmeanpreclist": [52.99999999999999]} 
+RUST_ROOT 8 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 2.004737138748169, "steplist": [103], "time": 1.9775936603546143, "weightedmeanpreclist": [53.000000000000014]} 
+RUST_ROOT 9 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 0.9491487741470337, "steplist": [46], "time": 0.9213645458221436, "weightedmeanpreclist": [52.999999999999986]} 
+RUST_ROOT 10 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 0.9063801765441895, "steplist": [44], "time": 0.8775358200073242, "weightedmeanpreclist": [52.999999999999986]} 
+RUST_ROOT 11 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 1.577570915222168, "steplist": [81], "time": 1.550041675567627, "weightedmeanpreclist": [52.99999999999999]} 
+RUST_ROOT 12 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 2.3364264965057373, "steplist": [122], "time": 2.3091182708740234, "weightedmeanpreclist": [52.99999999999999]} 
+RUST_ROOT 13 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 5.770355224609375, "steplist": [305], "time": 5.74271297454834, "weightedmeanpreclist": [53.0]} 
+RUST_ROOT 14 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 2.0645599365234375, "steplist": [106], "time": 2.0369439125061035, "weightedmeanpreclist": [53.00000000000001]} 
+RUST_ROOT 15 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 1.4280765056610107, "steplist": [72], "time": 1.398601770401001, "weightedmeanpreclist": [53.000000000000014]} 
+RUST_ROOT 16 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 0.6850953698158264, "steplist": [33], "time": 0.6570502519607544, "weightedmeanpreclist": [52.99999999999999]} 
+RUST_ROOT 17 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 1.6798348426818848, "steplist": [85], "time": 1.651947259902954, "weightedmeanpreclist": [53.00000000000002]} 
+RUST_ROOT 18 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 1.318251371383667, "steplist": [66], "time": 1.290038824081421, "weightedmeanpreclist": [52.999999999999986]} 
+RUST_ROOT 19 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 0.9112082719802856, "steplist": [44], "time": 0.8838438987731934, "weightedmeanpreclist": [53.00000000000002]} 
+RUST_ROOT 20 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 11.569889068603516, "steplist": [621], "time": 11.542411804199219, "weightedmeanpreclist": [53.000000000000064]} 
+RUST_ROOT 21 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 1.6599552631378174, "steplist": [83], "time": 1.6320185661315918, "weightedmeanpreclist": [52.999999999999986]} 
+RUST_ROOT 22 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 1.0534462928771973, "steplist": [51], "time": 1.0253827571868896, "weightedmeanpreclist": [53.000000000000014]} 
+RUST_ROOT 23 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 0.9427923560142517, "steplist": [46], "time": 0.9146772027015686, "weightedmeanpreclist": [53.0]} 
+RUST_ROOT 24 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 0.679413914680481, "steplist": [32], "time": 0.6512833833694458, "weightedmeanpreclist": [52.99999999999999]} 
+RUST_ROOT 25 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 1.0784724950790405, "steplist": [51], "time": 1.0508219003677368, "weightedmeanpreclist": [53.0]} 
+RUST_ROOT 26 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 1.8216344118118286, "steplist": [94], "time": 1.7934391498565674, "weightedmeanpreclist": [53.00000000000001]} 
+RUST_ROOT 27 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 1.1434179544448853, "steplist": [56], "time": 1.116167664527893, "weightedmeanpreclist": [53.0]} 
+RUST_ROOT 28 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 1.1742448806762695, "steplist": [58], "time": 1.1463797092437744, "weightedmeanpreclist": [52.999999999999986]} 
+RUST_ROOT 29 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 1.8354579210281372, "steplist": [94], "time": 1.8041577339172363, "weightedmeanpreclist": [52.99999999999999]} 
+RUST_ROOT 30 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 0.9708670377731323, "steplist": [48], "time": 0.9435290694236755, "weightedmeanpreclist": [52.999999999999986]} 
+RUST_ROOT 31 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 1.7633801698684692, "steplist": [91], "time": 1.735748052597046, "weightedmeanpreclist": [53.0]} 
+RUST_ROOT 32 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 1.0828006267547607, "steplist": [53], "time": 1.054418921470642, "weightedmeanpreclist": [52.99999999999999]} 
+RUST_ROOT 33 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 1.5255012512207031, "steplist": [77], "time": 1.497131109237671, "weightedmeanpreclist": [53.00000000000002]} 
+RUST_ROOT 34 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 1.7186615467071533, "steplist": [87], "time": 1.6866315603256226, "weightedmeanpreclist": [53.000000000000014]} 
