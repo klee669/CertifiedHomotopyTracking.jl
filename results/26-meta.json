@@ -1,0 +1,1 @@
+{"id": 26, "source": "linear_dense-3-3-3-3-3-3-3-3_100-paths_1", "dimension": 8, "degree": 3, "listed": 100, "paper_aggregate": ["dense *", 8, 3, 100, 11120, 15242, "", "73", "124", "2.1", "6.3", "", "157", "354", "0.86", "19", "", "21\\,k", "74\\,k", "9.5", "243"], "cht_eligible": true, "rust_eligible": true}

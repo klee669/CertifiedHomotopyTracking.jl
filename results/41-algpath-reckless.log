@@ -1,0 +1,3 @@
+COMMAND ['dist/algpath', '--jobs', '1', '--stats', '--hide-solutions', '--arithmetic', 'reckless', '/tmp/gl-input-41/input.json'] budget 55 cpus [0]
+{"failures":0,"maxpreclist":[53],"meanpreclist":[53.0],"overheadtime":0.007872496731579304,"steplist":[56],"time":0.004447082057595253,"weightedmeanpreclist":[53.0]}
+PROCESS 0 seconds 0.015968470000188972
