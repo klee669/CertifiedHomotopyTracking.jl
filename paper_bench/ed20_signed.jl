@@ -21,7 +21,9 @@ function signed_model(f, old)
     end
     add(3,4,(0,0,3,1));add(4,1,(0,0,4,0))
     for j=0:m;add(4,-binomial(m,j),(2j,2(m-j),0,0));end
-    @assert sort!(collect(keys(raw)))==bs
+    keys_sorted=sort!(collect(keys(raw)))
+    isnothing(bs) || @assert keys_sorted==bs
+    bs=keys_sorted
     K=[R(controls(sum(A[i,j]*raw[b][j] for j=1:4),:fast,:abs)) for i=1:4,b in bs]
     (y,d,bs,K)
 end
@@ -53,4 +55,6 @@ function ed20()
     println("RESULT tubes=",Int(q<1 && all(best.>fl))," splits=0")
     q>=1 && println("EXCLUDED ",impossible(new,fl,1.))
 end
-ed20()
+if abspath(PROGRAM_FILE)==@__FILE__
+    ed20()
+end
