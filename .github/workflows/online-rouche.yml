@@ -34,7 +34,7 @@ jobs:
               if test -f online_rouche/sweep/cases/$tag/${mode}1.log; then continue; fi
               args=(); if test "$mode" = hom; then args+=(--homogenize); fi
               for rep in 1 2 3; do
-                taskset -c "$c" dist/algpath --jobs 1 --arithmetic arb --stats "${args[@]}" online_rouche/sweep/cases/$tag/input.json > results/$tag-$mode$rep.log
+                taskset -c "$c" dist/algpath --jobs 1 --arithmetic arb --stats "${args[@]}" online_rouche/sweep/cases/$tag/input.json > results/$tag-$mode$rep.log 2>&1 || break
               done
             done
           done

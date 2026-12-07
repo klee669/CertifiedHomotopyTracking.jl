@@ -14,9 +14,13 @@ def katsura(k):
     eq=["+".join([xs[0]]+["2*"+v for v in xs[1:]])+"-1"]
     for m in range(k):
         eq.append("+".join(xs[abs(j)]+"*"+xs[abs(m-j)] for j in range(-k,k+1) if abs(m-j)<=k)+"-"+xs[m])
-    start=[f"({i+1}/9+({(-1)**i}/7)*I)" for i in range(k+1)]
+    start=[f"{(i+1)/8} + {(-1)**i/8}*I" for i in range(k+1)]
     point=dict(zip(map(s.Symbol,xs),map(parse,start)))
-    polys=[f"({v})-(1-t)*({str(parse(v).subs(point).expand()).replace('**','^')})" for v in eq]
+    def cfmt(q):
+        a,b=q.expand().as_real_imag()
+        assert s.Rational(float(a))==a and s.Rational(float(b))==b
+        return f"({float(a)} + ({float(b)})*I)"
+    polys=[f"({v})-(1-t)*{cfmt(parse(v).subs(point))}" for v in eq]
     return dict(variables=xs,system=polys,parameters=["t"],path=[["0"],["1"]],fiber=[start])
 for tag in ["derived2","gl36","derived4","gl37","seed1-m3","seed1-m5","seed1-m7","seed4-m3","seed4-m5","katsura3","katsura5"]:
     d=out/tag; d.mkdir(parents=True,exist_ok=True)
