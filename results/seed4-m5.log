@@ -1,0 +1,27 @@
+BEGIN seed4-m5
+Compilation Done.
+Compilation Done.
+ROW seed4-m5 1 base 40 221 0.000120093 24.409285051 5536919336 0 0 0.0 0.0
+CHECK seed4-m5 1 base endpoint_equal=true tree_equal=true gc_s=4.530777355
+ROW seed4-m5 2 arb 40 221 0.000120093 11.972963882 4165719872 40 363 0.015306083 0.15190129
+CHECK seed4-m5 2 arb endpoint_equal=true tree_equal=true gc_s=4.043588248
+ROW seed4-m5 3 hybrid 40 221 0.000120093 12.030767096 4261905192 40 363 0.02612604 0.573813252
+CHECK seed4-m5 3 hybrid endpoint_equal=true tree_equal=true gc_s=3.639083895
+ROW seed4-m5 4 base 40 221 0.000120093 11.579602191 4101349536 0 0 0.0 0.0
+CHECK seed4-m5 4 base endpoint_equal=true tree_equal=true gc_s=3.83770632
+ROW seed4-m5 5 hybrid 40 221 0.000120093 12.065282091 4207658816 40 363 0.026265265 0.221886739
+CHECK seed4-m5 5 hybrid endpoint_equal=true tree_equal=true gc_s=4.04252603
+ROW seed4-m5 6 arb 40 221 0.000120093 11.516757141 4162207776 40 363 0.015659289 0.116515063
+CHECK seed4-m5 6 arb endpoint_equal=true tree_equal=true gc_s=3.548342154
+ROW seed4-m5 7 hybrid 40 221 0.000120093 12.028998741 4207705296 40 363 0.026308733 0.222105986
+CHECK seed4-m5 7 hybrid endpoint_equal=true tree_equal=true gc_s=4.007097575
+ROW seed4-m5 8 arb 40 221 0.000120093 11.561444779 4162182512 40 363 0.015610969 0.115619477
+CHECK seed4-m5 8 arb endpoint_equal=true tree_equal=true gc_s=3.580084497
+ROW seed4-m5 9 base 40 221 0.000120093 11.614379676 4101259696 0 0 0.0 0.0
+CHECK seed4-m5 9 base endpoint_equal=true tree_equal=true gc_s=3.846209064
+ROW seed4-m5 10 arb 40 221 0.000120093 11.709175372 4162279744 40 363 0.01565447 0.61788002
+CHECK seed4-m5 10 arb endpoint_equal=true tree_equal=true gc_s=3.875681837
+ROW seed4-m5 11 base 40 221 0.000120093 11.339275363 4101175104 0 0 0.0 0.0
+CHECK seed4-m5 11 base endpoint_equal=true tree_equal=true gc_s=3.584665634
+ROW seed4-m5 12 hybrid 40 221 0.000120093 11.985569083 4207856112 40 363 0.025750314 0.217585742
+CHECK seed4-m5 12 hybrid endpoint_equal=true tree_equal=true gc_s=4.091318278
