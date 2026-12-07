@@ -1,0 +1,5 @@
+
+thread 'main' (2224) panicked at src/traits/track_from_config.rs:195:66:
+called `Result::unwrap()` on an `Err` value: Unrecognized token `+2` found at 3:5
+Expected one of ")", "*", "+", "-", "/" or "^" at line 1 column 101
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
