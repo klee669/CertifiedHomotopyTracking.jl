@@ -32,6 +32,19 @@ function invoke(x,mode,i,phase)
     flush(stdout)
 end
 function runall()
+    if budget == "resume"
+        ids=parse.(Int,readlines(joinpath(dir,"pending.txt")))
+        isempty(ids) && return
+        # Charge the compiler to the cold pass only; do not discard its outcome.
+        invoke(xs[first(ids)],mode,first(ids),"cold")
+        println("SYNC");flush(stdout);readline()
+        for i in ids
+            println("BEGIN ",i); flush(stdout)
+            invoke(xs[i],mode,i,"measured")
+            println("SYNC");flush(stdout);readline()
+        end
+        return
+    end
     println("PHASE warm"); flush(stdout)
     invoke(first(xs),mode,1,"warm")
     println("PHASE measured"); flush(stdout)

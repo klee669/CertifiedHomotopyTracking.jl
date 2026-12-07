@@ -1,0 +1,79 @@
+name: Finish original ISSAC fibers
+on:
+  push:
+    branches: [codex/gl-fiber-completion]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  pending:
+    runs-on: ubuntu-24.04
+    outputs:
+      cht: ${{ steps.select.outputs.cht }}
+      rust: ${{ steps.select.outputs.rust }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: select
+        run: |
+          for s in {0..7}; do
+            until git ls-remote --exit-code origin "refs/heads/codex/gl-data-47826951958-$s" >/dev/null; do sleep 60; done
+            git fetch --depth=1 origin "refs/heads/codex/gl-data-47826951958-$s:refs/remotes/pilot/s$s"
+          done
+          python3 paper_bench/pending.py | tee -a "$GITHUB_OUTPUT"
+  cht:
+    needs: pending
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix: ${{ fromJSON(needs.pending.outputs.cht) }}
+    env:
+      JULIA_PKG_PRECOMPILE_AUTO: 0
+      JULIA_NUM_PRECOMPILE_TASKS: 2
+      OPENBLAS_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12.6'
+      - uses: julia-actions/cache@v2
+      - name: Prepare exactly the pilot engine
+        run: |
+          git clone -q --depth=1 --branch issac_2024 --no-checkout https://gitlab.inria.fr/numag/algpath-bench.git /tmp/data
+          test "$(git -C /tmp/data rev-parse HEAD)" = d30c9880c46d3b8b5486b0092570dc8d06a48e32
+          git config user.name github-actions
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          julia bench_cubic/lean_env.jl
+          sed -i '/^@reexport using GAP$/d' src/CertifiedHomotopyTracking.jl
+          sed -i '/^# GAP Integration$/,/^# Helper Functions$/d' src/monodromy.jl
+          python3 paper_bench/count.py julia
+          julia --project=. -e 'using Pkg;Pkg.instantiate(;allow_autoprecomp=false);using CertifiedHomotopyTracking'
+      - name: Run every remaining start
+        run: python3 -u paper_bench/resume.py ${{ matrix.row }} ${{ matrix.mode }}
+  rust:
+    needs: pending
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix: ${{ fromJSON(needs.pending.outputs.rust) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: gl-linux
+          run-id: 47826951958
+          github-token: ${{ github.token }}
+          path: dist
+      - run: |
+          chmod +x dist/{counted,algpath}
+          git config user.name github-actions
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git clone -q --depth=1 --branch issac_2024 --no-checkout https://gitlab.inria.fr/numag/algpath-bench.git /tmp/data
+          test "$(git -C /tmp/data rev-parse HEAD)" = d30c9880c46d3b8b5486b0092570dc8d06a48e32
+          python3 -u paper_bench/resume.py ${{ matrix.row }} ${{ matrix.mode }}
