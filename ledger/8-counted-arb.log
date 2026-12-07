@@ -2,3 +2,24 @@ COMMAND ['dist/counted', '--jobs', '1', '--stats', '--hide-solutions', '--arithm
 PROCESS TIMEOUT seconds 55.00141294600007
 RESUME_META 47839482518 [0] 8 counted 1000
 RUST_ROOT 1 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 0.6015063524246216, "steplist": [26], "time": 0.5675402283668518, "weightedmeanpreclist": [53.0]} GL_DISTORT 83
+RUST_ROOT 2 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 3.259949207305908, "steplist": [157], "time": 3.225029468536377, "weightedmeanpreclist": [52.99999999999998]} GL_DISTORT 369
+RUST_ROOT 3 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 1.0555435419082642, "steplist": [47], "time": 1.0210671424865723, "weightedmeanpreclist": [53.0]} GL_DISTORT 129
+RUST_ROOT 4 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 1.7959105968475342, "steplist": [83], "time": 1.760170340538025, "weightedmeanpreclist": [53.000000000000014]} GL_DISTORT 210
+RUST_ROOT 5 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 1.146944284439087, "steplist": [51], "time": 1.1116641759872437, "weightedmeanpreclist": [52.99999999999999]} GL_DISTORT 135
+RUST_ROOT 6 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 0.9099423885345459, "steplist": [39], "time": 0.87452232837677, "weightedmeanpreclist": [53.0]} GL_DISTORT 115
+RUST_ROOT 7 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 7.314314842224121, "steplist": [341], "time": 7.278768062591553, "weightedmeanpreclist": [52.99999999999998]} GL_DISTORT 765
+RUST_ROOT 8 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 0.7502936720848083, "steplist": [31], "time": 0.7142395973205566, "weightedmeanpreclist": [53.0]} GL_DISTORT 98
+RUST_ROOT 9 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 7.50090217590332, "steplist": [361], "time": 7.466336250305176, "weightedmeanpreclist": [52.99999999999995]} GL_DISTORT 808
+RUST_ROOT 10 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 1.6371798515319824, "steplist": [73], "time": 1.6015121936798096, "weightedmeanpreclist": [53.0]} GL_DISTORT 189
+RUST_ROOT 11 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 4.183264255523682, "steplist": [195], "time": 4.146952152252197, "weightedmeanpreclist": [52.99999999999999]} GL_DISTORT 454
+RUST_ROOT 12 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 1.7694025039672852, "steplist": [79], "time": 1.733813762664795, "weightedmeanpreclist": [53.00000000000001]} GL_DISTORT 197
+RUST_ROOT 13 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 2.055114269256592, "steplist": [93], "time": 2.0199246406555176, "weightedmeanpreclist": [53.0]} GL_DISTORT 234
+RUST_ROOT 14 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 1.5948313474655151, "steplist": [70], "time": 1.5596102476119995, "weightedmeanpreclist": [52.99999999999999]} GL_DISTORT 182
+RUST_ROOT 15 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 2.031980276107788, "steplist": [91], "time": 1.9959197044372559, "weightedmeanpreclist": [53.00000000000001]} GL_DISTORT 232
+RUST_ROOT 16 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 0.9095140695571899, "steplist": [38], "time": 0.8719912171363831, "weightedmeanpreclist": [53.00000000000001]} GL_DISTORT 113
+RUST_ROOT 17 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 3.077969789505005, "steplist": [141], "time": 3.0411016941070557, "weightedmeanpreclist": [53.00000000000001]} GL_DISTORT 336
+RUST_ROOT 18 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 1.543371558189392, "steplist": [68], "time": 1.5082859992980957, "weightedmeanpreclist": [53.000000000000014]} GL_DISTORT 175
+RUST_ROOT 19 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 0.722193717956543, "steplist": [29], "time": 0.6855816841125488, "weightedmeanpreclist": [53.000000000000014]} GL_DISTORT 98
+RUST_ROOT 20 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 1.2605633735656738, "steplist": [54], "time": 1.2247059345245361, "weightedmeanpreclist": [52.99999999999999]} GL_DISTORT 149
+RUST_ROOT 21 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 2.289417266845703, "steplist": [103], "time": 2.253054618835449, "weightedmeanpreclist": [53.000000000000014]} GL_DISTORT 245
+RUST_ROOT 22 {"failures": 0, "maxpreclist": [57], "meanpreclist": [53.228736581337735], "overheadtime": 25.415502548217773, "steplist": [1211], "time": 25.37959098815918, "weightedmeanpreclist": [53.046259958955176]} GL_DISTORT 2785
