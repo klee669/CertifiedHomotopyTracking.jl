@@ -1,0 +1,22 @@
+name: Stop superseded whole-fiber benchmark
+on:
+  push:
+    branches: [codex/stop-gl-run-47839482518]
+permissions:
+  actions: write
+  contents: read
+jobs:
+  stop:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Verify and cancel only the old whole-fiber run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          path=repos/klee669/CertifiedHomotopyTracking.jl/actions/runs/47839482518
+          test "$(gh api "$path" --jq .head_branch)" = codex/gl-fiber-completion
+          test "$(gh api "$path" --jq .path)" = .github/workflows/gl-continuation.yml
+          if [ "$(gh api "$path" --jq .status)" != completed ]; then
+            gh api --method POST "$path/cancel" --silent
+          fi
