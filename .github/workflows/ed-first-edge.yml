@@ -1,7 +1,7 @@
-name: ED25 and ED26 radius feasibility screen
+name: Held-out fixed trace split policies
 on:
   push:
-    branches: [codex/ed25-26-filter]
+    branches: [codex/ed-heldout-pol]
 jobs:
   audit:
     permissions:
@@ -19,17 +19,19 @@ jobs:
       - uses: julia-actions/cache@v2
       - run: |
           mkdir results
+          git fetch --depth=1 origin codex/ed-chain-result-47867039242
+          git show e45b61f6dbe48f42a25dcdfdaa48d84bef6caf45:results/seed1-fixed.tsv > results/seed1-fixed.tsv
           julia bench_cubic/lean_env.jl
           sed -i '/^@reexport using GAP$/d' src/CertifiedHomotopyTracking.jl
           sed -i '/^# GAP Integration$/,/^# Helper Functions$/d' src/monodromy.jl
           julia --project=. -e 'using Pkg;Pkg.instantiate(;allow_autoprecomp=false);using CertifiedHomotopyTracking'
       - run: |
           set -o pipefail
-          julia -t 1 --project=. paper_bench/filter2526.jl 2>&1 | tee results/audit.log
+          julia -t 1 --project=. paper_bench/heldout_policy.jl seed2-m3 seed3-m5 seed1-m5 seed2-m7 seed1-m7 2>&1 | tee results/policy.log
       - if: always()
         run: |
           git config user.name github-actions
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -f results
-          git commit -m 'Archive two-edge screen and infeasibility witnesses'
-          git push origin HEAD:refs/heads/codex/ed2526-result-${{ github.run_id }}
+          git commit -m 'Archive held-out paired policy measurements and fixed traces'
+          git push origin HEAD:refs/heads/codex/ed-heldout-result-${{ github.run_id }}

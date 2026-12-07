@@ -110,4 +110,6 @@ function chain_study(tag)
         ref=r
     end
 end
-foreach(chain_study,ARGS)
+if abspath(PROGRAM_FILE)==@__FILE__
+    foreach(chain_study,ARGS)
+end

@@ -1,12 +1,12 @@
 include("ed_chain.jl")
 
-function signed_model(f, old; maxord=typemax(Int))
+function signed_model(f, old; minord=2, maxord=typemax(Int))
     y,d,bs,_=old
     p,A,m=f.p,f.A,f.m
     raw=Dict{NTuple{4,Int},Vector{Poly}}()
     function add(row,c,alpha)
         for I in CartesianIndices(ntuple(j->0:alpha[j],4))
-            b=Tuple(I);2<=sum(b)<=maxord || continue
+            b=Tuple(I);minord<=sum(b)<=maxord || continue
             q=PR(c)
             for j=1:4
                 q *= binomial(alpha[j],b[j])*p[j]^(alpha[j]-b[j])
