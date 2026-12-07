@@ -38,7 +38,7 @@ function signed_attempt(S,m,a,b)
     if h.ok
         @assert all(h.r.>endpoints[:,1]) && all(h.r.>endpoints[:,2])
     end
-    (;M,fl,h,coeff=(startR-start)*1.e-9,k=(startR-startK)*1.e-9,search=(stop-startR)*1.e-9)
+    (;M,fl,h,p,defect=f.D,coeff=(startR-start)*1.e-9,k=(startR-startK)*1.e-9,search=(stop-startR)*1.e-9)
 end
 function study(tag)
     S,x,m=edsystem(tag)
@@ -74,4 +74,6 @@ function study(tag)
     ref=batch(true)
     for _=1:3;GC.gc();@assert ref==batch(false);end
 end
-study("seed1-m7");study("seed4-m5")
+if abspath(PROGRAM_FILE)==@__FILE__
+    study("seed1-m7");study("seed4-m5")
+end
