@@ -28,14 +28,18 @@ jobs:
       - name: Warm package dependencies
         run: |
           mkdir -p results
+          exec > >(tee results/preparation.log) 2>&1
           lscpu > results/cpu.txt
-          julia --project=. -e 'using Pkg; Pkg.instantiate(;allow_autoprecomp=false)'
-          if ! julia --project=. -e 'using CertifiedHomotopyTracking'; then
-            sed -i '/^@reexport using GAP$/d' src/CertifiedHomotopyTracking.jl
-            sed -i '/^# GAP Integration$/,/^# Helper Functions$/d' src/monodromy.jl
-            julia --project=. -e 'using CertifiedHomotopyTracking'
-            echo no-GAP > results/load-mode.txt
-          fi
+          julia bench_cubic/lean_env.jl
+          sed -i '/^@reexport using GAP$/d' src/CertifiedHomotopyTracking.jl
+          sed -i '/^# GAP Integration$/,/^# Helper Functions$/d' src/monodromy.jl
+          for attempt in 1 2 3; do
+            julia --project=. -e 'using Pkg; Pkg.instantiate(;allow_autoprecomp=false)' && break
+            if [ "$attempt" = 3 ]; then exit 1; fi
+            sleep 10
+          done
+          julia --project=. -e 'using CertifiedHomotopyTracking'
+          echo no-GAP > results/load-mode.txt
       - name: Measure only CHT
         env:
           SHARD: ${{ matrix.shard }}
