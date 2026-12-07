@@ -1,0 +1,395 @@
+  Installing known registries into `~/.julia`
+       Added `General` registry to ~/.julia/registries
+┌ Warning: The project dependencies or compat requirements have changed since the manifest was last resolved.
+│ It is recommended to `Pkg.resolve()` or consider `Pkg.update()` if necessary.
+└ @ Pkg.API /opt/hostedtoolcache/julia/1.12.6/x64/share/julia/stdlib/v1.12/Pkg/src/API.jl:1322
+   Installed TreeViews ──────────────────────── v0.3.0
+   Installed LRUCache ───────────────────────── v1.6.2
+   Installed SciMLPublic ────────────────────── v1.2.3
+   Installed HypergeometricFunctions ────────── v0.3.29
+   Installed StatsFuns ──────────────────────── v2.2.0
+   Installed Accessors ──────────────────────── v0.1.45
+   Installed OffsetArrays ───────────────────── v1.17.0
+   Installed MutableArithmetics ─────────────── v1.8.0
+   Installed FLINT_jll ──────────────────────── v301.600.0+0
+   Installed Preferences ────────────────────── v1.5.2
+   Installed PDMats ─────────────────────────── v0.11.40
+   Installed DomainSets ─────────────────────── v0.8.1
+   Installed Multisets ──────────────────────── v0.4.6
+   Installed ProgressMeter ──────────────────── v1.11.0
+   Installed Permutations ───────────────────── v0.4.23
+   Installed Bijections ─────────────────────── v0.2.2
+   Installed OpenBLAS32_jll ─────────────────── v0.3.33+2
+   Installed ScopedValues ───────────────────── v1.6.2
+   Installed HomotopyContinuation ───────────── v2.21.0
+   Installed DelimitedFiles ─────────────────── v1.9.1
+   Installed Roots ──────────────────────────── v3.0.6
+   Installed Statistics ─────────────────────── v1.11.1
+   Installed SymEngine_jll ──────────────────── v0.12.0+0
+   Installed IntervalBoxes ──────────────────── v0.3.1
+   Installed Mods ───────────────────────────── v2.2.6
+   Installed StarAlgebras ───────────────────── v0.3.0
+   Installed Gamma ──────────────────────────── v1.1.0
+   Installed Polynomials ────────────────────── v4.1.1
+   Installed Static ─────────────────────────── v1.4.4
+   Installed RoundingEmulator ───────────────── v0.2.1
+   Installed SLEEFPirates ───────────────────── v0.6.46
+   Installed WeakCacheSets ──────────────────── v0.1.0
+   Installed Missings ───────────────────────── v1.2.0
+   Installed EnumX ──────────────────────────── v1.0.7
+   Installed FiniteDiff ─────────────────────── v2.32.0
+   Installed StaticArrays ───────────────────── v1.9.18
+   Installed IrrationalConstants ────────────── v0.2.6
+   Installed ArnoldiMethod ──────────────────── v0.4.0
+   Installed SIMDTypes ──────────────────────── v0.1.0
+   Installed MultivariatePolynomials ────────── v0.5.19
+   Installed AbstractLattices ───────────────── v0.3.1
+   Installed OpenBLASConsistentFPCSR_jll ────── v0.3.33+1
+   Installed CpuId ──────────────────────────── v0.3.1
+   Installed PtrArrays ──────────────────────── v1.4.0
+   Installed SimpleRandom ───────────────────── v0.3.2
+   Installed CompositeTypes ─────────────────── v0.1.4
+   Installed ADTypes ────────────────────────── v1.22.2
+   Installed IfElse ─────────────────────────── v0.1.1
+   Installed StaticArraysCore ───────────────── v1.4.4
+   Installed NaNMath ────────────────────────── v1.1.4
+   Installed ThreadingUtilities ─────────────── v0.5.6
+   Installed Symbolics ──────────────────────── v7.32.1
+   Installed SpecialFunctions ───────────────── v2.8.0
+   Installed ManualMemory ───────────────────── v0.1.8
+   Installed SimpleGraphs ───────────────────── v0.8.10
+   Installed NLSolversBase ──────────────────── v8.0.0
+   Installed SemialgebraicSets ──────────────── v0.3.5
+   Installed Graphs ─────────────────────────── v1.14.0
+   Installed CoreMath ───────────────────────── v0.1.0
+   Installed Rmath_jll ──────────────────────── v0.5.1+0
+   Installed StatsAPI ───────────────────────── v1.8.0
+   Installed Compat ─────────────────────────── v4.18.1
+   Installed ExprTools ──────────────────────── v0.1.10
+   Installed CommonWorldInvalidations ───────── v1.1.1
+   Installed DataStructures ─────────────────── v0.19.5
+   Installed LinearAlgebraX ─────────────────── v0.2.11
+   Installed MPC_jll ────────────────────────── v1.4.1+0
+   Installed StaticArrayInterface ───────────── v1.10.0
+   Installed DynamicPolynomials ─────────────── v0.6.6
+   Installed FunctionMaps ───────────────────── v0.1.2
+   Installed StatsBase ──────────────────────── v0.34.12
+   Installed BitTwiddlingConvenienceFunctions ─ v0.1.6
+   Installed DiffRules ──────────────────────── v1.16.0
+   Installed SimplePartitions ───────────────── v0.3.3
+   Installed LayoutPointers ─────────────────── v0.1.17
+   Installed Arblib ─────────────────────────── v1.8.0
+   Installed TableTraits ────────────────────── v1.0.1
+   Installed Nemo ───────────────────────────── v0.56.1
+   Installed Inflate ────────────────────────── v0.1.5
+   Installed PositiveFactorizations ─────────── v0.2.4
+   Installed HashArrayMappedTries ───────────── v0.2.0
+   Installed JLLWrappers ────────────────────── v1.8.0
+   Installed ProjectiveVectors ──────────────── v1.1.4
+   Installed Setfield ───────────────────────── v1.1.2
+   Installed SymbolicLimits ─────────────────── v1.1.4
+   Installed PrettyTables ───────────────────── v3.4.0
+   Installed ExproniconLite ─────────────────── v0.10.14
+   Installed ConstructionBase ───────────────── v1.6.0
+   Installed LoopVectorization ──────────────── v0.12.174
+   Installed DataValueInterfaces ────────────── v1.0.0
+   Installed OrderedCollections ─────────────── v1.8.2
+   Installed Combinatorics ──────────────────── v1.0.2
+   Installed AbstractTrees ──────────────────── v0.4.5
+   Installed PolyesterWeave ─────────────────── v0.2.2
+   Installed ReadOnlyArrays ─────────────────── v0.2.0
+   Installed ArrayInterface ─────────────────── v7.27.0
+   Installed Reexport ───────────────────────── v1.2.2
+   Installed CoreMath_jll ───────────────────── v0.1.0+0
+   Installed RingLists ──────────────────────── v0.2.9
+   Installed LogExpFunctions ────────────────── v1.0.1
+   Installed IntervalTrees ──────────────────── v1.1.0
+   Installed LineSearches ───────────────────── v7.7.1
+   Installed AliasTables ────────────────────── v1.1.3
+   Installed CloseOpenIntervals ─────────────── v0.1.13
+   Installed MacroTools ─────────────────────── v0.5.16
+   Installed IntervalArithmetic ─────────────── v1.0.10
+   Installed OpenSpecFun_jll ────────────────── v0.5.6+0
+   Installed CompositionsBase ───────────────── v0.1.2
+   Installed UnPack ─────────────────────────── v1.0.2
+   Installed CommonSolve ────────────────────── v0.2.11
+   Installed InverseFunctions ───────────────── v0.1.17
+   Installed SimpleTraits ───────────────────── v0.9.6
+   Installed AbstractPlutoDingetjes ─────────── v1.4.0
+   Installed TaskLocalValues ────────────────── v0.1.3
+   Installed Crayons ────────────────────────── v4.1.1
+   Installed RandomExtensions ───────────────── v0.4.4
+   Installed DocStringExtensions ────────────── v0.9.5
+   Installed Adapt ──────────────────────────── v4.7.0
+   Installed DifferentiationInterface ───────── v0.7.20
+   Installed XML2_jll ───────────────────────── v2.15.3+0
+   Installed VectorizationBase ──────────────── v0.21.74
+   Installed Rmath ──────────────────────────── v0.9.0
+   Installed IntegerMathUtils ───────────────── v0.1.3
+   Installed IterTools ──────────────────────── v1.10.0
+   Installed IntervalSets ───────────────────── v0.7.14
+   Installed RuntimeGeneratedFunctions ──────── v0.5.22
+   Installed Moshi ──────────────────────────── v0.3.12
+   Installed CPUSummary ─────────────────────── v0.2.7
+   Installed Tables ─────────────────────────── v1.13.0
+   Installed Jieko ──────────────────────────── v0.2.1
+   Installed TermInterface ──────────────────── v2.0.0
+   Installed DataAPI ────────────────────────── v1.16.0
+   Installed Optim ──────────────────────────── v2.2.1
+   Installed SymbolicUtils ──────────────────── v4.40.1
+   Installed RecipesBase ────────────────────── v1.3.4
+   Installed Primes ─────────────────────────── v0.5.7
+   Installed IteratorInterfaceExtensions ────── v1.0.0
+   Installed Libiconv_jll ───────────────────── v1.18.0+0
+   Installed PrecompileTools ────────────────── v1.3.4
+   Installed StructArrays ───────────────────── v0.7.3
+   Installed HostCPUFeatures ────────────────── v0.1.18
+   Installed LaTeXStrings ───────────────────── v1.4.0
+   Installed MixedSubdivisions ──────────────── v1.2.0
+   Installed AbstractAlgebra ────────────────── v0.50.1
+   Installed FillArrays ─────────────────────── v1.16.0
+   Installed QuadGK ─────────────────────────── v2.11.3
+   Installed SymbolicIndexingInterface ──────── v0.3.51
+   Installed CRlibm_jll ─────────────────────── v1.0.1+0
+   Installed Parameters ─────────────────────── v0.13.1
+   Installed LightXML ───────────────────────── v0.9.3
+   Installed Distributions ──────────────────── v0.25.129
+   Installed StringManipulation ─────────────── v0.4.5
+   Installed SimplePolynomials ──────────────── v0.2.18
+   Installed SortingAlgorithms ──────────────── v1.2.3
+   Installed ElasticArrays ──────────────────── v1.2.12
+   Installed CRlibm ─────────────────────────── v1.0.2
+  Installing 11 artifacts
+   Installed artifact Rmath                   121.9 KiB
+   Installed artifact MPC                     225.0 KiB
+   Installed artifact OpenSpecFun             194.9 KiB
+   Installed artifact SymEngine               1.9 MiB
+   Installed artifact CRlibm                  169.5 KiB
+   Installed artifact XML2                    2.2 MiB
+   Installed artifact Libiconv                1.9 MiB
+   Installed artifact OpenBLAS32              10.3 MiB
+   Installed artifact CoreMath                643.9 KiB
+   Installed artifact OpenBLASConsistentFPCSR 10.1 MiB
+   Installed artifact FLINT                   24.9 MiB
+Precompiling packages...
+    411.8 ms  ✓ PositiveFactorizations
+    349.4 ms  ✓ LaTeXStrings
+    793.7 ms  ✓ Combinatorics
+    309.8 ms  ✓ IteratorInterfaceExtensions
+    365.5 ms  ✓ ExprTools
+    359.4 ms  ✓ StatsAPI
+    319.5 ms  ✓ AbstractLattices
+    532.1 ms  ✓ Gamma
+    548.0 ms  ✓ ADTypes
+    783.7 ms  ✓ OffsetArrays
+    350.6 ms  ✓ UnPack
+    737.3 ms  ✓ FillArrays
+    348.3 ms  ✓ IntegerMathUtils
+   2258.3 ms  ✓ ExproniconLite
+    394.9 ms  ✓ InverseFunctions
+    435.7 ms  ✓ Statistics
+    319.9 ms  ✓ CommonSolve
+    447.0 ms  ✓ IterTools
+    360.6 ms  ✓ ManualMemory
+    380.6 ms  ✓ CompositeTypes
+   1333.0 ms  ✓ OrderedCollections
+   2694.0 ms  ✓ MacroTools
+    355.0 ms  ✓ DataValueInterfaces
+    339.5 ms  ✓ EnumX
+    323.7 ms  ✓ WeakCacheSets
+    329.4 ms  ✓ Reexport
+    318.5 ms  ✓ SIMDTypes
+    477.7 ms  ✓ DocStringExtensions
+    454.6 ms  ✓ AbstractTrees
+    407.1 ms  ✓ IntervalSets
+    360.5 ms  ✓ RoundingEmulator
+    321.6 ms  ✓ CompositionsBase
+    326.6 ms  ✓ PtrArrays
+   1869.1 ms  ✓ IrrationalConstants
+    539.4 ms  ✓ IntervalTrees
+    376.1 ms  ✓ HashArrayMappedTries
+    339.9 ms  ✓ TaskLocalValues
+   1218.1 ms  ✓ NaNMath
+   1161.9 ms  ✓ Multisets
+    378.9 ms  ✓ DelimitedFiles
+    398.0 ms  ✓ RingLists
+    383.5 ms  ✓ Inflate
+    406.9 ms  ✓ LRUCache
+    317.2 ms  ✓ ReadOnlyArrays
+    322.0 ms  ✓ IfElse
+    362.3 ms  ✓ Adapt
+   1221.6 ms  ✓ ConstructionBase
+    347.1 ms  ✓ CommonWorldInvalidations
+   1215.1 ms  ✓ Mods
+    326.4 ms  ✓ DataAPI
+    387.2 ms  ✓ AbstractPlutoDingetjes
+    341.9 ms  ✓ TermInterface
+    311.8 ms  ✓ SciMLPublic
+   1636.7 ms  ✓ Crayons
+    427.7 ms  ✓ StaticArraysCore
+    673.7 ms  ✓ ProgressMeter
+   1218.0 ms  ✓ Bijections
+    689.1 ms  ✓ PDMats
+    606.2 ms  ✓ CpuId
+    550.4 ms  ✓ Preferences
+   1646.7 ms  ✓ RandomExtensions
+    342.6 ms  ✓ TreeViews
+   1281.8 ms  ✓ Compat
+    460.9 ms  ✓ Permutations
+    325.9 ms  ✓ TableTraits
+   1184.8 ms  ✓ RuntimeGeneratedFunctions
+    839.8 ms  ✓ HypergeometricFunctions
+   4517.4 ms  ✓ MutableArithmetics
+    539.7 ms  ✓ FillArrays → FillArraysSparseArraysExt
+   1668.2 ms  ✓ DifferentiationInterface
+    483.2 ms  ✓ Primes
+    497.0 ms  ✓ InverseFunctions → InverseFunctionsTestExt
+    391.9 ms  ✓ InverseFunctions → InverseFunctionsDatesExt
+   1438.1 ms  ✓ Jieko
+    517.1 ms  ✓ Statistics → SparseArraysExt
+    382.0 ms  ✓ FillArrays → FillArraysStatisticsExt
+   1317.6 ms  ✓ DataStructures
+   1558.0 ms  ✓ ThreadingUtilities
+    406.9 ms  ✓ Parameters
+    345.4 ms  ✓ IntervalSets → IntervalSetsRandomExt
+    608.3 ms  ✓ SimpleTraits
+    347.5 ms  ✓ IntervalSets → IntervalSetsStatisticsExt
+    345.0 ms  ✓ CompositionsBase → CompositionsBaseInverseFunctionsExt
+    413.5 ms  ✓ AliasTables
+    519.1 ms  ✓ LogExpFunctions
+    377.4 ms  ✓ ScopedValues
+    350.3 ms  ✓ LRUCache → SerializationExt
+    489.3 ms  ✓ Adapt → AdaptSparseArraysExt
+    372.8 ms  ✓ ElasticArrays
+    369.1 ms  ✓ OffsetArrays → OffsetArraysAdaptExt
+   1332.1 ms  ✓ ArrayInterface
+    363.6 ms  ✓ ConstructionBase → ConstructionBaseIntervalSetsExt
+    361.3 ms  ✓ ConstructionBase → ConstructionBaseLinearAlgebraExt
+    355.9 ms  ✓ ADTypes → ADTypesConstructionBaseExt
+    518.5 ms  ✓ FillArrays → FillArraysPDMatsExt
+    458.8 ms  ✓ JLLWrappers
+   1260.3 ms  ✓ Missings
+    368.4 ms  ✓ PrecompileTools
+    357.2 ms  ✓ Compat → CompatLinearAlgebraExt
+   1524.9 ms  ✓ Tables
+   1887.5 ms  ✓ StarAlgebras
+    486.7 ms  ✓ DifferentiationInterface → DifferentiationInterfaceSparseArraysExt
+    428.3 ms  ✓ SortingAlgorithms
+   1526.8 ms  ✓ QuadGK
+   1331.6 ms  ✓ SimplePartitions
+    353.3 ms  ✓ LogExpFunctions → LogExpFunctionsInverseFunctionsExt
+    473.5 ms  ✓ ArrayInterface → ArrayInterfaceSparseArraysExt
+    353.9 ms  ✓ ArrayInterface → ArrayInterfaceFillArraysExt
+    319.0 ms  ✓ ArrayInterface → ArrayInterfaceStaticArraysCoreExt
+    964.7 ms  ✓ Setfield
+   2690.7 ms  ✓ Accessors
+    540.2 ms  ✓ CoreMath_jll
+    536.9 ms  ✓ Rmath_jll
+   9765.2 ms  ✓ Moshi
+    555.3 ms  ✓ CRlibm_jll
+    571.8 ms  ✓ Libiconv_jll
+    549.7 ms  ✓ OpenSpecFun_jll
+    543.2 ms  ✓ OpenBLASConsistentFPCSR_jll
+    568.6 ms  ✓ OpenBLAS32_jll
+    547.1 ms  ✓ MPC_jll
+   1295.3 ms  ✓ RecipesBase
+   1646.4 ms  ✓ StringManipulation
+   7085.7 ms  ✓ StaticArrays
+  14281.9 ms  ✓ Static
+   1457.3 ms  ✓ StructArrays
+   2330.0 ms  ✓ MultivariatePolynomials
+   2464.6 ms  ✓ StatsBase
+  18497.0 ms  ✓ Polynomials
+    727.4 ms  ✓ FiniteDiff
+    565.4 ms  ✓ Accessors → LinearAlgebraExt
+    704.5 ms  ✓ Accessors → TestExt
+    562.2 ms  ✓ Accessors → IntervalSetsExt
+    531.3 ms  ✓ CoreMath
+    804.4 ms  ✓ Rmath
+    670.2 ms  ✓ CRlibm
+    770.8 ms  ✓ XML2_jll
+   2764.1 ms  ✓ SpecialFunctions
+    793.4 ms  ✓ FLINT_jll
+    743.1 ms  ✓ SymEngine_jll
+    538.9 ms  ✓ IntervalSets → IntervalSetsRecipesBaseExt
+  60180.9 ms  ✓ AbstractAlgebra
+   1801.3 ms  ✓ ArnoldiMethod
+    902.4 ms  ✓ ProjectiveVectors
+    466.7 ms  ✓ StaticArrays → StaticArraysStatisticsExt
+    500.3 ms  ✓ FillArrays → FillArraysStaticArraysExt
+    904.3 ms  ✓ FunctionMaps
+    470.9 ms  ✓ Adapt → AdaptStaticArraysExt
+    502.0 ms  ✓ ConstructionBase → ConstructionBaseStaticArraysExt
+    480.8 ms  ✓ DifferentiationInterface → DifferentiationInterfaceStaticArraysExt
+    509.4 ms  ✓ Accessors → StaticArraysExt
+    418.5 ms  ✓ BitTwiddlingConvenienceFunctions
+   1186.2 ms  ✓ CPUSummary
+   2221.7 ms  ✓ StaticArrayInterface
+    479.3 ms  ✓ StructArrays → StructArraysAdaptExt
+    689.7 ms  ✓ StructArrays → StructArraysSparseArraysExt
+   2003.9 ms  ✓ StructArrays → StructArraysStaticArraysExt
+    509.0 ms  ✓ StructArrays → StructArraysLinearAlgebraExt
+    527.0 ms  ✓ Accessors → StructArraysExt
+   2723.7 ms  ✓ DynamicPolynomials
+  25632.5 ms  ✓ PrettyTables
+   2188.4 ms  ✓ MixedSubdivisions
+   1196.4 ms  ✓ SemialgebraicSets
+    540.9 ms  ✓ PDMats → StatsBaseExt
+    775.6 ms  ✓ Polynomials → PolynomialsRecipesBaseExt
+    999.4 ms  ✓ Polynomials → PolynomialsMutableArithmeticsExt
+    481.4 ms  ✓ FiniteDiff → FiniteDiffSparseArraysExt
+    458.2 ms  ✓ FiniteDiff → FiniteDiffStaticArraysExt
+   1692.2 ms  ✓ SimplePolynomials
+    406.5 ms  ✓ DifferentiationInterface → DifferentiationInterfaceFiniteDiffExt
+   1643.7 ms  ✓ SymbolicIndexingInterface
+   2840.4 ms  ✓ Roots
+    406.1 ms  ✓ LightXML
+    503.0 ms  ✓ DiffRules
+   2599.2 ms  ✓ IntervalArithmetic
+   1645.2 ms  ✓ StatsFuns
+  12113.0 ms  ✓ Arblib
+   2038.4 ms  ✓ AbstractAlgebra → TestExt
+  15481.8 ms  ✓ Nemo
+   1377.5 ms  ✓ DomainSets
+   4152.9 ms  ✓ Graphs
+    772.6 ms  ✓ HostCPUFeatures
+    580.4 ms  ✓ PolyesterWeave
+    542.5 ms  ✓ StaticArrayInterface → StaticArrayInterfaceStaticArraysExt
+    417.6 ms  ✓ StaticArrayInterface → StaticArrayInterfaceOffsetArraysExt
+    439.1 ms  ✓ CloseOpenIntervals
+    509.3 ms  ✓ LayoutPointers
+   1399.5 ms  ✓ NLSolversBase
+   1740.6 ms  ✓ LinearAlgebraX
+    534.4 ms  ✓ IntervalArithmetic → IntervalArithmeticSparseArraysExt
+    657.2 ms  ✓ SymbolicIndexingInterface → SymbolicIndexingInterfacePrettyTablesExt
+    376.3 ms  ✓ IntervalArithmetic → IntervalArithmeticIntervalSetsExt
+    485.5 ms  ✓ IntervalArithmetic → IntervalArithmeticIrrationalConstantsExt
+    421.6 ms  ✓ IntervalArithmetic → IntervalArithmeticRecipesBaseExt
+    536.3 ms  ✓ IntervalArithmetic → IntervalArithmeticLinearAlgebraExt
+    381.3 ms  ✓ IntervalArithmetic → IntervalArithmeticDiffRulesExt
+    382.7 ms  ✓ StatsFuns → StatsFunsInverseFunctionsExt
+    613.6 ms  ✓ IntervalArithmetic → IntervalArithmeticArblibExt
+    504.0 ms  ✓ DomainSets → DomainSetsRandomExt
+   7470.2 ms  ✓ VectorizationBase
+   1455.8 ms  ✓ LineSearches
+    588.5 ms  ✓ IntervalBoxes
+   3658.1 ms  ✓ Distributions
+   1434.2 ms  ✓ SLEEFPirates
+   2778.6 ms  ✓ Optim
+    571.5 ms  ✓ IntervalBoxes → IntervalBoxesPlotsExt
+   1078.8 ms  ✓ Distributions → DistributionsTestExt
+   1673.5 ms  ✓ SimpleRandom
+  22269.8 ms  ✓ LoopVectorization
+   2660.7 ms  ✓ SimpleGraphs
+    745.5 ms  ✓ LoopVectorization → SpecialFunctionsExt
+  11331.4 ms  ✓ HomotopyContinuation
+  75983.9 ms  ✓ SymbolicUtils
+   2337.2 ms  ✓ SymbolicLimits
+   2590.2 ms  ✓ SymbolicUtils → SymbolicUtilsDistributionsExt
+  62519.2 ms  ✓ Symbolics
+   3551.1 ms  ✓ Symbolics → SymbolicsHypergeometricFunctionsExt
+   3975.9 ms  ✓ Symbolics → SymbolicsNemoExt
+   1825.2 ms  ✓ DifferentiationInterface → DifferentiationInterfaceSymbolicsExt
+   2711.5 ms  ✓ Symbolics → SymbolicsDistributionsExt
+   7057.2 ms  ✓ CertifiedHomotopyTracking
+  220 dependencies successfully precompiled in 314 seconds. 40 already precompiled.
