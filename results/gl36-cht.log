@@ -1,0 +1,13 @@
+┌ Warning: Assignment to `pts` in soft scope is ambiguous because a global variable by the same name exists: `pts` will be treated as a new local. Disambiguate by using `local pts` to suppress this warning or `global pts` to assign to the existing global variable.
+└ @ ~/work/CertifiedHomotopyTracking.jl/CertifiedHomotopyTracking.jl/paper_bench/bern.jl:164
+┌ Warning: Assignment to `hc` in soft scope is ambiguous because a global variable by the same name exists: `hc` will be treated as a new local. Disambiguate by using `local hc` to suppress this warning or `global hc` to assign to the existing global variable.
+└ @ ~/work/CertifiedHomotopyTracking.jl/CertifiedHomotopyTracking.jl/paper_bench/bern.jl:164
+Compilation Done.
+ROW true 18 18 0 0 30297.0752 6409.393215 36706.468414999996
+EP 1.1059613353109683 0.05037391910026622 -0.9698682255713149 -0.5045454321646418 0.3413730405089145 -0.7138708381578875 -0.30360084229993956 -0.37694790799506106
+ROW true 18 18 0 0 50.076743 196.21621299999998 246.29295599999998
+EP 1.1059613353109683 0.05037391910026622 -0.9698682255713149 -0.5045454321646418 0.3413730405089145 -0.7138708381578875 -0.30360084229993956 -0.37694790799506106
+ROW true 18 18 0 0 51.512133999999996 193.879912 245.392046
+EP 1.1059613353109683 0.05037391910026622 -0.9698682255713149 -0.5045454321646418 0.3413730405089145 -0.7138708381578875 -0.30360084229993956 -0.37694790799506106
+ROW true 18 18 0 0 51.174099999999996 193.17546099999998 244.349561
+EP 1.1059613353109683 0.05037391910026622 -0.9698682255713149 -0.5045454321646418 0.3413730405089145 -0.7138708381578875 -0.30360084229993956 -0.37694790799506106
