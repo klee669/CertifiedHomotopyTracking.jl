@@ -1,0 +1,66 @@
+name: CHT cubic replay (archived algpath reference)
+on:
+  push:
+    branches: [codex/cubic-linux-replay-dec7]
+permissions:
+  contents: read
+jobs:
+  replay:
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        shard: [s1,s2,s3,s4,w20,line1,line2]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    permissions:
+      contents: write
+    env:
+      JULIA_PKG_PRECOMPILE_AUTO: 0
+      OPENBLAS_NUM_THREADS: 1
+      JULIA_NUM_PRECOMPILE_TASKS: 2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12.6'
+      - uses: julia-actions/cache@v2
+      - name: Warm package dependencies
+        run: |
+          mkdir -p results
+          lscpu > results/cpu.txt
+          julia --project=. -e 'using Pkg; Pkg.instantiate(;allow_autoprecomp=false)'
+          if ! julia --project=. -e 'using CertifiedHomotopyTracking'; then
+            sed -i '/^@reexport using GAP$/d' src/CertifiedHomotopyTracking.jl
+            sed -i '/^# GAP Integration$/,/^# Helper Functions$/d' src/monodromy.jl
+            julia --project=. -e 'using CertifiedHomotopyTracking'
+            echo no-GAP > results/load-mode.txt
+          fi
+      - name: Measure only CHT
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          case "$SHARD" in
+            s*) seed=${SHARD#s}; tags="seed$seed-m3 seed$seed-m5 seed$seed-m7";;
+            w20) tags="wilkinson-20-1 wilkinson-20-10 wilkinson-20-20";;
+            line*) tags="lines27-green-${SHARD#line}";;
+          esac
+          pair=$(python3 -c 'import os; p=sorted(os.sched_getaffinity(0)); assert len(p)>=2;print(",".join(map(str,p[:2])))')
+          echo "$pair" > results/affinity.txt
+          for tag in $tags; do
+            timeout -k 10 900 taskset -c "$pair" julia --threads=2 --heap-size-hint=4G --project=. bench_cubic/run.jl "$tag" > "results/$tag.log" 2>&1 || echo "EXIT: $?" >> "results/$tag.log"
+            tail -4 "results/$tag.log"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cubic-${{ matrix.shard }}
+          path: results
+      - name: Export measurement files only
+        if: always()
+        run: |
+          git config user.name github-actions
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f results
+          git commit -m 'Archive Linux cubic replay measurements'
+          git push origin HEAD:refs/heads/codex/cubic-result-${{ github.run_id }}-${{ matrix.shard }}

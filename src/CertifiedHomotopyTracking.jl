@@ -46,6 +46,7 @@ include("tracking.jl")
 include("monodromy.jl")   
 include("hc_trace.jl")
 include("posteriori_certification.jl")
+include("weighted_secant.jl")
 include("posteriori_tracker.jl")
 
 end # module
