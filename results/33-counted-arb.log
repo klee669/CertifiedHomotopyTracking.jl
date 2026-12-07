@@ -1,0 +1,4 @@
+COMMAND ['dist/counted', '--jobs', '1', '--stats', '--hide-solutions', '--arithmetic', 'arb', '/tmp/gl-input-33/input.json'] budget 55 cpus [0]
+{"failures":0,"maxpreclist":[53],"meanpreclist":[53.0],"overheadtime":43.10093688964844,"steplist":[1588],"time":43.05371856689453,"weightedmeanpreclist":[53.0]}
+GL_DISTORT 3430
+PROCESS 0 seconds 43.10968528300009
