@@ -16,7 +16,7 @@ down(x)=Float64(x,RoundDown)
 mag1(x)=abs(real(x))+abs(imag(x))
 magmax(x)=max(up(abs(real(x))),up(abs(imag(x))))
 function bern(f,method)
-    n=max(0,degree(f))
+    n=max(0,Nemo.degree(f))
     a=[coeff(f,j) for j=0:n]
     n==0 && return a
     if method==:direct
