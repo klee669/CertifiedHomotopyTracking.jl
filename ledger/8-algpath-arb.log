@@ -1,0 +1,4 @@
+COMMAND ['dist/algpath', '--jobs', '1', '--stats', '--hide-solutions', '--arithmetic', 'arb', '/tmp/gl-input-8/input.json'] budget 55 cpus [0]
+PROCESS TIMEOUT seconds 55.001195342999836
+RESUME_META 47839482518 [0] 8 arb 1000
+RUST_ROOT 1 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 0.7844274640083313, "steplist": [26], "time": 0.741005003452301, "weightedmeanpreclist": [53.0]} 
