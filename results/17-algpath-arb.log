@@ -1,0 +1,2 @@
+COMMAND ['dist/algpath', '--jobs', '1', '--stats', '--hide-solutions', '--arithmetic', 'arb', '/tmp/gl-input-17/input.json'] budget 55 cpus [0]
+PROCESS TIMEOUT seconds 55.0010562059997
