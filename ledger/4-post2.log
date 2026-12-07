@@ -1,0 +1,17 @@
+COMMAND ['julia', '--project=.', '--threads=2', '--heap-size-hint=3G', 'paper_bench/path.jl', '/tmp/gl-input-4', 'post2', '90'] budget 260 cpus [0, 1]
+PHASE system
+Compilation Done.
+PREP 29.952744463 roots 40
+PHASE warm
+ROW	warm	1	true	27.540433462000003	251	-1	0	0	1.0077741961844011 + 0.04240319684538218im
+PHASE measured
+BEGIN 1
+ROW	measured	1	true	5.198585102	251	-1	0	0	1.0077741961844011 + 0.04240319684538218im
+BEGIN 2
+PROCESS TIMEOUT seconds 260.1136521650001
+RESUME_META 47839482518 [0, 2] 4 post2 40
+PHASE system
+Compilation Done.
+PREP 39.604992502 roots 40
+ROW	cold	2	true	465.318394649	8724	-1	0	0	2.562966241769813 - 0.6718085732940213im
+SYNC
