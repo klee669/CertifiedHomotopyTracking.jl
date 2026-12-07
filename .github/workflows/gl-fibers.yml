@@ -1,0 +1,84 @@
+name: ISSAC whole fibers
+on:
+  push:
+    branches: [codex/gl-full-fibers]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare pinned native binaries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libgmp-dev libmpfr-dev libclang-dev autoconf automake libtool
+          git clone -q https://gitlab.inria.fr/numag/algpath.git /tmp/alg
+          cd /tmp/alg
+          git checkout -q af0f7d891710f9ac097fefc7138b34198f4365a9
+          mkdir -p src/bin "$GITHUB_WORKSPACE/dist"
+          cp "$GITHUB_WORKSPACE/paper_bench/kernel.rs" src/bin/kernel.rs
+          export RUSTFLAGS="-Ctarget-cpu=x86-64-v3"
+          cargo build --release --bin algpath --bin kernel
+          cp target/release/{algpath,kernel} "$GITHUB_WORKSPACE/dist/"
+          python3 "$GITHUB_WORKSPACE/paper_bench/count.py" rust
+          cargo build --release --locked --bin algpath
+          cp target/release/algpath "$GITHUB_WORKSPACE/dist/counted"
+          cargo tree -i flint3-sys > "$GITHUB_WORKSPACE/dist/rust-flint.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gl-linux
+          path: dist
+  fiber:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 105
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        shard: [0,1,2,3,4,5,6,7]
+    env:
+      JULIA_PKG_PRECOMPILE_AUTO: 0
+      JULIA_NUM_PRECOMPILE_TASKS: 2
+      OPENBLAS_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: gl-linux
+          path: dist
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12.6'
+      - uses: julia-actions/cache@v2
+      - name: Prepare inputs and package
+        run: |
+          mkdir -p results
+          lscpu > results/cpu.txt
+          chmod +x dist/{counted,algpath,kernel}
+          git clone -q --depth=1 --branch issac_2024 --no-checkout https://gitlab.inria.fr/numag/algpath-bench.git /tmp/data
+          test "$(git -C /tmp/data rev-parse HEAD)" = d30c9880c46d3b8b5486b0092570dc8d06a48e32
+          julia bench_cubic/lean_env.jl
+          sed -i '/^@reexport using GAP$/d' src/CertifiedHomotopyTracking.jl
+          sed -i '/^# GAP Integration$/,/^# Helper Functions$/d' src/monodromy.jl
+          python3 paper_bench/count.py julia
+          julia --project=. -e 'using Pkg; Pkg.instantiate(;allow_autoprecomp=false); using CertifiedHomotopyTracking'
+      - name: Whole fiber measurements
+        run: python3 -u paper_bench/run.py ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fibers-${{ matrix.shard }}
+          path: results
+      - name: Archive only result files
+        if: always()
+        run: |
+          git config user.name github-actions
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f results
+          git commit -m 'Archive whole-fiber benchmark shard'
+          git push origin HEAD:refs/heads/codex/gl-data-${{ github.run_id }}-${{ matrix.shard }}
