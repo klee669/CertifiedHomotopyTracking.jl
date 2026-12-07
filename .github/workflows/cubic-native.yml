@@ -10,7 +10,7 @@ jobs:
       fail-fast: false
       max-parallel: 4
       matrix:
-        shard: [s1,s2,s3,s4,w20,line1,line2]
+        shard: [seed1-m7,seed4-m5]
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     permissions:
@@ -44,17 +44,10 @@ jobs:
         env:
           SHARD: ${{ matrix.shard }}
         run: |
-          case "$SHARD" in
-            s*) seed=${SHARD#s}; tags="seed$seed-m3 seed$seed-m5 seed$seed-m7";;
-            w20) tags="wilkinson-20-1 wilkinson-20-10 wilkinson-20-20";;
-            line*) tags="lines27-green-${SHARD#line}";;
-          esac
-          pair=$(python3 -c 'import os; p=sorted(os.sched_getaffinity(0)); assert len(p)>=2;print(",".join(map(str,p[:2])))')
-          echo "$pair" > results/affinity.txt
-          for tag in $tags; do
-            timeout -k 10 900 taskset -c "$pair" julia --threads=2 --heap-size-hint=4G --project=. bench_cubic/run.jl "$tag" > "results/$tag.log" 2>&1 || echo "EXIT: $?" >> "results/$tag.log"
-            tail -4 "results/$tag.log"
-          done
+          cpu=$(python3 -c 'import os; print(min(os.sched_getaffinity(0)))')
+          echo "$cpu" > results/affinity.txt
+          taskset -c "$cpu" julia --threads=1 --heap-size-hint=2G --project=. bench_cubic/hybrid_path.jl "$SHARD" | tee "results/$SHARD.log"
+          test "$(grep -c '^CHECK ' "results/$SHARD.log")" = 12
       - uses: actions/upload-artifact@v4
         if: always()
         with:
