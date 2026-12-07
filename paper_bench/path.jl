@@ -14,7 +14,7 @@ function path(x, mode)
                threading=mode=="post2",ntasks=mode=="post2" ? 2 : 1)
 end
 function invoke(x,mode,i,phase)
-    CH.GL_J[]=0; CH.GL_TM[]=0
+    CH.GL_J[]=0; CH.GL_TM[]=0; CH.GL_BOUND[]=0
     tic=time_ns()
     try
         res=path(x,mode)
@@ -24,6 +24,7 @@ function invoke(x,mode,i,phase)
         reject=mode=="track" ? res.rejected_steps : -1
         ep=ok ? (mode=="track" ? res.root : certified_region(res)) : []
         println("ROW\t",join((phase,i,ok,elapsed,count,reject,CH.GL_J[],CH.GL_TM[],join(string.(CH.convert_to_double_int.(ep)), ";")),"\t"))
+        println("ENCLOSURE ",i," ",CH.GL_BOUND[]," ",CH.GL_J[])
     catch e
         println("ERROR\t",phase,"\t",i,"\t",sprint(showerror,e)[1:min(end,800)])
         i==1 && Base.show_backtrace(stdout,catch_backtrace())
@@ -32,6 +33,13 @@ function invoke(x,mode,i,phase)
     flush(stdout)
 end
 function runall()
+    if get(ENV,"GL_AUDIT","")=="1"
+        CH.GL_COUNT[]=true
+        for (i,x) in enumerate(xs)
+            invoke(x,mode,i,"count")
+        end
+        return
+    end
     println("PHASE warm"); flush(stdout)
     invoke(first(xs),mode,1,"warm")
     println("PHASE measured"); flush(stdout)

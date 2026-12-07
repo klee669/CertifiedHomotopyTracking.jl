@@ -1,0 +1,44 @@
+name: Count expanded-box Jacobians
+on:
+  push:
+    branches: [codex/gl-enclosure-count]
+jobs:
+  count:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        row: [1,36,39]
+    env:
+      JULIA_PKG_PRECOMPILE_AUTO: 0
+      JULIA_NUM_PRECOMPILE_TASKS: 2
+      OPENBLAS_NUM_THREADS: 1
+      GL_AUDIT: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12.6'
+      - uses: julia-actions/cache@v2
+      - run: |
+          mkdir -p results /tmp/input
+          git clone -q --depth=1 --branch issac_2024 --no-checkout https://gitlab.inria.fr/numag/algpath-bench.git /tmp/data
+          julia bench_cubic/lean_env.jl
+          sed -i '/^@reexport using GAP$/d' src/CertifiedHomotopyTracking.jl
+          sed -i '/^# GAP Integration$/,/^# Helper Functions$/d' src/monodromy.jl
+          python3 paper_bench/count.py julia
+          julia --project=. -e 'using Pkg;Pkg.instantiate(;allow_autoprecomp=false); using CertifiedHomotopyTracking'
+          PYTHONPATH=paper_bench python3 -c "from inputs import *;rev='d30c9880c46d3b8b5486b0092570dc8d06a48e32'; name=readgit('/tmp/data',rev,'tables/all/entries.json')['data_list'][${{ matrix.row }}-1];convert(readgit('/tmp/data',rev,'data/'+name+'.json'),Path('/tmp/input'))"
+          for mode in post1 track; do
+            timeout 280s julia --project=. -t 1 paper_bench/path.jl /tmp/input "$mode" 0 > "results/$mode.log" 2>&1 || echo "exit=$?" >> "results/$mode.log"
+          done
+      - if: always()
+        run: |
+          git config user.name github-actions
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f results
+          git commit -m 'Archive Jacobian enclosure counts'
+          git push origin HEAD:refs/heads/codex/gl-ja-${{ github.run_id }}-${{ matrix.row }}

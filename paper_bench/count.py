@@ -23,3 +23,21 @@ const GL_TM = Threads.Atomic{Int}(0)
         Threads.atomic_add!(GL_J,1)
         (t isa TaylorModel3 || first(x) isa TaylorModel3) && Threads.atomic_add!(GL_TM,1)
     end''')
+    p=Path('src/internals/systems.jl')
+    p.write_text(p.read_text()+'''
+const GL_BOUND = Threads.Atomic{Int}(0)
+function _gl_box_jac(args...)
+    Threads.atomic_add!(GL_BOUND,1)
+    return evaluate_Jac(args...)
+end
+''')
+    for f, needles in {
+        'src/internals/krawczyk.jl':['evaluate_Jac(sys, x_expanded, t)','evaluate_Jac(sys, validation_cache.X_expanded, T_expanded)'],
+        'src/posteriori_certification.jl':['evaluate_Jac(sys,U,T)','evaluate_Jac(sys,x+rb,t)'],
+    }.items():
+        for k in needles: edit(f,k,k.replace('evaluate_Jac','_gl_box_jac'))
+    k='_local_parameter_jacobian(sys, U_expanded, local_parameter.index, local_parameter_interval, n)'
+    f=Path('src/posteriori_certification.jl')
+    s=f.read_text()
+    assert s.count(k)==2
+    f.write_text(s.replace(k,'(Threads.atomic_add!(GL_BOUND,1); '+k+')'))
