@@ -1,0 +1,11 @@
+BEGIN wilkinson-20-1
+Compilation Done.
+ROW	wilkinson-20-1	1	1	true	2	1	0	5.14e-6	12.843361438	1063828856
+ROW	wilkinson-20-1	2	2	true	2	1	0	5.14e-6	0.014209166	2849848
+ROW	wilkinson-20-1	3	1	true	2	1	0	5.14e-6	0.007115672	2649968
+ROW	wilkinson-20-1	4	2	true	2	1	0	5.14e-6	0.005769911	2654304
+ROW	wilkinson-20-1	5	2	true	2	1	0	5.14e-6	0.004269163	2654224
+ROW	wilkinson-20-1	6	1	true	2	1	0	5.14e-6	0.006748026	2649968
+ROW	wilkinson-20-1	7	1	true	2	1	0	5.14e-6	0.004952532	2649968
+ROW	wilkinson-20-1	8	2	true	2	1	0	5.14e-6	0.003990884	2654240
+ENDPOINT	wilkinson-20-1	ComplexF64[1.0 + 9.799760874061977e-25im]
