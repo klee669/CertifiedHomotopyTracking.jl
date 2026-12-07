@@ -49,4 +49,6 @@ function paired()
         end
     end
 end
-paired()
+if abspath(PROGRAM_FILE)==@__FILE__
+    paired()
+end

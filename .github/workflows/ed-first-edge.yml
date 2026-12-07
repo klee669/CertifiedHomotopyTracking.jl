@@ -1,7 +1,7 @@
-name: ED seed4 degree comparison on the fixed trace
+name: ED25 and ED26 radius feasibility screen
 on:
   push:
-    branches: [codex/ed4-degree-ab]
+    branches: [codex/ed25-26-filter]
 jobs:
   audit:
     permissions:
@@ -25,11 +25,11 @@ jobs:
           julia --project=. -e 'using Pkg;Pkg.instantiate(;allow_autoprecomp=false);using CertifiedHomotopyTracking'
       - run: |
           set -o pipefail
-          julia -t 1 --project=. paper_bench/degree_ab.jl 2>&1 | tee results/degree.log
+          julia -t 1 --project=. paper_bench/filter2526.jl 2>&1 | tee results/audit.log
       - if: always()
         run: |
           git config user.name github-actions
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -f results
-          git commit -m 'Archive paired fixed-trace measurements'
-          git push origin HEAD:refs/heads/codex/ed4-degree-result-${{ github.run_id }}
+          git commit -m 'Archive two-edge screen and infeasibility witnesses'
+          git push origin HEAD:refs/heads/codex/ed2526-result-${{ github.run_id }}
