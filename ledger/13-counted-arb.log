@@ -3,3 +3,10 @@ PROCESS TIMEOUT seconds 55.00159527300002
 RESUME_META 47839482518 [0] 13 counted 1600
 RUST_ROOT 1 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 1.7641172409057617, "steplist": [51], "time": 1.6950358152389526, "weightedmeanpreclist": [52.99999999999999]} GL_DISTORT 135
 RUST_ROOT 2 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 64.25082397460938, "steplist": [2082], "time": 64.1888656616211, "weightedmeanpreclist": [53.00000000000004]} GL_DISTORT 4480
+RUST_ROOT 3 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 3.395280599594116, "steplist": [104], "time": 3.3360936641693115, "weightedmeanpreclist": [53.000000000000014]} GL_DISTORT 248
+RUST_ROOT 4 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 16.31058692932129, "steplist": [518], "time": 16.249927520751953, "weightedmeanpreclist": [53.00000000000004]} GL_DISTORT 1132
+RUST_ROOT 5 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 6.074173927307129, "steplist": [187], "time": 6.014240741729736, "weightedmeanpreclist": [52.99999999999999]} GL_DISTORT 431
+RUST_ROOT 6 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 3.917916774749756, "steplist": [121], "time": 3.8525736331939697, "weightedmeanpreclist": [53.00000000000001]} GL_DISTORT 285
+RUST_ROOT 7 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 2.275347948074341, "steplist": [67], "time": 2.214548110961914, "weightedmeanpreclist": [53.00000000000001]} GL_DISTORT 168
+RUST_ROOT 8 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 7.337810516357422, "steplist": [228], "time": 7.223329067230225, "weightedmeanpreclist": [53.00000000000003]} GL_DISTORT 514
+RUST_ROOT 9 {"failures": 0, "maxpreclist": [53], "meanpreclist": [53.0], "overheadtime": 29.045866012573242, "steplist": [936], "time": 28.986494064331055, "weightedmeanpreclist": [52.999999999999986]} GL_DISTORT 2028
