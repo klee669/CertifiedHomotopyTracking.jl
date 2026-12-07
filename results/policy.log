@@ -1,0 +1,64 @@
+┌ Warning: Assignment to `pts` in soft scope is ambiguous because a global variable by the same name exists: `pts` will be treated as a new local. Disambiguate by using `local pts` to suppress this warning or `global pts` to assign to the existing global variable.
+└ @ ~/work/CertifiedHomotopyTracking.jl/CertifiedHomotopyTracking.jl/paper_bench/bern.jl:164
+┌ Warning: Assignment to `hc` in soft scope is ambiguous because a global variable by the same name exists: `hc` will be treated as a new local. Disambiguate by using `local hc` to suppress this warning or `global hc` to assign to the existing global variable.
+└ @ ~/work/CertifiedHomotopyTracking.jl/CertifiedHomotopyTracking.jl/paper_bench/bern.jl:164
+Compilation Done.
+TRACE seed2-m3 20 41ddf61c14d932383c51bfa4cf156afb18337298c65a8ed64792c38047a139ff
+RUN seed2-m3 0 false 153.75762799999998 true 19 0 0 0 0 0 0
+RUN seed2-m3 0 true 183.502761 true 19 0 0 0 0 0 0
+RUN seed2-m3 1 true 150.911674 true 19 0 0 0 0 0 0
+RUN seed2-m3 1 false 150.307038 true 19 0 0 0 0 0 0
+RUN seed2-m3 2 false 151.421058 true 19 0 0 0 0 0 0
+RUN seed2-m3 2 true 151.419921 true 19 0 0 0 0 0 0
+RUN seed2-m3 3 true 150.72777399999998 true 19 0 0 0 0 0 0
+RUN seed2-m3 3 false 150.744561 true 19 0 0 0 0 0 0
+RUN seed2-m3 4 false 150.59625699999998 true 19 0 0 0 0 0 0
+RUN seed2-m3 4 true 151.183772 true 19 0 0 0 0 0 0
+Compilation Done.
+TRACE seed3-m5 27 832065f86e7c6cd1e2fe1ced4514ed95e72afea00705b8952dde4502ec4ac098
+RUN seed3-m5 0 false 1293.0186119999998 true 26 0 0 0 0 0 0
+RUN seed3-m5 0 true 1421.0728339999998 true 26 0 0 0 0 0 0
+RUN seed3-m5 1 true 1436.620745 true 26 0 0 0 0 0 0
+RUN seed3-m5 1 false 1423.488825 true 26 0 0 0 0 0 0
+RUN seed3-m5 2 false 1221.7811609999999 true 26 0 0 0 0 0 0
+RUN seed3-m5 2 true 1276.52271 true 26 0 0 0 0 0 0
+RUN seed3-m5 3 true 1235.7029129999999 true 26 0 0 0 0 0 0
+RUN seed3-m5 3 false 1266.2247049999999 true 26 0 0 0 0 0 0
+RUN seed3-m5 4 false 1274.125745 true 26 0 0 0 0 0 0
+RUN seed3-m5 4 true 1299.48551 true 26 0 0 0 0 0 0
+Compilation Done.
+TRACE seed1-m5 48 ec27dadb01a116c6984aa9a6d53e9ea373171d27c723dd83d39074697e586fa2
+RUN seed1-m5 0 false 3045.6682309999997 true 47 0 0 0 0 0 0
+RUN seed1-m5 0 true 2592.6759669999997 true 47 0 0 0 0 0 0
+RUN seed1-m5 1 true 3146.1447949999997 true 47 0 0 0 0 0 0
+RUN seed1-m5 1 false 2549.2797379999997 true 47 0 0 0 0 0 0
+RUN seed1-m5 2 false 2669.6246109999997 true 47 0 0 0 0 0 0
+RUN seed1-m5 2 true 2883.698122 true 47 0 0 0 0 0 0
+RUN seed1-m5 3 true 2640.147122 true 47 0 0 0 0 0 0
+RUN seed1-m5 3 false 2889.912528 true 47 0 0 0 0 0 0
+RUN seed1-m5 4 false 2711.338628 true 47 0 0 0 0 0 0
+RUN seed1-m5 4 true 3186.19672 true 47 0 0 0 0 0 0
+Compilation Done.
+TRACE seed2-m7 34 1618cc3d52636b7cc32b484ef016ffbc7d756062f711e622afaeab29843f6381
+RUN seed2-m7 0 false 6089.096809 true 33 0 0 0 0 0 0
+RUN seed2-m7 0 true 6110.785449999999 true 33 0 0 0 0 0 0
+RUN seed2-m7 1 true 6099.356151999999 true 33 0 0 0 0 0 0
+RUN seed2-m7 1 false 6165.53452 true 33 0 0 0 0 0 0
+RUN seed2-m7 2 false 6588.599821 true 33 0 0 0 0 0 0
+RUN seed2-m7 2 true 6061.918769 true 33 0 0 0 0 0 0
+RUN seed2-m7 3 true 6042.166783 true 33 0 0 0 0 0 0
+RUN seed2-m7 3 false 6080.6110069999995 true 33 0 0 0 0 0 0
+RUN seed2-m7 4 false 6097.168087999999 true 33 0 0 0 0 0 0
+RUN seed2-m7 4 true 6141.319034 true 33 0 0 0 0 0 0
+Compilation Done.
+TRACE seed1-m7 53 64b901e46150e5c732b44fdfff334d7007259651a90ba30d2778cde4f7a40644
+RUN seed1-m7 0 false 9913.083854 true 52 0 0 0 0 0 0
+RUN seed1-m7 0 true 9882.875978 true 52 0 0 0 0 0 0
+RUN seed1-m7 1 true 10241.871498 true 52 0 0 0 0 0 0
+RUN seed1-m7 1 false 10287.533214 true 52 0 0 0 0 0 0
+RUN seed1-m7 2 false 9932.653519 true 52 0 0 0 0 0 0
+RUN seed1-m7 2 true 10199.539003 true 52 0 0 0 0 0 0
+RUN seed1-m7 3 true 10341.401161 true 52 0 0 0 0 0 0
+RUN seed1-m7 3 false 9823.147068 true 52 0 0 0 0 0 0
+RUN seed1-m7 4 false 9889.201996 true 52 0 0 0 0 0 0
+RUN seed1-m7 4 true 10290.998617 true 52 0 0 0 0 0 0
