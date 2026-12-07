@@ -1,0 +1,27 @@
+BEGIN seed1-m7
+Compilation Done.
+Compilation Done.
+ROW seed1-m7 1 base 53 258 0.000239724 38.149102924 6399588632 0 0 0.0 0.0
+CHECK seed1-m7 1 base endpoint_equal=true tree_equal=true gc_s=6.318924442
+ROW seed1-m7 2 arb 53 258 0.000239724 18.303497734 4949324856 28 436 0.017251258 0.692962261
+CHECK seed1-m7 2 arb endpoint_equal=true tree_equal=true gc_s=5.073859355
+ROW seed1-m7 3 hybrid 53 258 0.000239724 18.773998394 5059772448 28 436 0.027945542 0.999820857
+CHECK seed1-m7 3 hybrid endpoint_equal=true tree_equal=true gc_s=4.757982414
+ROW seed1-m7 4 base 53 258 0.000239724 17.771437425 4963617096 0 0 0.0 0.0
+CHECK seed1-m7 4 base endpoint_equal=true tree_equal=true gc_s=4.53859
+ROW seed1-m7 5 hybrid 53 258 0.000239724 18.149291984 5005545960 28 436 0.027546046 0.430816286
+CHECK seed1-m7 5 hybrid endpoint_equal=true tree_equal=true gc_s=4.754583261
+ROW seed1-m7 6 arb 53 258 0.000239724 17.904783135 4945960104 28 436 0.015661314 0.852749079
+CHECK seed1-m7 6 arb endpoint_equal=true tree_equal=true gc_s=4.721849979
+ROW seed1-m7 7 hybrid 53 258 0.000239724 18.34919719 5005479496 28 436 0.027969946 0.817838568
+CHECK seed1-m7 7 hybrid endpoint_equal=true tree_equal=true gc_s=4.850358923
+ROW seed1-m7 8 arb 53 258 0.000239724 18.006750538 4946030280 28 436 0.016157318 0.1892772
+CHECK seed1-m7 8 arb endpoint_equal=true tree_equal=true gc_s=4.751232113
+ROW seed1-m7 9 base 53 258 0.000239724 18.352487643 4963665928 0 0 0.0 0.0
+CHECK seed1-m7 9 base endpoint_equal=true tree_equal=true gc_s=4.897138179
+ROW seed1-m7 10 arb 53 258 0.000239724 19.227915297 4946001448 28 436 0.016478037 0.195512503
+CHECK seed1-m7 10 arb endpoint_equal=true tree_equal=true gc_s=5.419037811
+ROW seed1-m7 11 base 53 258 0.000239724 19.188744261 4963669192 0 0 0.0 0.0
+CHECK seed1-m7 11 base endpoint_equal=true tree_equal=true gc_s=5.451987507
+ROW seed1-m7 12 hybrid 53 258 0.000239724 18.283601098 5005476568 28 436 0.031201145 1.065441169
+CHECK seed1-m7 12 hybrid endpoint_equal=true tree_equal=true gc_s=4.735595879
