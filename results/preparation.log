@@ -1,0 +1,6 @@
+┌ Warning: The project dependencies or compat requirements have changed since the manifest was last resolved.
+│ It is recommended to `Pkg.resolve()` or consider `Pkg.update()` if necessary.
+└ @ Pkg.API /opt/hostedtoolcache/julia/1.12.6/x64/share/julia/stdlib/v1.12/Pkg/src/API.jl:1322
+Precompiling packages...
+   7251.5 ms  ✓ CertifiedHomotopyTracking
+  1 dependency successfully precompiled in 8 seconds. 259 already precompiled.
