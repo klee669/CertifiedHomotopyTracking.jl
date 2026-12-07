@@ -1,0 +1,38 @@
+┌ Warning: Assignment to `pts` in soft scope is ambiguous because a global variable by the same name exists: `pts` will be treated as a new local. Disambiguate by using `local pts` to suppress this warning or `global pts` to assign to the existing global variable.
+└ @ ~/work/CertifiedHomotopyTracking.jl/CertifiedHomotopyTracking.jl/paper_bench/bern.jl:163
+┌ Warning: Assignment to `hc` in soft scope is ambiguous because a global variable by the same name exists: `hc` will be treated as a new local. Disambiguate by using `local hc` to suppress this warning or `global hc` to assign to the existing global variable.
+└ @ ~/work/CertifiedHomotopyTracking.jl/CertifiedHomotopyTracking.jl/paper_bench/bern.jl:163
+Compilation Done.
+FROZEN_MATCH true
+ERROR: LoadError: UndefVarError: `degree` not defined in `Main`
+Hint: It looks like two or more modules export different bindings with this name, resulting in ambiguity. Try explicitly importing it from a particular module, or qualifying the name with the module it should come from.
+Hint: a global variable of this name also exists in AbstractAlgebra.
+    - Also exported by Nemo.
+Hint: a global variable of this name also exists in Polynomials.
+    - Also exported by SimplePolynomials (loaded but not imported in Main).
+Hint: a global variable of this name also exists in MultivariatePolynomials.
+    - Also exported by DynamicPolynomials.
+    - Also exported by HomotopyContinuation (loaded but not imported in Main).
+Hint: a global variable of this name also exists in Graphs.
+Stacktrace:
+  [1] bern(f::AcbPolyRingElem, method::Symbol)
+    @ Main ~/work/CertifiedHomotopyTracking.jl/CertifiedHomotopyTracking.jl/paper_bench/bern.jl:19
+  [2] controls(f::AcbPolyRingElem, method::Symbol, norm::Symbol)
+    @ Main ~/work/CertifiedHomotopyTracking.jl/CertifiedHomotopyTracking.jl/paper_bench/bern.jl:34
+  [3] bounds1(f::Vector{AcbPolyRingElem}, mode::Symbol, bm::Symbol)
+    @ Main ~/work/CertifiedHomotopyTracking.jl/CertifiedHomotopyTracking.jl/paper_bench/bern.jl:70
+  [4] certify(S::SpecializedHomotopy, pts::Vector{@NamedTuple{t::Rational{BigInt}, x::Vector{AcbFieldElem}}}, mode::Symbol, d::Vector{Tuple{AcbFieldElem, AcbFieldElem}}, bm::Symbol)
+    @ Main ~/work/CertifiedHomotopyTracking.jl/CertifiedHomotopyTracking.jl/paper_bench/bern.jl:109
+  [5] macro expansion
+    @ ./timing.jl:697 [inlined]
+  [6] measure(S::SpecializedHomotopy, start::Vector{AcbFieldElem}, pts::Vector{@NamedTuple{t::Rational{BigInt}, x::Vector{AcbFieldElem}}}, d::Vector{Tuple{AcbFieldElem, AcbFieldElem}}, label::String, hc::Float64)
+    @ Main ~/work/CertifiedHomotopyTracking.jl/CertifiedHomotopyTracking.jl/paper_bench/bern.jl:122
+  [7] top-level scope
+    @ ~/work/CertifiedHomotopyTracking.jl/CertifiedHomotopyTracking.jl/paper_bench/bern.jl:164
+  [8] include(mod::Module, _path::String)
+    @ Base ./Base.jl:306
+  [9] exec_options(opts::Base.JLOptions)
+    @ Base ./client.jl:317
+ [10] _start()
+    @ Base ./client.jl:550
+in expression starting at /home/runner/work/CertifiedHomotopyTracking.jl/CertifiedHomotopyTracking.jl/paper_bench/bern.jl:157
