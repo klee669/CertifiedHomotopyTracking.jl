@@ -1,6 +1,6 @@
 include("degree_ab.jl")
 dir=abspath(only(ARGS));include(joinpath(dir,"system.jl"))
-const start36=Core.eval(Main,Meta.parse(only(readlines(joinpath(dir,"roots.txt")))))
+const start36=Core.eval(Main,Meta.parse(first(readlines(joinpath(dir,"roots.txt")))))
 const n36=length(start36)
 const terms36=map(readlines(joinpath(dir,"terms"))) do l
     s=split(l);rat(z)=parse(Rational{BigInt},replace(z,"/"=>"//"));(parse(Int,s[1]),parse(Int,s[2]),Tuple(parse.(Int,s[3:end-2])),C(rat(s[end-1]),rat(s[end])))
@@ -13,7 +13,7 @@ function expand36(p,T)
             beta=Tuple(I);q=(k==0 ? PR(c) : T*c)
             for j=1:n
                 a[j]==beta[j] && continue
-                q=q*binomial(a[j],beta[j])*pow[j][a[j]-beta[j]+1]
+                q=q*(a[j]<67 ? binomial(a[j],beta[j]) : binomial(big(a[j]),beta[j]))*pow[j][a[j]-beta[j]+1]
             end
             row=get!(()->[PR(0) for _=1:n],tb,beta);row[i]+=q
         end
@@ -42,9 +42,9 @@ function dense_edge(a,b)
     raw=expand36(p,T);ok=try36(a,b,p,T,fl,raw,2)
     return ok ? (true,false) : (try36(a,b,p,T,fl,raw,3),true)
 end
-function dense_run()
+function dense_run(start=start36)
     tic=time_ns();hc=CH.posteriori_hc_homotopy(CH.prepare_posteriori_tracker(sys))
-    x=CH._refine_start_for_hc_trace(sys,start36,0;radius=1e-8,tau=.125)
+    x=CH._refine_start_for_hc_trace(sys,start,0;radius=1e-8,tau=.125)
     tr=CH.collect_hc_trace(hc,ComplexF64.(x));@assert tr.success
     points=CH._prepare_trace_points(sys,tr.trace;time_map=CH._posteriori_default_time_map(sys.source))
     tt=time_ns()
@@ -66,6 +66,7 @@ function dense_run()
     println("ROW ",join((all(last,leaves),length(points)-1,count(last,leaves),splits,cubics,(tt-tic)*1e-6,(stop-tt)*1e-6,(stop-tic)*1e-6)," "))
     println("EP ",join([string(real(z)," ",imag(z)) for z in ComplexF64.(ns[end].x)]," "))
     flush(stdout)
+    return (all(last,leaves),length(points)-1,count(last,leaves),splits,cubics,Float64(ns[end].t))
 end
 if abspath(PROGRAM_FILE)==@__FILE__
     for rep=0:3;GC.gc();dense_run();end

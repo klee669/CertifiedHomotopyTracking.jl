@@ -1,0 +1,82 @@
+name: GL through dense-star 8 cubic
+on:
+  push:
+    branches: [codex/gl26-rouche-dec8]
+permissions:
+  contents: read
+env:
+  JULIA_PKG_PRECOMPILE_AUTO: 0
+  JULIA_NUM_PRECOMPILE_TASKS: 2
+  OPENBLAS_NUM_THREADS: 1
+jobs:
+  julia:
+    name: GL${{ matrix.row }} ${{ matrix.mode }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        row: [1,26,2,15,24,3,9,4,16,25,5,17,6,10,18,7,11,21,8,12,22,13]
+        mode: [post,online]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12.6'
+      - uses: julia-actions/cache@v2
+      - name: Prepare
+        run: |
+          git clone -q --depth=1 --branch issac_2024 --no-checkout https://gitlab.inria.fr/numag/algpath-bench.git /tmp/data
+          julia bench_cubic/lean_env.jl
+          sed -i '/^@reexport using GAP$/d' src/CertifiedHomotopyTracking.jl
+          sed -i '/^# GAP Integration$/,/^# Helper Functions$/d' src/monodromy.jl
+          julia --project=. -e 'using Pkg; Pkg.instantiate(;allow_autoprecomp=false); using CertifiedHomotopyTracking'
+      - name: Measure and retain completed roots
+        timeout-minutes: 315
+        run: python3 -u paper_bench/gl26_queue.py ${{ matrix.row }} ${{ matrix.mode }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gl${{ matrix.row }}-${{ matrix.mode }}
+          path: results/
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libgmp-dev libmpfr-dev libclang-dev autoconf automake libtool
+          git clone -q https://gitlab.inria.fr/numag/algpath.git /tmp/alg
+          cd /tmp/alg
+          git checkout -q af0f7d891710f9ac097fefc7138b34198f4365a9
+          RUSTFLAGS="-Ctarget-cpu=x86-64-v3" cargo build --release --locked --bin algpath
+          mkdir -p "$GITHUB_WORKSPACE/dist"
+          cp target/release/algpath "$GITHUB_WORKSPACE/dist/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gl26-linux-bin
+          path: dist/algpath
+  arb:
+    needs: build
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        row: [26,25,17,18,21,22,13]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: gl26-linux-bin
+          path: dist
+      - run: |
+          chmod +x dist/algpath
+          git clone -q --depth=1 --branch issac_2024 --no-checkout https://gitlab.inria.fr/numag/algpath-bench.git /tmp/data
+      - timeout-minutes: 335
+        run: python3 -u paper_bench/gl26_queue.py ${{ matrix.row }} arb
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gl${{ matrix.row }}-arb
+          path: results/

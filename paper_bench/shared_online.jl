@@ -44,7 +44,9 @@ function measure(S,x,check)
         flush(stdout);ok || break
     end
 end
-if ed_online
+if abspath(PROGRAM_FILE)!=@__FILE__
+    nothing
+elseif ed_online
     S,x,m=edsystem(basename(only(ARGS)));measure(S,x,(a,b)->online_ed_edge(S,m,a,b))
 else
     measure(sys,start36,dense_edge)

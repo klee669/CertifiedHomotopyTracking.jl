@@ -9,6 +9,7 @@ BLAS.set_num_threads(1)
 const fact=C.([factorial(big(i)) for i=0:128])
 const ifact=inv.(fact)
 const kernels=[PR(ifact[1:n+1]) for n in 0:128]
+const extra_kernels=Dict{Int,Poly}()
 const mweights=Dict{Int,Vector{Vector{AcbFieldElem}}}()
 const grid=sort([ldexp(1+m/8,-e) for e=0:30 for m=0:7 if ldexp(1+m/8,-e)>2e-8])
 up(x)=Float64(x,RoundUp)
@@ -26,8 +27,12 @@ function bern(f,method)
         return [sum(a[j]*weights[i][j] for j=1:i) for i=1:n+1]
     end
     # b_i = i!/n! * [z^i] (sum_j a_j (n-j)! z^j) exp(z).
+    while length(fact)<=n
+        f=C(factorial(big(length(fact))));push!(fact,f);push!(ifact,inv(f))
+    end
     g=PR([a[j+1]*fact[n-j+1] for j=0:n])
-    h=Nemo.mullow(g,kernels[n+1],n+1)
+    kernel=n<length(kernels) ? kernels[n+1] : get!(() -> PR(ifact[1:n+1]),extra_kernels,n)
+    h=Nemo.mullow(g,kernel,n+1)
     [coeff(h,i)*fact[i+1]*ifact[n+1] for i=0:n]
 end
 function controls(f,method,norm)
