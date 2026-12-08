@@ -17,10 +17,24 @@ jobs:
       matrix: ${{ steps.plan.outputs.matrix }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 47996487672
+          github-token: ${{ github.token }}
+          pattern: gl*-online
+          path: archive/direct
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48023170390
+          github-token: ${{ github.token }}
+          pattern: coarse-gl*-post
+          path: archive/coarse
       - run: |
-          gh run download 47996487672 -p 'gl*-online' -D archive/direct
-          gh run download 48023170390 -p 'coarse-gl*-post' -D archive/coarse
-          gh api "repos/$GITHUB_REPOSITORY/actions/jobs/147332639077/logs" > cancelled25.log
+          test "$(find archive/direct -name '*.log' | wc -l)" -ge 17
+          test "$(find archive/coarse -name '*.log' | wc -l)" -ge 9
+          if ! gh api "repos/$GITHUB_REPOSITORY/actions/jobs/147332639077/logs" > cancelled25.log; then
+            curl -fLsS -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/runs/48023170390/logs" -o /tmp/logs.zip && unzip -p /tmp/logs.zip '*gl25, post*Measure paths with guards*' > cancelled25.log || true
+          fi
       - id: plan
         run: python3 paper_bench/gl_resume.py prepare
       - uses: actions/upload-artifact@v4
@@ -47,7 +61,7 @@ jobs:
           version: '1.12.6'
       - if: matrix.mode != 'arb'
         run: |
-          gh run download 48023170390 -n coarse-runtime -D /tmp/runtime
+          gh run download 48023170390 -R "$GITHUB_REPOSITORY" -n coarse-runtime -D /tmp/runtime
           mkdir -p ~/.julia
           zstd -dc /tmp/runtime/cht-depot.tar.zst | tar -C ~/.julia -xf -
           julia bench_cubic/lean_env.jl
@@ -62,7 +76,7 @@ jobs:
         run: python3 -u paper_bench/gl26_queue.py gl${{ matrix.row }} ${{ matrix.mode }}
       - if: matrix.mode == 'arb'
         run: |
-          gh run download 47826951958 -n gl-linux -D dist
+          gh run download 47826951958 -R "$GITHUB_REPOSITORY" -n gl-linux -D dist
           echo 'bfc3a7689eff20f662cf65589d1504f31423022e79a2ae15903ed41e4f8e1d9a  dist/algpath' | sha256sum -c -
           chmod +x dist/algpath
           python3 paper_bench/gl_missing_arb.py ${{ matrix.row }}

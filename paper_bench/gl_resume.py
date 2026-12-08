@@ -41,7 +41,8 @@ def prepare():
             records(f.read_text(), int(m[1]), "post", L)
         elif m := re.fullmatch(r"gl(\d+)-online.log", f.name):
             records(f.read_text(), int(m[1]), "online", L)
-    records(Path("cancelled25.log").read_text(), 25, "post", L, True)
+    cancelled=Path("cancelled25.log").read_text(errors="replace")
+    records(cancelled, 25, "post", L, True)
     W = {}
     for i, c in C.items():
         if "whole" in c:
@@ -56,6 +57,9 @@ def prepare():
     for i,c in C.items():
         n = c["n"]
         for mode in ("post","online","arb"):
+            if i=="25" and mode=="post" and "gl25 post DONE" not in cancelled and K(i,mode,1) not in L:
+                print("HOLD GL25 post: cancelled-job ledger unavailable",flush=True)
+                continue
             if mode == "arb" and i in W:
                 continue
             ks = [k for k in range(1,n+1) if K(i,mode,k) not in L]
