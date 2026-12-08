@@ -49,7 +49,8 @@ jobs:
           git clone -q https://gitlab.inria.fr/numag/algpath.git /tmp/alg
           cd /tmp/alg
           git checkout -q af0f7d891710f9ac097fefc7138b34198f4365a9
-          RUSTFLAGS="-Ctarget-cpu=x86-64-v3" cargo build --release --locked --bin algpath
+          # Upstream does not ship Cargo.lock at this revision.
+          RUSTFLAGS="-Ctarget-cpu=x86-64-v3" cargo build --release --bin algpath
           mkdir -p "$GITHUB_WORKSPACE/dist"
           cp target/release/algpath "$GITHUB_WORKSPACE/dist/"
       - uses: actions/upload-artifact@v4
