@@ -95,10 +95,11 @@ end
 
 roots=[Core.eval(Main,Meta.parse(l)) for l in readlines(joinpath(dir,"roots.txt"))]
 policy=Dict("online"=>online,"post"=>post)[ENV["GL_MODE"]]
-for k in [0;1:length(roots)]
+ids=haskey(ENV,"GL_IDS") ? parse.(Int,split(ENV["GL_IDS"],',')) : collect(1:length(roots))
+for k in [0;ids]
     GC.gc();c=TrialCounts(zeros(Int,6));println("BEGIN ",k);flush(stdout)
     try
-        m=@timed policy(roots[max(1,k)],c);b=m.value
+        m=@timed policy(roots[k==0 ? first(ids) : k],c);b=m.value
         println("DONE ",k," ",!isnothing(b)," ",join(c.v," ")," ",m.time," ",m.bytes)
         if !isnothing(b)
             @assert b.t==1

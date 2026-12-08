@@ -1,0 +1,92 @@
+name: GL three methods, missing roots only
+on:
+  push:
+    branches: [codex/gl-three-resume-dec8]
+permissions:
+  contents: read
+  actions: read
+env:
+  GH_TOKEN: ${{ github.token }}
+  OPENBLAS_NUM_THREADS: 1
+  JULIA_PKG_PRECOMPILE_AUTO: 0
+  JULIA_NUM_PRECOMPILE_TASKS: 2
+jobs:
+  recover:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          gh run download 47996487672 -p 'gl*-online' -D archive/direct
+          gh run download 48023170390 -p 'coarse-gl*-post' -D archive/coarse
+          gh api "repos/$GITHUB_REPOSITORY/actions/jobs/147332639077/logs" > cancelled25.log
+      - id: plan
+        run: python3 paper_bench/gl_resume.py prepare
+      - uses: actions/upload-artifact@v4
+        with:
+          name: three-plan
+          path: results/
+  paths:
+    needs: recover
+    runs-on: ubuntu-24.04
+    strategy:
+      max-parallel: 8
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.recover.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: three-plan
+          path: plan
+      - run: echo "GL_IDS=$(cat plan/${{ matrix.tag }}.txt)" >> "$GITHUB_ENV"
+      - uses: julia-actions/setup-julia@v2
+        if: matrix.mode != 'arb'
+        with:
+          version: '1.12.6'
+      - if: matrix.mode != 'arb'
+        run: |
+          gh run download 48023170390 -n coarse-runtime -D /tmp/runtime
+          mkdir -p ~/.julia
+          zstd -dc /tmp/runtime/cht-depot.tar.zst | tar -C ~/.julia -xf -
+          julia bench_cubic/lean_env.jl
+          sed -i '/^@reexport using GAP$/d' src/CertifiedHomotopyTracking.jl
+          sed -i '/^# GAP Integration$/,/^# Helper Functions$/d' src/monodromy.jl
+          julia --project=. -e 'using CertifiedHomotopyTracking'
+      - if: matrix.mode != 'arb'
+        timeout-minutes: 310
+        env:
+          GL_COARSE: 1
+          GL_DIRECT: ${{ matrix.mode == 'online' && '1' || '0' }}
+        run: python3 -u paper_bench/gl26_queue.py gl${{ matrix.row }} ${{ matrix.mode }}
+      - if: matrix.mode == 'arb'
+        run: |
+          gh run download 47826951958 -n gl-linux -D dist
+          echo 'bfc3a7689eff20f662cf65589d1504f31423022e79a2ae15903ed41e4f8e1d9a  dist/algpath' | sha256sum -c -
+          chmod +x dist/algpath
+          python3 paper_bench/gl_missing_arb.py ${{ matrix.row }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fresh-${{ matrix.tag }}
+          path: results
+  compare:
+    if: always() && needs.recover.result == 'success'
+    needs: [recover,paths]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: three-plan
+          path: results
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: fresh-*
+          path: fresh
+      - run: python3 paper_bench/gl_resume.py report
+      - uses: actions/upload-artifact@v4
+        with:
+          name: three-all-roots
+          path: results

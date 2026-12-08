@@ -31,7 +31,7 @@ if mode=="arb":
             if k%10==0:print("algpath",i,k,flush=True)
     sys.exit(0)
 env=dict(os.environ,GL_MODE=mode,OPENBLAS_NUM_THREADS="1")
-driver="paper_bench/coarsened.jl" if coarse else "paper_bench/gl26.jl"
+driver="paper_bench/coarsened.jl" if coarse and os.environ.get("GL_DIRECT")!="1" else "paper_bench/gl26.jl"
 proc=sp.Popen(["taskset","-c",core,"julia","-t1","--heap-size-hint=3G","--project=.",driver,str(path)],env=env,stdout=sp.PIPE,stderr=sp.STDOUT,text=True)
 state={"k":None,"clock":time.monotonic(),"guard":None}
 def watch():
