@@ -4,6 +4,11 @@ node(t,x)=CH._certify_trace_node(sys,(;t,x);node_refinement_radius=1e-8,tau=.125
 struct TrialCounts
     v::Vector{Int}  # accepted, rejected, skipped certified nodes, node failures, depth splits, verifier calls
 end
+mutable struct PhaseTimes
+    trace_start::UInt64
+    trace_end::UInt64
+    cert_end::UInt64
+end
 function certify_interval(a,b,interior,c)
     r=Float64[];c.v[6]+=1
     ok,_=dense_edge(a,b,r)
@@ -30,10 +35,20 @@ function bridge(a,b,c,depth)
     end
     b
 end
-function post(x,c)
+function post(x,c,phases)
+    phases.trace_start=time_ns()
     hc=CH.posteriori_hc_homotopy(CH.prepare_posteriori_tracker(sys))
     st=CH._refine_start_for_hc_trace(sys,x,0;radius=1e-8,tau=.125)
-    tr=CH.collect_hc_trace(hc,ComplexF64.(st));tr.success || return nothing
+    tr=CH.collect_hc_trace(hc,ComplexF64.(st))
+    phases.trace_end=time_ns()
+    tr.success || return nothing
+    try
+        return certify_from_trace(x,c,tr)
+    finally
+        phases.cert_end=time_ns()
+    end
+end
+function certify_from_trace(x,c,tr)
     pts=CH._prepare_trace_points(sys,tr.trace;time_map=CH._posteriori_default_time_map(sys.source))
     ns=[node(Rational{BigInt}(p.t),p.x) for p in pts]
     any(isnothing,ns) && return nothing
@@ -94,13 +109,18 @@ function online(x,c)
 end
 
 roots=[Core.eval(Main,Meta.parse(l)) for l in readlines(joinpath(dir,"roots.txt"))]
-policy=Dict("online"=>online,"post"=>post)[ENV["GL_MODE"]]
+mode=ENV["GL_MODE"]
+@assert mode in ("online","post")
 ids=haskey(ENV,"GL_IDS") ? parse.(Int,split(ENV["GL_IDS"],',')) : collect(1:length(roots))
 for k in [0;ids]
     GC.gc();c=TrialCounts(zeros(Int,6));println("BEGIN ",k);flush(stdout)
     try
-        m=@timed policy(roots[k==0 ? first(ids) : k],c);b=m.value
+        x=roots[k==0 ? first(ids) : k];phase=PhaseTimes(0,0,0)
+        m=@timed (mode=="post" ? post(x,c,phase) : online(x,c));b=m.value
         println("DONE ",k," ",!isnothing(b)," ",join(c.v," ")," ",m.time," ",m.bytes)
+        if mode=="post" && phase.cert_end!=0
+            println("PHASE_NS ",k," ",phase.trace_end-phase.trace_start," ",phase.cert_end-phase.trace_end)
+        end
         if !isnothing(b)
             @assert b.t==1
             println("EP ",k," ",join([string(real(z)," ",imag(z)) for z in ComplexF64.(b.x)]," "))

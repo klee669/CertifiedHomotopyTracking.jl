@@ -15,11 +15,21 @@ K = lambda i, m, k: f"{i}/{m}/{k}"
 def records(text, i, m, ledger, echoed=False):
     for line in text.splitlines():
         if echoed:
-            q = re.search(rf" gl{i} post ((?:DONE|ERROR) .*?)$", line)
+            q = re.search(rf" gl{i} post ((?:DONE|ERROR|PHASE_NS) .*?)$", line)
             if not q:
                 continue
             line = q[1]
         s = line.split()
+        if m=="post" and s[:1]==["PHASE_NS"]:
+            _,k,hc,cert=map(str,s)
+            if int(k)==0:
+                continue
+            key=K(i,m,int(k))
+            assert key in ledger and min(int(hc),int(cert))>=0, key
+            phases=[int(hc),int(cert)]
+            assert not ledger[key][3:] or ledger[key][3:]==phases, key
+            ledger[key][3:]=phases
+            continue
         if len(s) < 3 or s[0] not in ("DONE", "ERROR") or not s[1].isdigit() or int(s[1]) == 0:
             continue
         k = int(s[1])
@@ -30,8 +40,8 @@ def records(text, i, m, ledger, echoed=False):
             assert len(s) == (11 if m == "post" else 9) and s[2] in ("true", "false")
             value = [s[2] == "true", int(s[3]), float(s[-2])]
         key = K(i, m, k)
-        assert key not in ledger or ledger[key] == value, key
-        ledger[key] = value
+        assert key not in ledger or ledger[key][:3] == value, key
+        ledger.setdefault(key,value)
 
 
 def prepare():
@@ -79,10 +89,11 @@ def prepare():
 
 
 def summarize(L,W):
-    lines=["GL\tmethod\tcertified\trecorded\texpected\taccepted_tubes_or_steps\tseconds"]
+    lines=["GL\tmethod\tcertified\trecorded\texpected\taccepted_tubes_or_steps\tseconds\tseconds_excluding_HC\tphase_roots"]
     for i,c in C.items():
         n=c["n"]
         for m in ("post","online","arb"):
+            cert_seconds=coverage="NA"
             if m=="arb" and i in W:
                 t,b,f=W[i]; ok=n-f; count=n
             else:
@@ -90,7 +101,11 @@ def summarize(L,W):
                 count=len(vs);ok=sum(v[0] for v in vs)
                 b=sum(v[1] for v in vs if v[1] is not None) if count==n and all(v[1] is not None for v in vs) else "NA"
                 t=sum(v[2] for v in vs) if count==n and all(v[2] is not None for v in vs) else "NA"
-            lines.append("\t".join(map(str,(i,m,ok,count,n,b,t))))
+                if m=="post":
+                    coverage=sum(len(v)==5 for v in vs)
+                    if coverage==n:
+                        cert_seconds=sum(v[4] for v in vs)/1e9
+            lines.append("\t".join(map(str,(i,m,ok,count,n,b,t,cert_seconds,coverage))))
     (P/"comparison.tsv").write_text("\n".join(lines)+"\n")
     print("\n".join(lines),flush=True)
 

@@ -50,7 +50,7 @@ with log.open("w",buffering=1) as f:
     for l in proc.stdout:
         f.write(l)
         if l.startswith("BEGIN "):state.update(k=int(l.split()[1]),clock=time.monotonic())
-        if l.startswith(("DONE ","ERROR ")):print(i,mode,l.strip(),flush=True)
+        if l.startswith(("DONE ","ERROR ","PHASE_NS ")):print(i,mode,l.strip(),flush=True)
     rc=proc.wait()
     print("EXIT",rc,"GUARD",state["guard"],file=f)
 if state["guard"]: print("GUARD",i,mode,state["guard"],flush=True)
