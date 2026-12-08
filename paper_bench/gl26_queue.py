@@ -2,8 +2,14 @@
 import json,os,subprocess as sp,sys,time,threading
 from pathlib import Path
 from gl26_inputs import prepare
-i=int(sys.argv[1]); mode=sys.argv[2]; path=Path("/tmp")/f"glrow{i}"
-prepare("/tmp/data",i,path)
+mode=sys.argv[2]
+coarse=os.environ.get("GL_COARSE")=="1"
+if coarse:
+    i=sys.argv[1];path=Path("coarse_inputs")/i
+    assert mode in ("post","online") and path.is_dir()
+else:
+    i=int(sys.argv[1]);path=Path("/tmp")/f"glrow{i}"
+    prepare("/tmp/data",i,path)
 out=Path("results");out.mkdir(exist_ok=True)
 log=out/f"gl{i}-{mode}.log"
 core=str(min(os.sched_getaffinity(0)))
@@ -25,7 +31,8 @@ if mode=="arb":
             if k%10==0:print("algpath",i,k,flush=True)
     sys.exit(0)
 env=dict(os.environ,GL_MODE=mode,OPENBLAS_NUM_THREADS="1")
-proc=sp.Popen(["taskset","-c",core,"julia","-t1","--heap-size-hint=3G","--project=.","paper_bench/gl26.jl",str(path)],env=env,stdout=sp.PIPE,stderr=sp.STDOUT,text=True)
+driver="paper_bench/coarsened.jl" if coarse else "paper_bench/gl26.jl"
+proc=sp.Popen(["taskset","-c",core,"julia","-t1","--heap-size-hint=3G","--project=.",driver,str(path)],env=env,stdout=sp.PIPE,stderr=sp.STDOUT,text=True)
 state={"k":None,"clock":time.monotonic(),"guard":None}
 def watch():
     while proc.poll() is None:

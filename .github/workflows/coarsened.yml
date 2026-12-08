@@ -1,0 +1,85 @@
+name: GL and held-out coarsened Rouche fibers
+on:
+  push:
+    branches: [codex/gl-coarsened-dec8]
+permissions:
+  contents: read
+env:
+  JULIA_PKG_PRECOMPILE_AUTO: 0
+  JULIA_NUM_PRECOMPILE_TASKS: 2
+  OPENBLAS_NUM_THREADS: 1
+  GL_COARSE: 1
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12.6'
+      - uses: julia-actions/cache@v2
+      - name: Prepare one shared environment
+        run: |
+          julia bench_cubic/lean_env.jl
+          sed -i '/^@reexport using GAP$/d' src/CertifiedHomotopyTracking.jl
+          sed -i '/^# GAP Integration$/,/^# Helper Functions$/d' src/monodromy.jl
+          for try in 1 2 3; do
+            julia --project=. -e 'using Pkg; Pkg.instantiate(;allow_autoprecomp=false); using CertifiedHomotopyTracking' && break
+            if [ "$try" = 3 ]; then exit 1; fi
+            sleep 10
+          done
+          mkdir -p ~/.julia/artifacts
+          tar -C ~/.julia -cf - packages artifacts | zstd -T2 -3 -o /tmp/cht-depot.tar.zst
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coarse-runtime
+          path: /tmp/cht-depot.tar.zst
+          retention-days: 2
+          compression-level: 0
+  fibers:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        group: [gl1, dense, ed1, wilkinson, gl26, lines, gl2, katsura, ed4, gl15, surface, gl24, gl3, coupled, ed2, gl9, typeIV, ed3, gl4, gl16, gl25, gl5, gl17, gl6, gl10, gl18, gl7, gl11, gl21, gl8, gl12, gl22, gl13]
+        mode: [post, online]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12.6'
+      - uses: actions/download-artifact@v4
+        with:
+          name: coarse-runtime
+          path: /tmp/runtime
+      - run: |
+          mkdir -p ~/.julia
+          zstd -dc /tmp/runtime/cht-depot.tar.zst | tar -C ~/.julia -xf -
+          julia bench_cubic/lean_env.jl
+          sed -i '/^@reexport using GAP$/d' src/CertifiedHomotopyTracking.jl
+          sed -i '/^# GAP Integration$/,/^# Helper Functions$/d' src/monodromy.jl
+          julia --project=. -e 'using CertifiedHomotopyTracking'
+      - name: Measure paths with guards
+        timeout-minutes: 310
+        env:
+          GROUP: ${{ matrix.group }}
+          MODE: ${{ matrix.mode }}
+        run: |
+          case "$GROUP" in
+            gl*) tags=(coarse_inputs/"$GROUP");;
+            dense) tags=(coarse_inputs/{derived2,derived4,gl36,gl37});;
+            ed*) tags=(coarse_inputs/seed"${GROUP#ed}"-m*);;
+            lines) tags=(coarse_inputs/lines27-*);;
+            surface) tags=(coarse_inputs/surface5-*);;
+            *) tags=(coarse_inputs/"$GROUP"*);;
+          esac
+          rc=0
+          for d in "${tags[@]}"; do python3 -u paper_bench/gl26_queue.py "${d##*/}" "$MODE" || rc=1; done
+          exit "$rc"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coarse-${{ matrix.group }}-${{ matrix.mode }}
+          path: results

@@ -10,7 +10,7 @@ function expand36(p,T)
     pow=[[PR(1);[p[j]^k for k=1:maximum(u[3][j] for u in terms36)]] for j=1:n]
     for (i,k,a,c) in terms36
         for I in CartesianIndices(ntuple(j->0:a[j],n))
-            beta=Tuple(I);q=(k==0 ? PR(c) : T*c)
+            beta=Tuple(I);q=(k==0 ? PR(c) : k==1 ? T*c : T^k*c)
             for j=1:n
                 a[j]==beta[j] && continue
                 q=q*(a[j]<67 ? binomial(a[j],beta[j]) : binomial(big(a[j]),beta[j]))*pow[j][a[j]-beta[j]+1]
@@ -20,27 +20,31 @@ function expand36(p,T)
     end
     tb
 end
-function try36(a,b,p,T,fl,raw,g)
+function try36(a,b,p,T,fl,raw,g,rout=nothing)
     n=length(p);A=make_degree(sys,p,T,a,b,g)
     pc(i,beta)=sum(A[i,j]*raw[beta][j] for j=1:n)
     y=[R(controls(pc(i,ntuple(j->0,n)),:fast,:abs)) for i=1:n]
     d=[R(controls(PR(Int(i==j))-pc(i,ntuple(k->Int(k==j),n)),:fast,:abs)) for i=1:n,j=1:n]
     bs=sort!([b for b in keys(raw) if sum(b)>=2])
     makek(B)=[R(controls(pc(i,beta),:fast,:abs)) for i=1:n,beta in B]
+    function take(h)
+        h.ok && !isnothing(rout) && append!(rout,h.r)
+        h.ok
+    end
     if g==3
         low=filter(b->sum(b)==2,bs);hi=filter(b->sum(b)>2,bs);kl=makek(low);sm=(y,d,low,kl)
         !chooser(sm,fl).ok && impossible(sm,fl,1.) && return false
-        isempty(hi) && return chooser(sm,fl).ok
+        isempty(hi) && return take(chooser(sm,fl))
         allb=vcat(low,hi);perm=sortperm(allb)
-        return chooser((y,d,allb[perm],hcat(kl,makek(hi))[:,perm]),fl).ok
+        return take(chooser((y,d,allb[perm],hcat(kl,makek(hi))[:,perm]),fl))
     end
-    chooser((y,d,bs,makek(bs)),fl).ok
+    take(chooser((y,d,bs,makek(bs)),fl))
 end
-function dense_edge(a,b)
+function dense_edge(a,b,rout=nothing)
     p=herm(a,b);T=PR([C(a.t),C(b.t-a.t)])
     fl=[max(linkfloor([p[i]],(;x=[a.x[i]],radius=a.radius),0,true),linkfloor([p[i]],(;x=[b.x[i]],radius=b.radius),1,true)) for i=1:n36]
-    raw=expand36(p,T);ok=try36(a,b,p,T,fl,raw,2)
-    return ok ? (true,false) : (try36(a,b,p,T,fl,raw,3),true)
+    raw=expand36(p,T);ok=try36(a,b,p,T,fl,raw,2,rout)
+    return ok ? (true,false) : (try36(a,b,p,T,fl,raw,3,rout),true)
 end
 function dense_run(start=start36)
     tic=time_ns();hc=CH.posteriori_hc_homotopy(CH.prepare_posteriori_tracker(sys))
