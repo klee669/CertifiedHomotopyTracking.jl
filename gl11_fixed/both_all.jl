@@ -1,5 +1,10 @@
 const node_reuse_all=get(ENV,"GL11_NODE_REUSE","0")=="1"
-if node_reuse_all
+if get(ENV,"GL11_SHIFT_BUFFER","0")=="1"
+    @assert node_reuse_all
+    include("shiftbuf101.jl")
+    sel[]=1;shift_mode[]=1
+    @assert !(capture[] || phase101[] || instrument[])
+elseif node_reuse_all
     include("node101.jl")
     sel[]=1
 else

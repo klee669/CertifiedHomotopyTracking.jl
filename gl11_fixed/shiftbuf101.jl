@@ -80,4 +80,4 @@ function testbuf()
         end
     end
 end
-testbuf()
+if abspath(PROGRAM_FILE)==@__FILE__;testbuf();end
