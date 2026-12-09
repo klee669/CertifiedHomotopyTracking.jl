@@ -111,4 +111,6 @@ function bench101()
         end
     end
 end
-bench101()
+if abspath(PROGRAM_FILE)==@__FILE__
+    bench101()
+end

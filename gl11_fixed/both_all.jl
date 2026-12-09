@@ -1,6 +1,12 @@
-include("both1.jl")
+const node_reuse_all=get(ENV,"GL11_NODE_REUSE","0")=="1"
+if node_reuse_all
+    include("node101.jl")
+    sel[]=1
+else
+    include("both1.jl")
+end
 function measure()
-    ids=filter(i->i!=1 && i!=101,parse(Int,ENV["FIRST"]):parse(Int,ENV["LAST"]))
+    ids=filter(i->(node_reuse_all || i!=1) && i!=101,parse(Int,ENV["FIRST"]):parse(Int,ENV["LAST"]))
     # Compile on one edge, not another measured full path.
     tr=trace_for(starts[first(ids)])
     pts=CH._prepare_trace_points(sys,tr.trace;time_map=CH._posteriori_default_time_map(sys.source))
