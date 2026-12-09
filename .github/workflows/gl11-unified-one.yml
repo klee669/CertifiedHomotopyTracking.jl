@@ -1,0 +1,72 @@
+name: GL11 unified root one
+on:
+  push:
+    branches: [codex/gl11-unified-one-dec9]
+permissions:
+  contents: read
+  actions: read
+env:
+  OPENBLAS_NUM_THREADS: 1
+  JULIA_NUM_THREADS: 1
+  JULIA_NUM_PRECOMPILE_TASKS: 2
+  JULIA_PKG_PRECOMPILE_AUTO: 0
+jobs:
+  root:
+    runs-on: ubuntu-24.04
+    outputs:
+      info: ${{ steps.check.outputs.info }}
+      performance: ${{ steps.check.outputs.performance }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12.6'
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 48023170390 -R "$GITHUB_REPOSITORY" -n coarse-runtime -D /tmp/runtime
+          mkdir -p ~/.julia
+          zstd -dc /tmp/runtime/cht-depot.tar.zst | tar -C ~/.julia -xf -
+          julia bench_cubic/lean_env.jl
+          sed -i '/^@reexport using GAP$/d' src/CertifiedHomotopyTracking.jl
+          sed -i '/^# GAP Integration$/,/^# Helper Functions$/d' src/monodromy.jl
+          julia --project=. -e 'using CertifiedHomotopyTracking'
+      - name: Certify cached trace without cached radii
+        run: julia -t1 --project=. gl11_fixed/unified.jl coarse_inputs/gl11
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download 48255435793 -R "$GITHUB_REPOSITORY" -n gated-1 -D /tmp/ref
+      - id: check
+        run: |
+          python3 - <<'PY'
+          import csv,os,statistics as st,pathlib
+          d=pathlib.Path("gl11_fixed/results")
+          read=lambda p:list(csv.DictReader(open(p),delimiter="\t"))
+          s,=read(d/"unified-path.tsv")
+          a=[r for r in read(d/"unified.tsv") if r["ok"]=="true"]
+          b=read(d/"gated-links.tsv")
+          ids=lambda rows:[(r["left"],r["right"]) for r in rows]
+          base,=[r for r in read(next(pathlib.Path("/tmp/ref").rglob("*.tsv"))) if r["id"]=="1"]
+          ks=[int(r["coeffs"]) for r in a]
+          i=f"complete={s['ok']} tubes={s['tubes']} reject={s['reject']} splits={s['splits']} inside={s['skipped']} same={ids(a)==ids(b)} common={len(set(ids(a))&set(ids(b)))} k={min(ks,default=0)}/{st.median(ks) if ks else 0}/{max(ks,default=0)}"
+          t=f"cert={s['cert_s']} cachedHC={s['hc_s']} bytes={s['bytes']} LinuxBaseCert={base['cert_s']} LinuxHC={base['hc_s']} baseTubes={base['tubes']} baseOK={base['ok']}"
+          with open(os.environ["GITHUB_OUTPUT"],"a") as f: print("info="+i,"performance="+t,sep="\n",file=f)
+          print(i,t,sep="\n")
+          PY
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unified-root1
+          path: gl11_fixed/results/unified*.tsv
+  results:
+    needs: root
+    runs-on: ubuntu-24.04
+    name: ${{ needs.root.outputs.info }}
+    steps:
+      - run: echo done
+  timing:
+    needs: root
+    runs-on: ubuntu-24.04
+    name: ${{ needs.root.outputs.performance }}
+    steps:
+      - run: echo done
