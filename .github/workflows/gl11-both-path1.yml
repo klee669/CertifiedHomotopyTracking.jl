@@ -1,0 +1,67 @@
+name: GL11 full root 1 shift and Bernstein reuse
+on:
+  push:
+    branches: [codex/gl11-both-path1-dec9]
+permissions:
+  contents: read
+  actions: read
+env:
+  OPENBLAS_NUM_THREADS: 1
+  JULIA_NUM_THREADS: 1
+  JULIA_NUM_PRECOMPILE_TASKS: 2
+  JULIA_PKG_PRECOMPILE_AUTO: 0
+jobs:
+  bench:
+    runs-on: ubuntu-24.04
+    outputs:
+      info: ${{ steps.sum.outputs.info }}
+      stages: ${{ steps.sum.outputs.stages }}
+
+      times: ${{ steps.sum.outputs.times }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12.6'
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 48023170390 -R "$GITHUB_REPOSITORY" -n coarse-runtime -D /tmp/runtime
+          mkdir -p ~/.julia
+          zstd -dc /tmp/runtime/cht-depot.tar.zst | tar -C ~/.julia -xf -
+          julia bench_cubic/lean_env.jl
+          sed -i '/^@reexport using GAP$/d' src/CertifiedHomotopyTracking.jl
+          sed -i '/^# GAP Integration$/,/^# Helper Functions$/d' src/monodromy.jl
+          julia --project=. -e 'using CertifiedHomotopyTracking'
+      - run: julia -t1 --project=. gl11_fixed/both1.jl coarse_inputs/gl11
+      - id: sum
+        run: |
+          python3 - <<'PY'
+          import statistics as st,csv,os,json
+          rows=list(csv.DictReader(open("results/1-path.tsv"),delimiter="\t"))
+          arb=json.load(open("paper_bench/gl26_cache.json"))['11']['roots']['1']
+          med=lambda r,k:st.median(float(v[k]) for v in r)
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              for k,mode in [('times','false'),('stages','true')]:
+                  rr=[v for v in rows if v['opt']==mode];vs=[float(v['total']) for v in rr]
+                  print(f"{k}={mode} total={st.median(vs):.6f} range={min(vs):.6f},{max(vs):.6f} cert={med(rr,'cert'):.6f} hc={med(rr,'hc'):.6f} MB={med(rr,'bytes')/1e6:.4f} certMB={med(rr,'certbytes')/1e6:.4f}",file=f)
+              wins=sum(float(a['total'])>float(b['total']) for a,b in zip([r for r in rows if r['opt']=='false'],[r for r in rows if r['opt']=='true']))
+              print(f"info=tubes {rows[0]['tubes']} links {rows[0]['links']} reject {rows[0]['reject']} inside {rows[0]['inside']} splits {rows[0]['splits']} qmax {max(float(r['contain']) for r in rows):.8f} faster {wins}/6 alg {arb}",file=f)
+          PY
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: both1-path
+          path: results/1-path.tsv
+  performance:
+    needs: bench
+    strategy:
+      matrix:
+        label:
+          - ${{ needs.bench.outputs.times }}
+          - ${{ needs.bench.outputs.stages }}
+          - ${{ needs.bench.outputs.info }}
+    name: ${{ matrix.label }}
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo done
