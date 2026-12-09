@@ -1,9 +1,11 @@
 include("path.jl")
-const BETA=[(i,j) for i=0:20 for j=0:20-i]
+const DEG=maximum(sum(t[3]) for t in terms36)
+@assert n36==2 && all(t->t[2] in (0,1),terms36)
+const BETA=[(i,j) for i=0:DEG for j=0:DEG-i]
 const INDEX=Dict(b=>s for (s,b) in enumerate(BETA))
 # Shift the first variable, leaving powers of the second variable unexpanded.
 function firstshift(p,T)
-    h=Dict{Tuple{Int,Int,Int},Poly}();powers=[[x^k for k=0:20] for x in p]
+    h=Dict{Tuple{Int,Int,Int},Poly}();powers=[[x^k for k=0:DEG] for x in p]
     for (row,k,(a,b),c) in terms36
         u=k==0 ? PR(c) : T*c
         for i=0:a
@@ -15,7 +17,7 @@ function firstshift(p,T)
     h,powers[2]
 end
 function second(h,pow,(i,j))
-    [sum((h[(row,i,b)]*binomial(b,j)*pow[b-j+1] for b=j:20-i if haskey(h,(row,i,b)));init=PR(0)) for row=1:2]
+    [sum((h[(row,i,b)]*binomial(b,j)*pow[b-j+1] for b=j:DEG-i if haskey(h,(row,i,b)));init=PR(0)) for row=1:2]
 end
 function shifted(p,T)
     h,pow=firstshift(p,T);Dict(b=>second(h,pow,b) for b in BETA)

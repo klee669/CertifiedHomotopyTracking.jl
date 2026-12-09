@@ -8,7 +8,7 @@ function trace_for(x)
 end
 function batch_unified()
     ids=parse(Int,ENV["FIRST"]):parse(Int,ENV["LAST"])
-    @assert 2<=first(ids)<=last(ids)<=length(starts)==400
+    @assert 1<=first(ids)<=last(ids)<=length(starts)
     tr=trace_for(starts[first(ids)]);@assert tr.success
     pts=CH._prepare_trace_points(sys,tr.trace;time_map=CH._posteriori_default_time_map(sys.source))
     a,b=[node(Rational{BigInt}(p.t),p.x) for p in pts[1:2]]
@@ -45,4 +45,6 @@ function batch_unified()
         end
     end
 end
-batch_unified()
+if abspath(PROGRAM_FILE)==@__FILE__
+    batch_unified()
+end

@@ -1,0 +1,126 @@
+name: GL10 unified and GL11 worst-gap ablation
+on:
+  push:
+    branches: [codex/gl10-and-worst-dec9]
+permissions:
+  contents: read
+  actions: read
+env:
+  OPENBLAS_NUM_THREADS: 1
+  JULIA_NUM_THREADS: 1
+  JULIA_NUM_PRECOMPILE_TASKS: 2
+  JULIA_PKG_PRECOMPILE_AUTO: 0
+jobs:
+  gl10:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        first: [1,26,51,76]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12.6'
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 48023170390 -R "$GITHUB_REPOSITORY" -n coarse-runtime -D /tmp/runtime
+          mkdir -p ~/.julia
+          zstd -dc /tmp/runtime/cht-depot.tar.zst | tar -C ~/.julia -xf -
+          julia bench_cubic/lean_env.jl
+          sed -i '/^@reexport using GAP$/d' src/CertifiedHomotopyTracking.jl
+          sed -i '/^# GAP Integration$/,/^# Helper Functions$/d' src/monodromy.jl
+          julia --project=. -e 'using CertifiedHomotopyTracking'
+      - env:
+          FIRST: ${{ matrix.first }}
+        run: LAST=$((FIRST+24)) julia -t1 --project=. gl11_fixed/all_unified.jl coarse_inputs/gl10
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gl10-${{ matrix.first }}
+          path: results/unified-*.tsv
+  rank:
+    runs-on: ubuntu-24.04
+    outputs:
+      ids: ${{ steps.rank.outputs.ids }}
+      ratio: ${{ steps.rank.outputs.ratio }}
+      diff: ${{ steps.rank.outputs.diff }}
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download 48273922813 -R "$GITHUB_REPOSITORY" -n unified-all-rows -D archive
+      - id: rank
+        run: python3 gl11_fixed/report10worst.py rank
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GL11-original-ranking
+          path: results/rank.csv
+  worst:
+    needs: rank
+    name: ${{ needs.rank.outputs.ratio }} and ${{ needs.rank.outputs.diff }}
+    runs-on: ubuntu-24.04
+    outputs:
+      a: ${{ steps.stat.outputs.r0p0 }}
+      b: ${{ steps.stat.outputs.r0p1 }}
+      c: ${{ steps.stat.outputs.r1p0 }}
+      d: ${{ steps.stat.outputs.r1p1 }}
+    env:
+      IDS: ${{ needs.rank.outputs.ids }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12.6'
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 48023170390 -R "$GITHUB_REPOSITORY" -n coarse-runtime -D /tmp/runtime
+          mkdir -p ~/.julia
+          zstd -dc /tmp/runtime/cht-depot.tar.zst | tar -C ~/.julia -xf -
+          julia bench_cubic/lean_env.jl
+          sed -i '/^@reexport using GAP$/d' src/CertifiedHomotopyTracking.jl
+          sed -i '/^# GAP Integration$/,/^# Helper Functions$/d' src/monodromy.jl
+          julia --project=. -e 'using CertifiedHomotopyTracking'
+      - run: julia -t1 --project=. gl11_fixed/worst.jl coarse_inputs/gl11
+      - id: stat
+        run: python3 gl11_fixed/report10worst.py worst
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: GL11-worst-abba
+          path: results/
+  gather:
+    needs: gl10
+    runs-on: ubuntu-24.04
+    outputs:
+      info: ${{ steps.stat.outputs.info }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: gl10-*
+          path: results
+          merge-multiple: true
+      - id: stat
+        run: python3 gl11_fixed/report10worst.py gl10
+  counts:
+    needs: gather
+    name: ${{ needs.gather.outputs.info }}
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo done
+  result:
+    needs: worst
+    strategy:
+      matrix:
+        row:
+          - ${{ needs.worst.outputs.a }}
+          - ${{ needs.worst.outputs.b }}
+          - ${{ needs.worst.outputs.c || 'no separate diff path' }}
+          - ${{ needs.worst.outputs.d || 'no second comparison' }}
+    runs-on: ubuntu-24.04
+    name: ${{ matrix.row }}
+    steps:
+      - run: echo done
