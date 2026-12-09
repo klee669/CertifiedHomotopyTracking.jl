@@ -1,0 +1,90 @@
+name: GL11 optimized remaining 398 roots
+on:
+  push:
+    branches: [codex/gl11-both-all-dec9]
+permissions:
+  contents: read
+  actions: read
+env:
+  OPENBLAS_NUM_THREADS: 1
+  JULIA_NUM_THREADS: 1
+  JULIA_NUM_PRECOMPILE_TASKS: 2
+  JULIA_PKG_PRECOMPILE_AUTO: 0
+jobs:
+  measure:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - {first: 2, last: 100}
+          - {first: 102, last: 200}
+          - {first: 201, last: 300}
+          - {first: 301, last: 400}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12.6'
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 48023170390 -R "$GITHUB_REPOSITORY" -n coarse-runtime -D /tmp/runtime
+          mkdir -p ~/.julia
+          zstd -dc /tmp/runtime/cht-depot.tar.zst | tar -C ~/.julia -xf -
+          julia bench_cubic/lean_env.jl
+          sed -i '/^@reexport using GAP$/d' src/CertifiedHomotopyTracking.jl
+          sed -i '/^# GAP Integration$/,/^# Helper Functions$/d' src/monodromy.jl
+          julia --project=. -e 'using CertifiedHomotopyTracking'
+      - env:
+          FIRST: ${{ matrix.first }}
+          LAST: ${{ matrix.last }}
+        run: julia -t1 --project=. gl11_fixed/both_all.jl coarse_inputs/gl11
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: new-${{ matrix.first }}
+          path: results/new-*.tsv
+          if-no-files-found: error
+  report:
+    needs: measure
+    if: always()
+    runs-on: ubuntu-24.04
+    outputs:
+      counts: ${{ steps.sum.outputs.counts }}
+      times: ${{ steps.sum.outputs.times }}
+      bytes: ${{ steps.sum.outputs.bytes }}
+      audit: ${{ steps.sum.outputs.audit }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: results
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 48273922813 -n unified-all-rows -D old
+          gh run download 48303894009 -n both1-path -D old1
+          gh run download 48299616955 -n both101-path -D old101
+      - id: sum
+        run: python3 gl11_fixed/compare_all.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: matched-400
+          path: results
+  result:
+    needs: report
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        label:
+          - ${{ needs.report.outputs.counts }}
+          - ${{ needs.report.outputs.times }}
+          - ${{ needs.report.outputs.bytes }}
+          - ${{ needs.report.outputs.audit }}
+    name: ${{ matrix.label }}
+    steps:
+      - run: echo done

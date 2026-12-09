@@ -3,9 +3,9 @@ function archived()
     rows=split.(readlines(joinpath(@__DIR__,"results","gated-links.tsv"))[2:end],'\t')
     [(parse(Rational{BigInt},s[1]),parse(Rational{BigInt},s[2]),parse(Int,s[3])) for s in rows]
 end
-function execute(opt,tr=nothing)
+function execute(opt,tr=nothing,id=1)
     reuse_both[]=opt;empty!(event);searching[]=0.0
-    x=starts[1];c=TrialCounts(zeros(Int,6))
+    x=starts[id];c=TrialCounts(zeros(Int,6))
     h=@timed (isnothing(tr) ? trace_for(x) : tr);@assert h.value.success
     m=@timed begin
         opt && (path_plan[]=plan())
@@ -51,4 +51,6 @@ function batch1()
         end
     end
 end
-batch1()
+if abspath(PROGRAM_FILE)==@__FILE__
+    batch1()
+end
