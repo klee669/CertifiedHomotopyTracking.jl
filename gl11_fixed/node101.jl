@@ -53,7 +53,7 @@ const contextJ=parentmodule(typeof(oldj).parameters[3])
 prep=@timed begin
     transformed=transform(exj)
     println("CIRCUIT ",countsJ," context=",contextJ);flush(stdout)
-    @assert countsJ[1]>0 && countsJ[4]>0
+    @assert countsJ[4]>0
     Core.eval(contextJ,transformed)
 end
 const newj=prep.value

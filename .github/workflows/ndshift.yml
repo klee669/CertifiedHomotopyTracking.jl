@@ -1,0 +1,65 @@
+name: Dimension-independent staged shifts and peak resident memory
+on:
+  push:
+    branches: [codex/gl-ndshift-dec10]
+permissions:
+  contents: read
+  actions: read
+env:
+  OPENBLAS_NUM_THREADS: 1
+  JULIA_NUM_THREADS: 1
+  JULIA_NUM_PRECOMPILE_TASKS: 2
+  JULIA_PKG_PRECOMPILE_AUTO: 0
+jobs:
+  bench:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        tag: [gl10, gl36, gl15]
+        engine: [paired]
+    env:
+      TAG: ${{ matrix.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - if: matrix.engine != 'alg'
+        uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12.6'
+      - if: matrix.engine != 'alg'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 48023170390 -R "$GITHUB_REPOSITORY" -n coarse-runtime -D /tmp/runtime
+          mkdir -p ~/.julia
+          zstd -dc /tmp/runtime/cht-depot.tar.zst | tar -C ~/.julia -xf -
+          julia bench_cubic/lean_env.jl
+          sed -i '/^@reexport using GAP$/d' src/CertifiedHomotopyTracking.jl
+          sed -i '/^# GAP Integration$/,/^# Helper Functions$/d' src/monodromy.jl
+          julia --project=. -e 'using CertifiedHomotopyTracking'
+      - run: mkdir -p results
+      - if: matrix.tag != 'gl10'
+        uses: actions/download-artifact@v4
+        with:
+          name: gl-linux
+          path: dist
+          run-id: 47826951958
+          github-token: ${{ github.token }}
+      - run: |
+          core=$(python3 -c 'import os;print(min(os.sched_getaffinity(0)))')
+          lscpu > results/cpu.txt
+          /usr/bin/time -f 'PROCESS_PEAK_KIB %M' taskset -c "$core" julia -t1 --project=. gl11_fixed/ndpaths.jl coarse_inputs/$TAG >results/cht.log 2>&1
+      - if: always() && matrix.tag != 'gl10'
+        run: |
+          core=$(python3 -c 'import os;print(min(os.sched_getaffinity(0)))')
+          chmod +x dist/algpath
+          echo 'bfc3a7689eff20f662cf65589d1504f31423022e79a2ae15903ed41e4f8e1d9a  dist/algpath' | sha256sum -c -
+          for mode in off on on off off on on off; do
+            flags=(); if [[ "$mode" == on ]]; then flags+=(--homogenize); fi
+            /usr/bin/time -f 'PROCESS_PEAK_KIB %M' taskset -c "$core" dist/algpath --jobs 1 --arithmetic arb --stats --hide-solutions "${flags[@]}" gl11_fixed/nd-$TAG.json >>results/alg-$mode.log 2>&1
+          done
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nd-${{ matrix.tag }}
+          path: results/

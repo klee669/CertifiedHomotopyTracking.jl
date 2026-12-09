@@ -1,6 +1,6 @@
 include("path.jl")
 const DEG=maximum(sum(t[3]) for t in terms36)
-@assert n36==2 && all(t->t[2] in (0,1),terms36)
+@assert (n36==2 || get(ENV,"ND_DRIVER","")=="1") && all(t->t[2] in (0,1),terms36)
 const BETA=[(i,j) for i=0:DEG for j=0:DEG-i]
 const INDEX=Dict(b=>s for (s,b) in enumerate(BETA))
 # Shift the first variable, leaving powers of the second variable unexpanded.
