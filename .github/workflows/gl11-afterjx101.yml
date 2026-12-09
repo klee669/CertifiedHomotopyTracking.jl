@@ -30,7 +30,7 @@ jobs:
           julia --project=. -e 'using CertifiedHomotopyTracking'
       - run: |
           mkdir -p results
-          julia -t1 --project=. gl11_fixed/afterjx.jl coarse_inputs/gl11 > results/julia.txt 2>&1
+          julia -t1 --project=. gl11_fixed/shiftbuf101.jl coarse_inputs/gl11 > results/julia.txt 2>&1
       - if: always()
         uses: actions/upload-artifact@v4
         with:
