@@ -14,6 +14,8 @@ jobs:
   bench:
     runs-on: ubuntu-24.04
     outputs:
+      diagnostic: ${{ steps.diag.outputs.diag }}
+      checks: ${{ steps.sum.outputs.checks }}
       info: ${{ steps.sum.outputs.info }}
       stages: ${{ steps.sum.outputs.stages }}
 
@@ -33,7 +35,13 @@ jobs:
           sed -i '/^@reexport using GAP$/d' src/CertifiedHomotopyTracking.jl
           sed -i '/^# GAP Integration$/,/^# Helper Functions$/d' src/monodromy.jl
           julia --project=. -e 'using CertifiedHomotopyTracking'
-      - run: julia -t1 --project=. gl11_fixed/both1.jl coarse_inputs/gl11
+      - run: |
+          set -o pipefail
+          mkdir -p results
+          julia -t1 --project=. gl11_fixed/both1.jl coarse_inputs/gl11 2>&1 | tee results/console.log
+      - id: diag
+        if: always()
+        run: echo "diag=$(grep -m1 -E 'ERROR:|signal \(' results/console.log | cut -c1-200)" >> "$GITHUB_OUTPUT"
       - id: sum
         run: |
           python3 - <<'PY'
@@ -42,6 +50,7 @@ jobs:
           arb=json.load(open("paper_bench/gl26_cache.json"))['11']['roots']['1']
           med=lambda r,k:st.median(float(v[k]) for v in r)
           with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              print("checks="+open("results/frozen1.txt").read().strip().replace("\n",";")+" native="+str(sorted(set((r['tubes'],r['links'],r['matching'],r['archive']) for r in rows))),file=f)
               for k,mode in [('times','false'),('stages','true')]:
                   rr=[v for v in rows if v['opt']==mode];vs=[float(v['total']) for v in rr]
                   print(f"{k}={mode} total={st.median(vs):.6f} range={min(vs):.6f},{max(vs):.6f} cert={med(rr,'cert'):.6f} hc={med(rr,'hc'):.6f} MB={med(rr,'bytes')/1e6:.4f} certMB={med(rr,'certbytes')/1e6:.4f}",file=f)
@@ -52,7 +61,14 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: both1-path
-          path: results/1-path.tsv
+          path: results/
+  diagnostic:
+    if: always()
+    needs: bench
+    name: "Diagnostic ${{ needs.bench.outputs.diagnostic }}"
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo checked
   performance:
     needs: bench
     strategy:
@@ -61,6 +77,7 @@ jobs:
           - ${{ needs.bench.outputs.times }}
           - ${{ needs.bench.outputs.stages }}
           - ${{ needs.bench.outputs.info }}
+          - ${{ needs.bench.outputs.checks }}
     name: ${{ matrix.label }}
     runs-on: ubuntu-24.04
     steps:
