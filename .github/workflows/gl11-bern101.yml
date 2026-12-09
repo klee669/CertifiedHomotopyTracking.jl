@@ -1,0 +1,70 @@
+name: GL11 101 fixed-shift Bernstein reuse
+on:
+  push:
+    branches: [codex/gl11-bern101-dec9]
+permissions:
+  contents: read
+  actions: read
+env:
+  OPENBLAS_NUM_THREADS: 1
+  JULIA_NUM_THREADS: 1
+  JULIA_NUM_PRECOMPILE_TASKS: 2
+  JULIA_PKG_PRECOMPILE_AUTO: 0
+jobs:
+  bench:
+    runs-on: ubuntu-24.04
+    outputs:
+      info: ${{ steps.sum.outputs.info }}
+      stages: ${{ steps.sum.outputs.stages }}
+
+      times: ${{ steps.sum.outputs.times }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12.6'
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 48023170390 -R "$GITHUB_REPOSITORY" -n coarse-runtime -D /tmp/runtime
+          mkdir -p ~/.julia
+          zstd -dc /tmp/runtime/cht-depot.tar.zst | tar -C ~/.julia -xf -
+          julia bench_cubic/lean_env.jl
+          sed -i '/^@reexport using GAP$/d' src/CertifiedHomotopyTracking.jl
+          sed -i '/^# GAP Integration$/,/^# Helper Functions$/d' src/monodromy.jl
+          julia --project=. -e 'using CertifiedHomotopyTracking'
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download 48291707434 -R "$GITHUB_REPOSITORY" -n root101-fixed -D archive
+      - run: julia -t1 --project=. gl11_fixed/bern101.jl coarse_inputs/gl11
+      - id: sum
+        run: |
+          python3 - <<'PY'
+          import csv,statistics as s,os
+          rd=lambda f:list(csv.DictReader(open('results/'+f+'.tsv'),delimiter='\t'))
+          b=rd('bounds');t=rd('times')
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              print('info=equal %d/%d bounds; scores %d/7; pass %d/7; fallback %d; maxq %.12g'%(sum(int(r['equal']) for r in b),sum(int(r['count']) for r in b),sum(r['base']==r['new'] for r in b),sum(float(r['new'])<1 for r in b),sum(r['fallback']=='true' for r in b),max(float(r['new']) for r in b)),file=f)
+              for key,scope in [('times','full'),('stages','bern')]:
+                  pairs=[[r for r in t if r['scope']==scope and r['alt']==alt] for alt in ('false','true')]
+                  vals=[[float(r['sec']) for r in p] for p in pairs]
+                  cols=['%.6fs [%.5f,%.5f] %.3fMB'%(s.median(v),min(v),max(v),s.median(int(r['bytes']) for r in p)/1e6) for v,p in zip(vals,pairs)]
+                  print(key+'='+scope+' '+ ' vs '.join(cols)+' faster '+str(sum(y<x for x,y in zip(*vals)))+'/10',file=f)
+          PY
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bern101-fixed
+          path: results/
+  profile:
+    needs: bench
+    name: ${{ needs.bench.outputs.stages }}
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo done
+  result:
+    needs: bench
+    name: ${{ needs.bench.outputs.info }} | ${{ needs.bench.outputs.times }}
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo done
