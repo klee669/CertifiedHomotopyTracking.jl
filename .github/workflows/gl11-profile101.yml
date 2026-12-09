@@ -1,0 +1,77 @@
+name: GL11 101 frozen shift and Bernstein cost
+on:
+  push:
+    branches: [codex/gl11-profile101-shift]
+permissions:
+  contents: read
+  actions: read
+env:
+  OPENBLAS_NUM_THREADS: 1
+  JULIA_NUM_THREADS: 1
+  JULIA_NUM_PRECOMPILE_TASKS: 2
+  JULIA_PKG_PRECOMPILE_AUTO: 0
+jobs:
+  bench:
+    runs-on: ubuntu-24.04
+    outputs:
+      info: ${{ steps.sum.outputs.info }}
+      stages: ${{ steps.sum.outputs.stages }}
+      target: ${{ steps.sum.outputs.target }}
+      times: ${{ steps.sum.outputs.times }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12.6'
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 48023170390 -R "$GITHUB_REPOSITORY" -n coarse-runtime -D /tmp/runtime
+          mkdir -p ~/.julia
+          zstd -dc /tmp/runtime/cht-depot.tar.zst | tar -C ~/.julia -xf -
+          julia bench_cubic/lean_env.jl
+          sed -i '/^@reexport using GAP$/d' src/CertifiedHomotopyTracking.jl
+          sed -i '/^# GAP Integration$/,/^# Helper Functions$/d' src/monodromy.jl
+          julia --project=. -e 'using CertifiedHomotopyTracking'
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download 48291707434 -R "$GITHUB_REPOSITORY" -n root101-fixed -D archive
+      - run: julia -t1 --project=. gl11_fixed/stages101.jl coarse_inputs/gl11
+      - id: sum
+        run: |
+          python3 - <<'PY'
+          import csv,statistics as s,os
+          rd=lambda f:list(csv.DictReader(open('results/'+f+'.tsv'),delimiter='\t'))
+          med=lambda a,k:s.median(float(r[k]) for r in a)
+          st=rd('stages');t=rd('times');b=rd('bounds');z=rd('new-stage')
+          baseline=[r for r in t if r['alt']=='false'];new=[r for r in t if r['alt']=='true']
+          with open(os.environ['GITHUB_OUTPUT'],'a') as out:
+            def put(k,x): print(k+'='+x,file=out)
+            put('stages','; '.join('%s %.5fs %.3fMB'%(k,med(st,k+'_s'),med(st,k+'_bytes')/1e6) for k in ['shift','bern','rest']))
+            put('target',open('results/plan.txt').read().strip()+' improved %.5fs %.3fMB'%(med(z,'seconds'),med(z,'bytes')/1e6))
+            put('info','pass=%s equal=%s fallback=%s maxq=%.12g'%(sum(float(r['new'])<1 for r in b),sum(r['baseline']==r['new'] for r in b),sum(r['fallback']=='true' for r in b),max(float(r['new']) for r in b)))
+            put('times',' vs '.join('%.6fs [%.5f,%.5f] %.3fMB'%(med(a,'seconds'),min(float(r['seconds']) for r in a),max(float(r['seconds']) for r in a),med(a,'bytes')/1e6) for a in [baseline,new]))
+          PY
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: profile101-fixed
+          path: results/
+  profile:
+    needs: bench
+    name: ${{ needs.bench.outputs.stages }}
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo done
+  result:
+    needs: bench
+    name: ${{ needs.bench.outputs.info }} | ${{ needs.bench.outputs.times }}
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo done
+  target:
+    needs: bench
+    name: ${{ needs.bench.outputs.target }}
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo done
