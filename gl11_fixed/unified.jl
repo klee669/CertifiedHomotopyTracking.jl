@@ -1,4 +1,7 @@
 include("three.jl")
+include("path_reuse.jl")
+const reuse_both=Ref(false)
+const path_plan=Ref{Vector{Tuple{Int,Int,Int,Int,Int,AcbFieldElem}}}()
 const event=NamedTuple[]
 const factored=Ref(false)
 const profileU=Ref(false)
@@ -22,10 +25,10 @@ function united(a,b,inside,rout)
     fl=[maximum(up(abs(evaluate(p[j],C((v.t-a.t)/(b.t-a.t)))-v.x[j])+2R(v.radius))
            for v in (a,inside...,b)) for j=1:2]
     tic=time_ns()
-    h,pow=factored[] ? factor_shift(p,T) : firstshift(p,T)
+    h,pow=reuse_both[] ? cachedshift(p,T,path_plan[]) : (factored[] ? factor_shift(p,T) : firstshift(p,T))
     profileU[] && (counters[1]+=(time_ns()-tic)*1e-9)
     tic=time_ns()
-    M=fm(p[2]);mp=[M^k for k=0:DEG];mh=Dict(key=>fm(v) for (key,v) in h)
+    M=fm(p[2]);mp=[M^k for k=0:DEG];mh=reuse_both[] ? mh1(h) : Dict(key=>fm(v) for (key,v) in h)
     U=[sum((mh[row,i,b2]*binomial(b2,j)*mp[b2-j+1] for b2=j:DEG-i if haskey(mh,(row,i,b2)));init=R(0))
        for row=1:2,(i,j) in BETA]
     profileU[] && (counters[2]+=(time_ns()-tic)*1e-9)
