@@ -76,4 +76,6 @@ function pathU()
     end
     println("UNIFIED ",vals)
 end
-pathU()
+if abspath(PROGRAM_FILE)==@__FILE__
+    pathU()
+end
