@@ -1,0 +1,63 @@
+name: GL11 gated posteriori all 400
+on:
+  push:
+    branches: [codex/gl11-gated-all-dec9]
+permissions:
+  contents: read
+  actions: read
+env:
+  OPENBLAS_NUM_THREADS: 1
+  JULIA_NUM_THREADS: 1
+  JULIA_NUM_PRECOMPILE_TASKS: 2
+  JULIA_PKG_PRECOMPILE_AUTO: 0
+jobs:
+  measure:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        first: [1,51,101,151,201,251,301,351]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12.6'
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 48023170390 -R "$GITHUB_REPOSITORY" -n coarse-runtime -D /tmp/runtime
+          mkdir -p ~/.julia
+          zstd -dc /tmp/runtime/cht-depot.tar.zst | tar -C ~/.julia -xf -
+          julia bench_cubic/lean_env.jl
+          sed -i '/^@reexport using GAP$/d' src/CertifiedHomotopyTracking.jl
+          sed -i '/^# GAP Integration$/,/^# Helper Functions$/d' src/monodromy.jl
+          julia --project=. -e 'using CertifiedHomotopyTracking'
+      - env:
+          FIRST: ${{ matrix.first }}
+        run: LAST=$((FIRST+49)) julia -t1 --project=. gl11_fixed/all.jl coarse_inputs/gl11
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gated-${{ matrix.first }}
+          path: results/gated-*.tsv
+          if-no-files-found: error
+  report:
+    needs: measure
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: gated-*
+          path: results
+          merge-multiple: true
+      - run: |
+          python3 - <<'PY'
+          import glob,csv,os
+          rows=[r for f in glob.glob("results/gated-*.tsv") for r in csv.DictReader(open(f),delimiter="\t")]
+          ids=[int(r["id"]) for r in rows];ok=[r for r in rows if r["ok"]=="true"]
+          s=lambda k:sum(float(r[k]) for r in ok)
+          print(f"Recorded {len(ids)}/400; certified {len(ok)}/400; successful paths: {s('tubes'):.0f} tubes, {s('hc_s'):.3f}s HC + {s('cert_s'):.3f}s cert",file=open(os.environ['GITHUB_STEP_SUMMARY'],'a'))
+          assert sorted(ids)==list(range(1,401)) and len(ok)==400
+          PY
