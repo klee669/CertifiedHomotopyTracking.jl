@@ -1,0 +1,58 @@
+name: GL11 root 101 grouped seven frozen tubes
+on:
+  push:
+    branches: [codex/gl11-grouped-101-dec9]
+permissions:
+  contents: read
+  actions: read
+env:
+  OPENBLAS_NUM_THREADS: 1
+  JULIA_NUM_THREADS: 1
+  JULIA_NUM_PRECOMPILE_TASKS: 2
+  JULIA_PKG_PRECOMPILE_AUTO: 0
+jobs:
+  bench:
+    runs-on: ubuntu-24.04
+    outputs:
+      info: ${{ steps.sum.outputs.info }}
+      times: ${{ steps.sum.outputs.times }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12.6'
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 48023170390 -R "$GITHUB_REPOSITORY" -n coarse-runtime -D /tmp/runtime
+          mkdir -p ~/.julia
+          zstd -dc /tmp/runtime/cht-depot.tar.zst | tar -C ~/.julia -xf -
+          julia bench_cubic/lean_env.jl
+          sed -i '/^@reexport using GAP$/d' src/CertifiedHomotopyTracking.jl
+          sed -i '/^# GAP Integration$/,/^# Helper Functions$/d' src/monodromy.jl
+          julia --project=. -e 'using CertifiedHomotopyTracking'
+      - run: julia -t1 --project=. gl11_fixed/group101.jl coarse_inputs/gl11
+      - id: sum
+        run: |
+          python3 - <<'PY'
+          import csv,os,statistics as st
+          rd=lambda f:list(csv.DictReader(open('results/101-'+f+'.tsv'),delimiter='\t'))
+          t=rd('tubes');m=rd('times');ok=sum(float(r['group_q'])<1 for r in t)
+          a='pass=%d/%d max_diff=%.2g max_q=%.12g fallback=%s'%(ok,len(t),max(abs(float(r['old_q'])-float(r['group_q'])) for r in t),max(float(r['group_q']) for r in t),','.join(sorted(set(r['fallback'] for r in m if r['mode']=='true'))))
+          parts=[]
+          for mode in ['false','true']:
+              sel=[r for r in m if r['mode']==mode];v=[float(r['seconds']) for r in sel];b=[int(r['bytes']) for r in sel]
+              parts.append('%.5fs(%.5f,%.5f) %.3fMB'%(st.median(v),min(v),max(v),st.median(b)/1e6))
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f: print('info='+a,'times='+' vs '.join(parts),sep='\n',file=f)
+          PY
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: root101-fixed
+          path: results/101-*.tsv
+  report:
+    needs: bench
+    name: ${{ needs.bench.outputs.info }} | ${{ needs.bench.outputs.times }}
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo done
