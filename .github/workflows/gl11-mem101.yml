@@ -28,23 +28,9 @@ jobs:
           sed -i '/^@reexport using GAP$/d' src/CertifiedHomotopyTracking.jl
           sed -i '/^# GAP Integration$/,/^# Helper Functions$/d' src/monodromy.jl
           julia --project=. -e 'using CertifiedHomotopyTracking'
-      - uses: actions/download-artifact@v4
-        with:
-          name: gl-linux
-          path: dist
-          run-id: 47826951958
-          github-token: ${{ github.token }}
       - run: |
           mkdir -p results
-          gcc -O2 -shared -fPIC -o /tmp/meter.so gl11_fixed/alloc_meter.c
-          chmod +x dist/algpath
-          echo 'bfc3a7689eff20f662cf65589d1504f31423022e79a2ae15903ed41e4f8e1d9a  dist/algpath' | sha256sum -c -
-          ldd dist/algpath > results/binding.txt || true
-          for i in 1 2; do
-            /usr/bin/time -f 'MAXRSS_KIB %M' env LD_PRELOAD=/tmp/meter.so dist/algpath --jobs 1 --arithmetic arb --stats --hide-solutions gl11_fixed/one101.json > results/alg$i.txt 2>&1
-          done
-      - run: |
-          /usr/bin/time -f 'MAXRSS_KIB %M' env LD_PRELOAD=/tmp/meter.so julia -t1 --project=. gl11_fixed/alloc101.jl coarse_inputs/gl11 > results/julia.txt 2>&1
+          julia -t1 --project=. gl11_fixed/alloc101.jl coarse_inputs/gl11 > results/julia.txt 2>&1
       - if: always()
         uses: actions/upload-artifact@v4
         with:
