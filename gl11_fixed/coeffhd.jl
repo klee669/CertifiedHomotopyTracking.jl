@@ -143,4 +143,4 @@ function mainhd()
     end
     write("results/selected.txt",string(candidate))
 end
-mainhd()
+if abspath(PROGRAM_FILE)==@__FILE__;mainhd();end

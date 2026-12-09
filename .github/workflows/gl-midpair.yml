@@ -1,0 +1,74 @@
+name: Mid-size bivariate fiber comparison
+on:
+  push:
+    branches: [codex/gl-midpair-dec10]
+permissions:
+  contents: read
+  actions: read
+env:
+  OPENBLAS_NUM_THREADS: 1
+  JULIA_NUM_THREADS: 1
+  JULIA_NUM_PRECOMPILE_TASKS: 2
+  JULIA_PKG_PRECOMPILE_AUTO: 0
+jobs:
+  bench:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        tag: [gl10, mix1216]
+        engine: [cht-time, cht-mem, alg]
+    env:
+      TAG: ${{ matrix.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - if: matrix.engine != 'alg'
+        uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12.6'
+      - if: matrix.engine != 'alg'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 48023170390 -R "$GITHUB_REPOSITORY" -n coarse-runtime -D /tmp/runtime
+          mkdir -p ~/.julia
+          zstd -dc /tmp/runtime/cht-depot.tar.zst | tar -C ~/.julia -xf -
+          julia bench_cubic/lean_env.jl
+          sed -i '/^@reexport using GAP$/d' src/CertifiedHomotopyTracking.jl
+          sed -i '/^# GAP Integration$/,/^# Helper Functions$/d' src/monodromy.jl
+          julia --project=. -e 'using CertifiedHomotopyTracking'
+      - run: |
+          mkdir -p results
+          python3 gl11_fixed/midinput.py "$TAG"
+          gcc -O2 -shared -fPIC -o /tmp/meter.so gl11_fixed/alloc_meter.c
+          lscpu > results/cpu.txt
+      - if: matrix.engine == 'alg'
+        uses: actions/download-artifact@v4
+        with:
+          name: gl-linux
+          path: dist
+          run-id: 47826951958
+          github-token: ${{ github.token }}
+      - if: matrix.engine == 'alg'
+        run: |
+          chmod +x dist/algpath
+          echo 'bfc3a7689eff20f662cf65589d1504f31423022e79a2ae15903ed41e4f8e1d9a  dist/algpath' | sha256sum -c -
+          for seq in 'off on' 'on off' 'off on' 'on off'; do
+            for mode in $seq; do
+              flags=(); if [[ "$mode" == "on" ]]; then flags+=(--homogenize); fi
+              dist/algpath --jobs 1 --arithmetic arb --stats --hide-solutions "${flags[@]}" mid/$TAG/input.json >> results/alg-$mode.log
+            done
+          done
+          for mode in off on; do
+            flags=(); if [[ "$mode" == "on" ]]; then flags+=(--homogenize); fi
+            /usr/bin/time -f 'MAXRSS_KIB %M' env LD_PRELOAD=/tmp/meter.so dist/algpath --jobs 1 --arithmetic arb --stats --hide-solutions "${flags[@]}" mid/$TAG/input.json > results/alg-$mode-mem.log 2>&1
+          done
+      - if: matrix.engine == 'cht-time'
+        run: /usr/bin/time -f 'MAXRSS_KIB %M' julia -t1 --project=. gl11_fixed/midpaths.jl mid/$TAG > results/log.txt 2>&1
+      - if: matrix.engine == 'cht-mem'
+        run: /usr/bin/time -f 'MAXRSS_KIB %M' env MEM=1 LD_PRELOAD=/tmp/meter.so julia -t1 --project=. gl11_fixed/midpaths.jl mid/$TAG > results/log.txt 2>&1
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.tag }}-${{ matrix.engine }}
+          path: results
