@@ -16,8 +16,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        tag: [gl10, mix1216]
-        engine: [cht-time, cht-mem, alg]
+        tag: [mix1216]
+        engine: [alg]
     env:
       TAG: ${{ matrix.tag }}
     steps:
@@ -56,7 +56,7 @@ jobs:
           for seq in 'off on' 'on off' 'off on' 'on off'; do
             for mode in $seq; do
               flags=(); if [[ "$mode" == "on" ]]; then flags+=(--homogenize); fi
-              dist/algpath --jobs 1 --arithmetic arb --stats --hide-solutions "${flags[@]}" mid/$TAG/input.json >> results/alg-$mode.log
+              dist/algpath --jobs 1 --arithmetic arb --stats --hide-solutions "${flags[@]}" mid/$TAG/input.json >> results/alg-$mode.log 2>> results/alg-errors.log
             done
           done
           for mode in off on; do

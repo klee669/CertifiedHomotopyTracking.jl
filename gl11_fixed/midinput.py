@@ -1,4 +1,5 @@
 import cmath,itertools,json,math,random,sys
+import re
 from pathlib import Path
 sys.path.insert(0,"paper_bench")
 from gl26_inputs import terms
@@ -26,6 +27,10 @@ else:
         z=cmath.exp(2j*math.pi*i/d);return f"{z.real:.17f} {'+' if z.imag>=0 else '-'} {abs(z.imag):.17f}*I"
     data=dict(system=eqs,variables=["x0","x1"],parameters=["t"],path=[["0.0"],["1.0"]],
               fiber=[[point(i,12),point(j,16)] for i,j in itertools.product(range(12),range(16))])
+if tag=="mix1216":
+    spaced=[re.sub(r"(?<=\d)([+-])(?=\d)",r" \1 ",eq) for eq in data["system"]]
+    assert all(terms(x,2)==terms(y,2) for x,y in zip(data["system"],spaced))
+    data["system"]=spaced
 convert(data,dest);(dest/"input.json").write_text(json.dumps(data))
 with (dest/"terms").open("w") as out:
     for k,eq in enumerate(data["system"],1):
