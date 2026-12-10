@@ -1,7 +1,7 @@
-name: GL11 root 101 and ED seed4-m5 first and warm certification
+name: GL11 root 101 JIT attribution and generic HC/node workload
 on:
   push:
-    branches: [codex/pc-gl11-ed-paired]
+    branches: [codex/jit-gl11-101]
 permissions:
   contents: read
   actions: read
@@ -24,11 +24,15 @@ jobs:
           sed -i '/^# GAP Integration$/,/^# Helper Functions$/d' src/monodromy.jl
           mkdir -p results
           julia --project=. -e 'using Pkg; Pkg.instantiate(;allow_autoprecomp=false)'
-          for mode in base small; do
+          for mode in small extra; do
             mkdir -p /tmp/pkg-$mode /tmp/depot-$mode
             cp -R src Project.toml Manifest.toml /tmp/pkg-$mode/
-            if [[ "$mode" == base ]]; then sed -i '/^include("precompile.jl")$/d' /tmp/pkg-base/src/CertifiedHomotopyTracking.jl; fi
-            JULIA_DEPOT_PATH="/tmp/depot-$mode:$HOME/.julia:" julia --project=/tmp/pkg-$mode -e 'using CertifiedHomotopyTracking; @assert dirname(dirname(pathof(CertifiedHomotopyTracking)))==dirname(Base.active_project())'
+            if [[ "$mode" == extra ]]; then cat gl11_fixed/extra101.jl >> /tmp/pkg-extra/src/precompile.jl; fi
+            if ! JULIA_DEPOT_PATH="/tmp/depot-$mode:$HOME/.julia:" julia --project=/tmp/pkg-$mode -e 'using CertifiedHomotopyTracking; @assert dirname(dirname(pathof(CertifiedHomotopyTracking)))==dirname(Base.active_project())' >results/build-$mode.log 2>&1; then
+              if [[ "$mode" == small ]]; then exit 1; fi
+              touch results/extra-failed
+            fi
+            du -sk /tmp/depot-$mode/compiled/v*/CertifiedHomotopyTracking >>results/build-$mode.log
           done
       - run: |
           mkdir -p results
@@ -39,5 +43,5 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: pc-gl11-ed-paired
+          name: jit-gl11-101
           path: results/

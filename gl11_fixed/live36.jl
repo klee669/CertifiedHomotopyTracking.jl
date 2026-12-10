@@ -41,6 +41,9 @@ node(t,x)=CH._certify_trace_node(ns36,(;t,x);node_refinement_radius=1e-8,tau=.12
 mark("node_evaluators")
 const owner=CH.prepare_posteriori_tracker(sys)
 const hom=CH.posteriori_hc_homotopy(owner)
+if get(ENV,"PC_PROFILE","0")=="1"
+    include("jit101.jl")
+end
 function certify36()
     empty!(event);c=TrialCounts(zeros(Int,6))
     st=CH._refine_start_for_hc_trace(sys,root36,0;radius=1e-8,tau=.125)
@@ -54,9 +57,14 @@ mark("hc_ready")
 function measure_path(rep)
     rep>0 && GC.gc()
     start=time_ns()
-    n,c=certify36()
+    n,c=get(ENV,"PC_PROFILE","0")=="1" ? profile101() : certify36()
     elapsed=(time_ns()-start)*1e-9
     rep==0 && mark("first")
+    if get(ENV,"PC_PROFILE","0")=="1"
+        for (phase,wall,comp,recomp) in samples
+            println("PHASE ",rep," ",phase," ",wall," ",comp," ",recomp)
+        end
+    end
     w=filter(e->e.ok,event)
     @assert length(w)==c.v[1] && first(w).a.t==0 && last(w).b===n
     @assert all(w[j].b===w[j+1].a for j=1:length(w)-1)

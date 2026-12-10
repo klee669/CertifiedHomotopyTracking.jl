@@ -10,9 +10,11 @@ with (out / "paths.tsv").open("w") as f:
     w = csv.writer(f, delimiter="\t")
     w.writerow("input pair mode rep ready_s first_s path_s tubes rejects links end_t".split())
     for pair in range(1, 5):
-        for tag, root in (("gl11", "101"), ("seed4-m5", "1")):
-            for mode in (("base", "small") if pair % 2 else ("small", "base")):
+        for tag, root in (("gl11", "101"),):
+            for mode in (("small", "extra") if pair % 2 else ("extra", "small")):
+                if mode=="extra" and (out/"extra-failed").exists(): continue
                 env = dict(os.environ, PC_INPUT=tag, PC_ROOT=root,
+                           PC_PROFILE=str(int(pair>2)),
                            JULIA_DEPOT_PATH=f"/tmp/depot-{mode}:{Path.home()}/.julia:")
                 cmd = ["taskset", "-c", core, "julia", "--compiled-modules=existing",
                        "-t1", f"--project=/tmp/pkg-{mode}", "gl11_fixed/live36.jl"]
