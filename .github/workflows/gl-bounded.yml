@@ -1,0 +1,54 @@
+name: GL full small fibers and representative large paths
+on:
+  push:
+    branches: [codex/gl-fiber-scope]
+permissions: {contents: read, actions: read}
+env:
+  JULIA_NUM_THREADS: 1
+  OPENBLAS_NUM_THREADS: 1
+  JULIA_NUM_PRECOMPILE_TASKS: 2
+  JULIA_PKG_PRECOMPILE_AUTO: 0
+jobs:
+  stop-superseded:
+    permissions: {actions: write, contents: read}
+    runs-on: ubuntu-24.04
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          p=repos/$GITHUB_REPOSITORY/actions/runs/48619604914
+          test "$(gh api "$p" --jq .head_branch)" = codex/gl-latest-fibers
+          if [ "$(gh api "$p" --jq .status)" != completed ]; then gh api --method POST "$p/cancel" --silent; fi
+  row:
+    runs-on: ubuntu-24.04
+    strategy:
+      max-parallel: 4
+      fail-fast: false
+      matrix:
+        group: ['36 37 1 2','9 15 3 4','10 16 11 18','24 5 6 7','25 12 8','26 17 13','21 22']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with: {version: '1.12.6'}
+      - uses: julia-actions/cache@v2
+      - uses: actions/download-artifact@v4
+        with:
+          name: gl-linux
+          run-id: 47826951958
+          github-token: ${{ github.token }}
+          path: dist
+      - run: |
+          chmod +x dist/algpath
+          echo 'bfc3a7689eff20f662cf65589d1504f31423022e79a2ae15903ed41e4f8e1d9a  dist/algpath' | sha256sum -c -
+          mkdir -p results
+          gcc -O2 -shared -fPIC -o /tmp/meter.so gl11_fixed/alloc_meter.c
+          julia bench_cubic/lean_env.jl
+          sed -i '/^@reexport using GAP$/d' src/CertifiedHomotopyTracking.jl
+          sed -i '/^# GAP Integration$/,/^# Helper Functions$/d' src/monodromy.jl
+          julia --project=. -e 'using Pkg;Pkg.instantiate(;allow_autoprecomp=false);using CertifiedHomotopyTracking'
+          python3 -u gl11_fixed/scoped_gl.py ${{ matrix.group }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scoped-${{ strategy.job-index }}
+          path: results/
