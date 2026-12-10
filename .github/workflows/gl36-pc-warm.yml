@@ -1,7 +1,7 @@
-name: GL11 root 101 JIT attribution and generic HC/node workload
+name: GL11 root 101 isolated first-node evaluators
 on:
   push:
-    branches: [codex/jit-gl11-101]
+    branches: [codex/gl11-firstnode-ab]
 permissions:
   contents: read
   actions: read
@@ -24,7 +24,7 @@ jobs:
           sed -i '/^# GAP Integration$/,/^# Helper Functions$/d' src/monodromy.jl
           mkdir -p results
           julia --project=. -e 'using Pkg; Pkg.instantiate(;allow_autoprecomp=false)'
-          for mode in small extra; do
+          for mode in small; do
             mkdir -p /tmp/pkg-$mode /tmp/depot-$mode
             cp -R src Project.toml Manifest.toml /tmp/pkg-$mode/
             if [[ "$mode" == extra ]]; then cat gl11_fixed/extra101.jl >> /tmp/pkg-extra/src/precompile.jl; fi
@@ -39,9 +39,19 @@ jobs:
           lscpu > results/cpu.txt
           core=$(python3 -c 'import os;print(min(os.sched_getaffinity(0)))')
           echo "$core" > results/core.txt
-          python3 gl11_fixed/cold_pairs.py
+          export JULIA_DEPOT_PATH="/tmp/depot-small:$HOME/.julia:"
+          for pair in 1 2 3 4; do
+            instrument=plain
+            if (( pair > 2 )); then instrument=profile; fi
+            modes=(original rebuilt)
+            if (( pair % 2 == 0 )); then modes=(rebuilt original); fi
+            for mode in "${modes[@]}"; do
+              taskset -c "$core" julia --compiled-modules=existing -t1 --project=/tmp/pkg-small gl11_fixed/firstnode101.jl "$mode" "$instrument" > "results/$pair-$mode.log" 2>&1
+            done
+          done
+          test "$(cat results/[1-4]-*.log | grep '^SIG ' | sort -u | wc -l)" -eq 1
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: jit-gl11-101
+          name: gl11-firstnode-ab
           path: results/
