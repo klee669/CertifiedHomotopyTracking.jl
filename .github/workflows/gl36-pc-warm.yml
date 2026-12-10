@@ -1,7 +1,7 @@
-name: GL36 precompiled warm path timings
+name: GL11 root 101 and ED seed4-m5 first and warm certification
 on:
   push:
-    branches: [codex/gl36-pc-warm-paired]
+    branches: [codex/pc-gl11-ed-paired]
 permissions:
   contents: read
   actions: read
@@ -35,17 +35,9 @@ jobs:
           lscpu > results/cpu.txt
           core=$(python3 -c 'import os;print(min(os.sched_getaffinity(0)))')
           echo "$core" > results/core.txt
-          for pair in 1 2 3 4; do
-            modes=(base small)
-            if (( pair % 2 == 0 )); then modes=(small base); fi
-            for mode in "${modes[@]}"; do
-              JULIA_DEPOT_PATH="/tmp/depot-$mode:$HOME/.julia:" taskset -c "$core" julia --compiled-modules=existing -t1 --project=/tmp/pkg-$mode gl11_fixed/ndpaths.jl coarse_inputs/gl36 >results/$pair-$mode.log 2>&1
-              mv results/cht.tsv results/$pair-$mode.tsv
-              cat results/$pair-$mode.tsv >> "$GITHUB_STEP_SUMMARY"
-            done
-          done
+          python3 gl11_fixed/cold_pairs.py
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: gl36-pc-warm-paired
+          name: pc-gl11-ed-paired
           path: results/
