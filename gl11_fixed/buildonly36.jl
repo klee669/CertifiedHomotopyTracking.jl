@@ -1,5 +1,8 @@
 # The parent reads /proc while Julia waits here; no profiler in the measured process.
+Base.cumulative_compile_timing(true)
 function mark(name)
+    c=Base.cumulative_compile_time_ns()
+    println("COMPILE ",name," ",c[1]," ",c[2])
     println("RSS_STAGE ",name);flush(stdout);readline(stdin)=="go" || error("monitor")
 end
 mark("julia")

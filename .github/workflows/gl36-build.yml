@@ -30,8 +30,8 @@ jobs:
           julia --project=. -e 'using CertifiedHomotopyTracking'
       - run: |
           mkdir -p results
-          for order in H J dt; do
-            n=2; if [[ "$order" == H ]]; then n=3; fi
+          for order in H; do
+            n=2
             for rep in $(seq 1 "$n"); do
               BUILD36_ORDER="$order" python3 gl11_fixed/rss36.py "$order-$rep" > results/log-$order-$rep.txt 2>&1
             done

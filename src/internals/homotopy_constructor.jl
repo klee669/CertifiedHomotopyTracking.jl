@@ -296,6 +296,8 @@ function compile_edge_homotopy(F_eqs, x_vars, p_vars; projective=false, patch_ve
     return CompiledHomotopy(func_H_raw, func_Jx_raw, func_dt_raw, Function[], Function[], Function[], use_projective_coords, length(target_vars), false, ComplexF64[], source, coeff_values)
 end
 @noinline function _rss36mark(label)
+    c=Base.cumulative_compile_time_ns()
+    println("COMPILE ",label," ",c[1]," ",c[2])
     println("RSS_STAGE ",label);flush(stdout);readline(stdin)=="go" || error("monitor")
     nothing
 end
