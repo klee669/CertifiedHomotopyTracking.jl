@@ -1,6 +1,7 @@
 using Test
 using CertifiedHomotopyTracking
 import HomotopyContinuation
+include("lazy_charts.jl")
 
 @testset "CertifiedHomotopyTracking" begin
     @test true

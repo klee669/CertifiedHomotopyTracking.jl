@@ -1,0 +1,35 @@
+name: Projective chart cache regression and cost
+on:
+  push:
+    branches: [codex/projective-chart-cache]
+permissions:
+  contents: read
+env:
+  OPENBLAS_NUM_THREADS: 1
+  JULIA_NUM_PRECOMPILE_TASKS: 2
+  JULIA_PKG_PRECOMPILE_AUTO: 0
+jobs:
+  chart:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12.6'
+      - run: |
+          mkdir -p results
+          git show HEAD^:src/internals/homotopy_constructor.jl > /tmp/eager.jl
+          julia bench_cubic/lean_env.jl
+          sed -i '/^@reexport using GAP$/d' src/CertifiedHomotopyTracking.jl
+          sed -i '/^# GAP Integration$/,/^# Helper Functions$/d' src/monodromy.jl
+          julia --project=. -e 'using Pkg;Pkg.instantiate(;allow_autoprecomp=false);using CertifiedHomotopyTracking'
+          julia -t2 --project=. -e 'using Test, CertifiedHomotopyTracking;include("test/lazy_charts.jl");src=read("test/runtests.jl",String);s=split(src,"@testset \"Projective tracking\" begin";limit=2)[2];include_string(Main,"@testset \"Projective tracking\" begin"*first(split(s,"@testset \"Adaptive precision tracking\"";limit=2)))' 2>&1 | tee results/chart-test.log
+          core=$(python3 -c 'import os;print(min(os.sched_getaffinity(0)))')
+          EAGER_SOURCE=/tmp/eager.jl taskset -c "$core" julia -t1 --project=. gl11_fixed/chart_ab.jl 2>&1 | tee results/chart-ab.log
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chart-ab
+          path: results/

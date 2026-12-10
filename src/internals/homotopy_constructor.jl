@@ -18,26 +18,49 @@ function _chart_substitution(projective_vars, chart_vars, chart_idx::Int)
     return subs
 end
 
-function _compile_projective_charts(H_eqs, projective_vars, t_var, extra_args)
-    chart_H = Function[]
-    chart_Jx = Function[]
-    chart_dt = Function[]
-    dim = length(projective_vars) - 1
+function _build_projective_chart(H_eqs, projective_vars, t_var, extra_args, idx)
+    z = _projective_chart_vars(length(projective_vars) - 1)
+    sub = _chart_substitution(projective_vars, z, idx)
+    h = [Symbolics.substitute(eq, sub) for eq in H_eqs]
+    j = Symbolics.jacobian(h, z)
+    dt = Symbolics.derivative.(h, t_var)
+    args = [z, t_var, extra_args...]
+    return map(expr -> build_function(expr, args...; expression=Val{false})[1], (h, j, dt))
+end
 
-    for chart_idx in eachindex(projective_vars)
-        chart_vars = _projective_chart_vars(dim)
-        subs = _chart_substitution(projective_vars, chart_vars, chart_idx)
-        H_chart = [Symbolics.substitute(eq, subs) for eq in H_eqs]
-        Jx_chart = Symbolics.jacobian(H_chart, chart_vars)
-        dt_chart = Symbolics.derivative.(H_chart, t_var)
-        compile_args = [chart_vars, t_var, extra_args...]
+mutable struct _ChartSlot{B}
+    build::B
+    lock::ReentrantLock
+    @atomic evaluators::Union{Nothing,Tuple{Function,Function,Function}}
+end
 
-        push!(chart_H, build_function(H_chart, compile_args...; expression=Val{false})[1])
-        push!(chart_Jx, build_function(Jx_chart, compile_args...; expression=Val{false})[1])
-        push!(chart_dt, build_function(dt_chart, compile_args...; expression=Val{false})[1])
+function _chart_functions(s::_ChartSlot)
+    fs = @atomic :acquire s.evaluators
+    fs === nothing || return fs
+    lock(s.lock) do
+        fs = @atomic :acquire s.evaluators
+        if fs === nothing
+            fs = s.build()
+            @atomic :release s.evaluators = fs
+        end
+        return fs
     end
+end
 
-    return chart_H, chart_Jx, chart_dt
+struct _ChartFunction{I,S} <: Function
+    slot::S
+end
+_chart_component(::Val{I}, s::S) where {I,S} = _ChartFunction{I,S}(s)
+(f::_ChartFunction{I})(args...) where I = _chart_functions(f.slot)[I](args...)
+
+function _compile_projective_charts(H_eqs, projective_vars, t_var, extra_args)
+    # Own the deferred inputs. Serialize symbolic builds within one homotopy;
+    # reading a published chart does not need the builder lock.
+    h, vars, extra = collect(H_eqs), collect(projective_vars), collect(extra_args)
+    gate = ReentrantLock()
+    slots = [_ChartSlot(() -> _build_projective_chart(h, vars, t_var, extra, i),
+                        gate, nothing) for i in eachindex(vars)]
+    return ntuple(k -> Function[_chart_component(Val(k), s) for s in slots], 3)
 end
 
 """
