@@ -48,5 +48,6 @@ include("hc_trace.jl")
 include("posteriori_certification.jl")
 include("weighted_secant.jl")
 include("posteriori_tracker.jl")
+include("precompile.jl")
 
 end # module

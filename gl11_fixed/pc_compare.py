@@ -28,7 +28,7 @@ with (out/"observations.tsv").open("w") as f:
     for rep in range(1,7):
         for mode in (("base","small") if rep%2 else ("small","base")):
             start=time.monotonic()
-            p=subprocess.Popen(args(mode)+["--compiled-modules=existing","gl11_fixed/pc_ready36.jl"],env=env(mode),stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,bufsize=1)
+            p=subprocess.Popen(args(mode)+["--compiled-modules=existing","gl11_fixed/live36.jl"],env=env(mode),stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,bufsize=1)
             proc=Path("/proc")/str(p.pid);last=start;seen=[]
             with (out/f"{rep}-{mode}.log").open("w") as log:
                 for line in p.stdout:
@@ -39,5 +39,5 @@ with (out/"observations.tsv").open("w") as f:
                     # Do not reset VmHWM: final reading is the whole process peak.
                     w.writerow([rep,mode,stage,now-last,ss["VmRSS"],ss["VmHWM"],sm["Pss"]]);f.flush()
                     last=time.monotonic();p.stdin.write("go\n");p.stdin.flush()
-            if p.wait()!=0 or seen[-1:]!=["hc_ready"]:sys.exit(f"failed {mode} rep {rep}: {seen}")
+            if p.wait()!=0 or seen[-2:]!=["first","second"]:sys.exit(f"failed {mode} rep {rep}: {seen}")
             print("complete",rep,mode,flush=True)

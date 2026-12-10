@@ -1,7 +1,7 @@
 name: GL36 small precompile workload fresh-process AB
 on:
   push:
-    branches: [codex/gl36-precompile-small]
+    branches: [codex/gl36-pc-path]
 permissions:
   contents: read
   actions: read
@@ -32,11 +32,9 @@ jobs:
             root=/tmp/pc-$mode
             mkdir -p "$root"
             cp -R src Project.toml Manifest.toml "$root/"
-            julia gl11_fixed/pc_setup.jl "$root"
           done
-          cp gl11_fixed/pc_workload.jl /tmp/pc-small/src/
-          sed -i '/^end # module/i include("pc_workload.jl")' /tmp/pc-small/src/CertifiedHomotopyTracking.jl
-          grep -F 'include("pc_workload.jl")' /tmp/pc-small/src/CertifiedHomotopyTracking.jl
+          sed -i '/^include("precompile.jl")$/d' /tmp/pc-base/src/CertifiedHomotopyTracking.jl
+          grep -Fx 'include("precompile.jl")' /tmp/pc-small/src/CertifiedHomotopyTracking.jl
           python3 gl11_fixed/pc_compare.py
       - if: always()
         uses: actions/upload-artifact@v4
