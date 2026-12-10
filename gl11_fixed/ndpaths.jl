@@ -53,8 +53,7 @@ function testpaths()
         @assert s==t && u.c.v==v.c.v && matmatch(u.n.x,v.n.x) && u.n.radius==v.n.radius
         println("BIVARIATE REGRESSION ",v.c.v);return
     end
-    GC.gc();base=rss("VmRSS");high=rss("VmHWM")
-    open(io->write(io,"5"),"/proc/self/clear_refs","w")
+    GC.gc()
     open("results/cht.tsv","w") do f
         println(f,"rep\tid\tok\ttime\thc\ttubes\treject\tlinks\tbytes")
         for rep=1:4,id in eachindex(starts)
@@ -68,6 +67,5 @@ function testpaths()
             flush(f)
         end
     end
-    println("RSS_KIB start=",base," warm_peak=",rss("VmHWM")," setup_peak=",high)
 end
 testpaths()
