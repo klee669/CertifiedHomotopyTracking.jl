@@ -1,7 +1,7 @@
 import csv, os, subprocess as sp, sys, time
 from pathlib import Path
 rep=sys.argv[1]
-cmd=["julia","--startup-file=no","--history-file=no","-t1","--project=.","gl11_fixed/live36.jl"]
+cmd=["julia","--startup-file=no","--history-file=no","-t1","--project=.","gl11_fixed/buildonly36.jl"]
 p=sp.Popen(cmd,stdin=sp.PIPE,stdout=sp.PIPE,text=True,bufsize=1)
 proc=Path("/proc")/str(p.pid)
 last=time.monotonic()

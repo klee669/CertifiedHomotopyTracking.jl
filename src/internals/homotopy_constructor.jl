@@ -220,6 +220,7 @@ success(res)
 ```
 """
 function compile_edge_homotopy(F_eqs, x_vars, p_vars; projective=false, patch_vector=nothing, patch_rng=nothing, const_vars=Num[])
+    _rss36mark("enter_constructor")
     patch_vector === nothing || throw(ArgumentError("patch_vector is no longer supported; projective=true uses coordinate charts."))
     patch_rng === nothing || throw(ArgumentError("patch_rng is no longer supported; projective=true uses coordinate charts."))
     coeff_vars = Num[]
@@ -228,6 +229,7 @@ function compile_edge_homotopy(F_eqs, x_vars, p_vars; projective=false, patch_ve
     F_param = _parameterize_complex_coefficients!(collect(F_eqs), x_vars, coeff_vars, coeff_values, coeff_map)
     all_const_vars = Num[collect(const_vars); coeff_vars]
     source = HomotopySourceData(:edge, collect(F_param), collect(x_vars), collect(p_vars), nothing, all_const_vars, projective)
+    _rss36mark("coefficient_lift")
     @variables t_var
     n_params = length(p_vars)
     n_consts = length(all_const_vars)
@@ -240,6 +242,7 @@ function compile_edge_homotopy(F_eqs, x_vars, p_vars; projective=false, patch_ve
     for i in 1:n_consts
         subs_dict[all_const_vars[i]] = p_consts[i]
     end
+    _rss36mark("substitution_map")
     H_sub = [Symbolics.substitute(eq, subs_dict) for eq in F_param]
     
     target_vars = x_vars
@@ -260,13 +263,39 @@ function compile_edge_homotopy(F_eqs, x_vars, p_vars; projective=false, patch_ve
         return CompiledHomotopy(chart_H[1], chart_Jx[1], chart_dt[1], chart_H, chart_Jx, chart_dt, true, length(target_vars), true, ComplexF64[], source, coeff_values)
     end
 
+    _rss36mark("H_sub")
     Jx_sub = Symbolics.jacobian(H_sub, target_vars)
+    _rss36mark("jacobian")
     dt_sub = Symbolics.derivative.(H_sub, t_var)
     
-    func_H_raw = build_function(H_sub, compile_args...; expression=Val{false})[1]
+    _rss36mark("dt")
+    if get(ENV,"BUILD36_ORDER","H")=="J"
     func_Jx_raw = build_function(Jx_sub, compile_args...; expression=Val{false})[1]
+    _rss36mark("build_J")
     func_dt_raw = build_function(dt_sub, compile_args...; expression=Val{false})[1]
+    _rss36mark("build_dt")
+    func_H_raw = build_function(H_sub, compile_args...; expression=Val{false})[1]
+    _rss36mark("build_H")
+    elseif get(ENV,"BUILD36_ORDER","H")=="dt"
+    func_dt_raw = build_function(dt_sub, compile_args...; expression=Val{false})[1]
+    _rss36mark("build_dt")
+    func_H_raw = build_function(H_sub, compile_args...; expression=Val{false})[1]
+    _rss36mark("build_H")
+    func_Jx_raw = build_function(Jx_sub, compile_args...; expression=Val{false})[1]
+    _rss36mark("build_J")
+    else
+    func_H_raw = build_function(H_sub, compile_args...; expression=Val{false})[1]
+    _rss36mark("build_H")
+    func_Jx_raw = build_function(Jx_sub, compile_args...; expression=Val{false})[1]
+    _rss36mark("build_J")
+    func_dt_raw = build_function(dt_sub, compile_args...; expression=Val{false})[1]
+    _rss36mark("build_dt")
+    end
 
     println("Compilation Done.")
     return CompiledHomotopy(func_H_raw, func_Jx_raw, func_dt_raw, Function[], Function[], Function[], use_projective_coords, length(target_vars), false, ComplexF64[], source, coeff_values)
+end
+@noinline function _rss36mark(label)
+    println("RSS_STAGE ",label);flush(stdout);readline(stdin)=="go" || error("monitor")
+    nothing
 end
