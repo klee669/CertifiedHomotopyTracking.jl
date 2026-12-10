@@ -1,7 +1,7 @@
 name: GL36 precompiled warm path timings
 on:
   push:
-    branches: [codex/gl36-pc-warm]
+    branches: [codex/gl36-pc-warm-paired]
 permissions:
   contents: read
   actions: read
@@ -23,15 +23,29 @@ jobs:
           sed -i '/^@reexport using GAP$/d' src/CertifiedHomotopyTracking.jl
           sed -i '/^# GAP Integration$/,/^# Helper Functions$/d' src/monodromy.jl
           mkdir -p results
-          julia --project=. -e 'using Pkg; Pkg.instantiate(;allow_autoprecomp=false); using CertifiedHomotopyTracking' 2>&1 | tee results/prepare.log
+          julia --project=. -e 'using Pkg; Pkg.instantiate(;allow_autoprecomp=false)'
+          for mode in base small; do
+            mkdir -p /tmp/pkg-$mode /tmp/depot-$mode
+            cp -R src Project.toml Manifest.toml /tmp/pkg-$mode/
+            if [[ "$mode" == base ]]; then sed -i '/^include("precompile.jl")$/d' /tmp/pkg-base/src/CertifiedHomotopyTracking.jl; fi
+            JULIA_DEPOT_PATH="/tmp/depot-$mode:$HOME/.julia:" julia --project=/tmp/pkg-$mode -e 'using CertifiedHomotopyTracking; @assert dirname(dirname(pathof(CertifiedHomotopyTracking)))==dirname(Base.active_project())'
+          done
       - run: |
           mkdir -p results
           lscpu > results/cpu.txt
           core=$(python3 -c 'import os;print(min(os.sched_getaffinity(0)))')
-          taskset -c "$core" julia -t1 --project=. gl11_fixed/ndpaths.jl coarse_inputs/gl36 >results/cht.log 2>&1
-          cat results/cht.tsv >> "$GITHUB_STEP_SUMMARY"
+          echo "$core" > results/core.txt
+          for pair in 1 2 3 4; do
+            modes=(base small)
+            if (( pair % 2 == 0 )); then modes=(small base); fi
+            for mode in "${modes[@]}"; do
+              JULIA_DEPOT_PATH="/tmp/depot-$mode:$HOME/.julia:" taskset -c "$core" julia --compiled-modules=existing -t1 --project=/tmp/pkg-$mode gl11_fixed/ndpaths.jl coarse_inputs/gl36 >results/$pair-$mode.log 2>&1
+              mv results/cht.tsv results/$pair-$mode.tsv
+              cat results/$pair-$mode.tsv >> "$GITHUB_STEP_SUMMARY"
+            done
+          done
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: gl36-pc-warm
+          name: gl36-pc-warm-paired
           path: results/

@@ -9,10 +9,11 @@ end
 function runnd(id)
     empty!(event);c=TrialCounts(zeros(Int,6))
     h=@timed trace_for(starts[id]);@assert h.value.success
+    cert_start=time_ns()
     firstops[]=ndplan()
     if !generic_on[];path_plan[]=plan();end
     n=certify_from_trace(starts[id],c,h.value)
-    (;n,c,hc=h.time)
+    (;n,c,hc=h.time,cert=(time_ns()-cert_start)*1e-9)
 end
 function verify(v)
     w=filter(e->e.ok,event);@assert !isnothing(v.n) && v.n.t==1 && first(w).a.t==0 && last(w).b===v.n
@@ -55,14 +56,14 @@ function testpaths()
     end
     GC.gc()
     open("results/cht.tsv","w") do f
-        println(f,"rep\tid\tok\ttime\thc\ttubes\treject\tlinks\tbytes")
+        println(f,"rep\tid\tok\ttime\thc\tcert\ttubes\treject\tlinks\tbytes")
         for rep=1:4,id in eachindex(starts)
             GC.gc()
             m=@timed runnd(id);v=m.value
             if isnothing(v.n)
-                println(f,join((rep,id,false,m.time,v.hc,v.c.v[1],v.c.v[2],-1,m.bytes),'\t'))
+                println(f,join((rep,id,false,m.time,v.hc,v.cert,v.c.v[1],v.c.v[2],-1,m.bytes),'\t'))
             else
-                verify(v);println(f,join((rep,id,true,m.time,v.hc,v.c.v[1],v.c.v[2],v.c.v[1]-1,m.bytes),'\t'))
+                verify(v);println(f,join((rep,id,true,m.time,v.hc,v.cert,v.c.v[1],v.c.v[2],v.c.v[1]-1,m.bytes),'\t'))
             end
             flush(f)
         end
