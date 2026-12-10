@@ -16,8 +16,10 @@ const betas=simplex(NN,DEG)
 const ix=Dict(b=>i for (i,b) in enumerate(betas))
 const higher=findall(b->sum(b)>=2,betas)
 const firstops=Ref{Vector{Tuple{Int,MI,Int,Int,AcbFieldElem}}}()
+chooseint(n,k)=n<=66 ? binomial(n,k) : binomial(big(n),k)
 function ndplan()
-    [(row,Base.setindex(e,k,1),t,e[1]-k,c*binomial(e[1],k)) for (row,t,e,c) in terms36 for k=0:e[1]]
+    NN==1 && return Tuple{Int,MI,Int,Int,AcbFieldElem}[]
+    [(row,Base.setindex(e,k,1),t,e[1]-k,c*chooseint(e[1],k)) for (row,t,e,c) in terms36 for k=0:e[1]]
 end
 function prefixshift(p,T)
     h=Dict{Tuple{Int,MI},Poly}();xp=[[v^k for k=0:DEG] for v in p];tp=[T*v for v in xp[1]]
@@ -28,6 +30,13 @@ function prefixshift(p,T)
         else
             dst=PR(0);Nemo.mul!(dst,l,r);h[key]=dst
         end
+    end
+    if NN==1
+        # Keep the only axis unshifted here: ndraw handles the last axis.
+        for (row,t,e,c) in terms36
+            Nemo.setcoeff!(scalar,0,c);acc!(h,(row,e),t==0 ? xp[1][1] : T,scalar)
+        end
+        return h,xp[1]
     end
     for (row,e,t,j,c) in firstops[]
         Nemo.setcoeff!(scalar,0,c);acc!(h,(row,e),(t==0 ? xp[1] : tp)[j+1],scalar)
@@ -50,7 +59,7 @@ function ndraw(h,pow,b,w)
     z=[PR(0) for _=1:NN]; j=b[end]
     for row=1:NN,k=j:DEG-sum(b)+j
         key=(row,Base.setindex(b,k,NN));haskey(h,key)||continue
-        f=binomial(k,j);c=get!(() -> PR(f),w.fac,f)
+        f=chooseint(k,j);c=f isa Int ? get!(() -> PR(f),w.fac,f) : PR(f)
         Nemo.mul!(w.a,h[key],c);Nemo.mul!(w.b,w.a,pow[k-j+1]);Nemo.add!(z[row],z[row],w.b)
     end
     z
@@ -71,7 +80,7 @@ end
 function tail_upper(h,p)
     isempty(tail_ids) && return Matrix{ArbFieldElem}(undef,NN,0)
     M=fm(p[end]);mp=[M^k for k=0:DEG];mh=mh1(h)
-    [sum((mh[row,Base.setindex(e,k,NN)]*binomial(k,e[end])*mp[k-e[end]+1]
+    [sum((mh[row,Base.setindex(e,k,NN)]*chooseint(k,e[end])*mp[k-e[end]+1]
         for k=e[end]:DEG-sum(e)+e[end] if haskey(mh,(row,Base.setindex(e,k,NN))));init=R(0))
         for row=1:NN,e in betas[tail_ids]]
 end

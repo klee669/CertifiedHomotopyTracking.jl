@@ -79,7 +79,9 @@ end
 if haskey(ENV,"TUBE_AUDIT")
     include("tube_audit.jl")
 end
-if haskey(ENV,"PC_INPUT")
+if haskey(ENV,"GL_BATCH")
+    include("fiber_new.jl")
+elseif haskey(ENV,"PC_INPUT")
     for rep in 0:4;measure_path(rep);end
 else
     certify36();mark("first");certify36();mark("second")

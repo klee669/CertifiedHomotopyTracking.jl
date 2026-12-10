@@ -1,0 +1,43 @@
+name: GL latest posteriori warm fiber cost
+on:
+  push:
+    branches: [codex/gl-latest-fibers]
+permissions:
+  contents: read
+env:
+  JULIA_NUM_THREADS: 1
+  OPENBLAS_NUM_THREADS: 1
+  JULIA_NUM_PRECOMPILE_TASKS: 2
+  JULIA_PKG_PRECOMPILE_AUTO: 0
+jobs:
+  row:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        row: [36,37,1,9,2,15,3,4,10,24,16,5,11,25,17,26]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12.6'
+      - uses: julia-actions/cache@v2
+      - env:
+          PC_INPUT: gl${{ matrix.row }}
+          GL_BATCH: 1
+        run: |
+          mkdir -p results
+          julia bench_cubic/lean_env.jl
+          sed -i '/^@reexport using GAP$/d' src/CertifiedHomotopyTracking.jl
+          sed -i '/^# GAP Integration$/,/^# Helper Functions$/d' src/monodromy.jl
+          julia --project=. -e 'using Pkg;Pkg.instantiate(;allow_autoprecomp=false);using CertifiedHomotopyTracking'
+          export GL_IDS=$(seq -s, 1 "$(wc -l < coarse_inputs/$PC_INPUT/roots.txt)")
+          core=$(python3 -c 'import os;print(min(os.sched_getaffinity(0)))')
+          lscpu >results/cpu.txt
+          /usr/bin/time -f '%M' -o results/peak-kib taskset -c "$core" julia -t1 --project=. gl11_fixed/live36.jl >results/cht.log 2>&1
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: latest-gl${{ matrix.row }}
+          path: results/

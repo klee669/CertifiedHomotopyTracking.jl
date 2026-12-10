@@ -133,7 +133,7 @@ end
 BernWork()=BernWork(PR(0),PR(0),C(0),C(0),R(0))
 function reusefm(f,w)
     n=max(0,Nemo.degree(f));n==0 && return fm(f)
-    @assert n<length(kernels)
+    n<length(kernels) || return fm(f)
     prec=precision(C)
     ccall((:acb_poly_zero,Nemo.libflint),Cvoid,(Ref{Poly},),w.g)
     for i=0:n
