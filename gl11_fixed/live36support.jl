@@ -219,18 +219,13 @@ struct TrialCounts
 end
 
 # From paper_bench/coarsened.jl
+const lazy_upper=get(ENV,"UPPER_POLICY","lazy")=="lazy"
 function certify_interval(a,b,interior,c)
-    r=Float64[];c.v[6]+=1
-    ok,_=ndtube(a,b,interior,r)
-    if ok && !isempty(interior)
-        p=herm(a,b)
-        for n in interior
-            u=C((n.t-a.t)/(b.t-a.t))
-            if !all(up(abs(evaluate(p[j],u)-n.x[j])+2R(n.radius))<r[j] for j in eachindex(r))
-                ok=false;break
-            end
-        end
-    end
+    c.v[6]+=1
+    e=tube_candidate(a,b,interior;lazy=lazy_upper)
+    ok=e.ok
+    ok && !all(e.r .> e.fl) && error("invalid tube containment witness")
+    push!(event,e)
     if ok;c.v[1]+=1;c.v[3]+=length(interior);else;c.v[2]+=1;end
     ok
 end

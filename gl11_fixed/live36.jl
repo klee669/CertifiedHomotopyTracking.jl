@@ -31,12 +31,14 @@ function optimized(f)
     ex=transform(rg.get_expression(f))
     Core.eval(parentmodule(typeof(f).parameters[3]),ex)
 end
-function node_system(s)
+function node_system(s, mode=:rebuilt)
+    mode===:original && return s
+    mode===:rebuilt || throw(ArgumentError("expected original or rebuilt node evaluators"))
     cp=s.compiled
     nc=CH.CompiledHomotopy((j<=3 ? optimized(getfield(cp,j)) : getfield(cp,j) for j=1:fieldcount(typeof(cp)))...)
     ns=deepcopy(s);ns.compiled=nc;ns
 end
-const ns36=node_system(sys)
+const ns36=node_system(sys,Symbol(get(ENV,"NODE_EVALUATOR","rebuilt")))
 node(t,x)=CH._certify_trace_node(ns36,(;t,x);node_refinement_radius=1e-8,tau=.125,diagnostics=nothing,compact=true)
 mark("node_evaluators")
 const owner=CH.prepare_posteriori_tracker(sys)
@@ -68,8 +70,14 @@ function measure_path(rep)
     w=filter(e->e.ok,event)
     @assert length(w)==c.v[1] && first(w).a.t==0 && last(w).b===n
     @assert all(w[j].b===w[j+1].a for j=1:length(w)-1)
+    if rep==0 && haskey(ENV,"TUBE_AUDIT")
+        audit_tubes(n)
+    end
     println("PATH ",rep," ",elapsed," ",c.v[1]," ",c.v[2]," ",length(w)-1," ",n.t)
     flush(stdout)
+end
+if haskey(ENV,"TUBE_AUDIT")
+    include("tube_audit.jl")
 end
 if haskey(ENV,"PC_INPUT")
     for rep in 0:4;measure_path(rep);end

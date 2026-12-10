@@ -58,39 +58,66 @@ end
 function ndweights(r)
     [prod(R(r[j])^b[j] for j in eachindex(r)) for b in betas]
 end
-function ndtube(a,b,inside,rout)
+const degree2_ids=findall(b->sum(b)==2,betas)
+const tail_ids=findall(b->sum(b)>2,betas)
+
+function cubic_upgrade(S,p,T,Q)
+    s=C(1//4)
+    ins=CH.compute_preconditioner(S,[evaluate(q,s) for q in p],evaluate(T,s))
+    g=V*(1-V)*(V-C(1//2));L=g*inv(evaluate(g,s))
+    [Q[i,j]+L*(ins[i,j]-evaluate(Q[i,j],s)) for i=1:NN,j=1:NN]
+end
+
+function tail_upper(h,p)
+    isempty(tail_ids) && return Matrix{ArbFieldElem}(undef,NN,0)
+    M=fm(p[end]);mp=[M^k for k=0:DEG];mh=mh1(h)
+    [sum((mh[row,Base.setindex(e,k,NN)]*binomial(k,e[end])*mp[k-e[end]+1]
+        for k=e[end]:DEG-sum(e)+e[end] if haskey(mh,(row,Base.setindex(e,k,NN))));init=R(0))
+        for row=1:NN,e in betas[tail_ids]]
+end
+function tube_candidate(a,b,inside;lazy=true)
     p=herm(a,b);T=PR([C(a.t),C(b.t-a.t)])
     fl=[maximum(up(abs(evaluate(p[j],C((v.t-a.t)/(b.t-a.t)))-v.x[j])+2R(v.radius))
            for v in (a,inside...,b)) for j=1:NN]
-    h,pow=prefixshift(p,T);M=fm(p[end]);mp=[M^k for k=0:DEG];mh=mh1(h)
-    U=[sum((mh[row,Base.setindex(e,k,NN)]*binomial(k,e[end])*mp[k-e[end]+1]
-        for k=e[end]:DEG-sum(e)+e[end] if haskey(mh,(row,Base.setindex(e,k,NN))));init=R(0))
-        for row=1:NN,e in betas]
+    h,pow=prefixshift(p,T); U=lazy ? nothing : tail_upper(h,p)
     w=CoefWork();cache=Dict{MI,Vector{Poly}}()
+    Q=make_degree(sys,p,T,a,b,2)
     for g=2:3
-        A=make_degree(sys,p,T,a,b,g);W=fm.(A)
+        A=g==2 ? Q : cubic_upgrade(sys,p,T,Q)
         function coeffs(s)
             e=betas[s];raw=get!(() -> ndraw(h,pow,e,w),cache,e)
             [reusefm(PR(Int(e==unitMI(i)))-sum(A[i,j]*raw[j] for j=1:NN),w.bern) for i=1:NN]
         end
         y=coeffs(ix[zeroMI]);d=hcat((coeffs(ix[unitMI(j)]) for j=1:NN)...)
-        K=[sum(W[i,j]*U[j,s] for j=1:NN) for i=1:NN,s in eachindex(betas)]
-        chosen=[s for s in higher if sum(betas[s])==2];remaining=setdiff(higher,chosen)
+        K=Matrix{ArbFieldElem}(undef,NN,length(betas))
+        chosen=copy(degree2_ids);remaining=copy(tail_ids);tail_ready=false
         for s in chosen;K[:,s]=coeffs(s);end
         while true
             sm=(y,d,betas[chosen],K[:,chosen]);test=chooser(sm,fl)
             if !test.ok
                 (isempty(remaining)||impossible(sm,fl,1.0)) && break
+            end
+            if !tail_ready
+                if !isempty(tail_ids)
+                    isnothing(U) && (U=tail_upper(h,p))
+                    W=fm.(A)
+                    for (sidx,s) in enumerate(tail_ids), i=1:NN
+                        K[i,s]=sum(W[i,j]*U[j,sidx] for j=1:NN)
+                    end
+                end
+                tail_ready=true
+            end
+            if !test.ok
                 r=1.001 .*fl
             else
                 r=test.r;ww=ndweights(r)
                 bound=[y[i]+sum(d[i,j]*R(r[j]) for j=1:NN)+sum(K[i,s]*ww[s] for s in higher) for i=1:NN]
                 if score(bound,r)<1
-                    append!(rout,r);push!(event,(;ok=true,g,k=1+NN+length(chosen),a,b,inside,r));return true,false
+                    return (;ok=true,g,k=1+NN+length(chosen),a,b,inside,p,fl,r)
                 end
                 hi=chooser((y,d,betas[higher],K[:,higher]),fl)
                 if hi.ok
-                    append!(rout,hi.r);push!(event,(;ok=true,g,k=1+NN+length(chosen),a,b,inside,r=hi.r));return true,false
+                    return (;ok=true,g,k=1+NN+length(chosen),a,b,inside,p,fl,r=hi.r)
                 end
                 isempty(remaining) && break
             end
@@ -100,5 +127,13 @@ function ndtube(a,b,inside,rout)
             deleteat!(remaining,1:take)
         end
     end
-    push!(event,(;ok=false,g=3,k=length(cache),a,b,inside,r=Float64[]));false,false
+    (;ok=false,g=3,k=length(cache),a,b,inside,p,fl,r=Float64[])
+end
+
+# Adapter for historical benchmark drivers.
+function ndtube(a,b,inside,rout)
+    e=tube_candidate(a,b,inside)
+    push!(event,e)
+    e.ok && append!(rout,e.r)
+    e.ok,false
 end

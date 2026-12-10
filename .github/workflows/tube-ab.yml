@@ -1,0 +1,36 @@
+name: Tube verifier reuse on GL36 and GL11-101
+on:
+  push:
+    branches: [codex/tube-witness-ab]
+permissions:
+  contents: read
+env:
+  JULIA_NUM_THREADS: 1
+  OPENBLAS_NUM_THREADS: 1
+  JULIA_NUM_PRECOMPILE_TASKS: 2
+  JULIA_PKG_PRECOMPILE_AUTO: 0
+jobs:
+  bench:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12.6'
+      - run: |
+          julia bench_cubic/lean_env.jl
+          sed -i '/^@reexport using GAP$/d' src/CertifiedHomotopyTracking.jl
+          sed -i '/^# GAP Integration$/,/^# Helper Functions$/d' src/monodromy.jl
+          mkdir -p results /tmp/legacy/gl11_fixed
+          ln -s "$PWD/coarse_inputs" /tmp/legacy/coarse_inputs
+          cp gl11_fixed/{live36,tube_audit}.jl /tmp/legacy/gl11_fixed/
+          for src in ndshift live36support; do git show HEAD^:gl11_fixed/$src.jl > /tmp/legacy/gl11_fixed/$src.jl; done
+          julia --project=. -e 'using Pkg; Pkg.instantiate(;allow_autoprecomp=false); using CertifiedHomotopyTracking'
+          python3 gl11_fixed/tube_ab.py
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tube-ab
+          path: results/
