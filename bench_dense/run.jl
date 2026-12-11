@@ -82,4 +82,8 @@ function runpaired()
         println(tag," round ",k-1," done");flush(stdout)
     end
 end
-runpaired()
+if haskey(ENV,"BEZOUT_FIVE")
+    include("five.jl")
+else
+    runpaired()
+end

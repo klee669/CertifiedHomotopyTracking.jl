@@ -1,7 +1,8 @@
-name: Single-core dense direct and coarsened posteriori
+name: Five fixed Bezout paths per dense system
 on:
   push:
-    branches: [codex/dense-direct-post-dec12]
+    branches: [codex/bezout-five-dec12]
+  workflow_dispatch:
 permissions:
   contents: read
 env:
@@ -12,7 +13,11 @@ env:
 jobs:
   compare:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        tag: [dense4d3, dense4d4, dense5d3, dense5d4]
     steps:
       - uses: actions/checkout@v4
       - uses: julia-actions/setup-julia@v2
@@ -37,7 +42,7 @@ jobs:
           exe="$PWD/target/release/algpath"
           echo "RUST_EXE=$exe" >> "$GITHUB_ENV"
           cd "$GITHUB_WORKSPACE"
-          python3 bench_dense/input.py "$exe"
+          python3 bench_dense/input.py "$exe" --five
       - name: Prepare Julia
         run: |
           julia bench_replay/lean_env.jl
@@ -47,13 +52,10 @@ jobs:
       - name: Run same-core interleaved paths
         run: |
           core=$(python3 -c 'import os;print(min(os.sched_getaffinity(0)))')
-          for tag in dense4d3 dense5d3 dense4d4 dense5d4; do
-            if ! taskset -c "$core" julia --project=. bench_dense/run.jl "$tag" > "results/$tag/run.log" 2>&1; then
-              tail -45 "results/$tag/run.log"
-            fi
-          done
+          tag=${{ matrix.tag }}
+          BEZOUT_FIVE=1 taskset -c "$core" julia --project=. bench_dense/run.jl "$tag" 2>&1 | tee "results/$tag/run.log"
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: dense-direct-post
-          path: results/
+          name: bezout-five-${{ matrix.tag }}
+          path: results/${{ matrix.tag }}/
