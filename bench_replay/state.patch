@@ -1,0 +1,106 @@
+diff --git a/src/cli.rs b/src/cli.rs
+index 4b5ee72..291476d 100644
+--- a/src/cli.rs
++++ b/src/cli.rs
+@@ -287,6 +287,12 @@ impl Problem {
+ 
+         let jacv = jac.columns(self.parameters.len(), self.variables.len());
+         let df0 = Program::compile(&jacv.iter().cloned().collect(), &allvars);
++        if let Ok(file) = std::env::var("JAC_SLP") {
++            let mut s = format!("V {:?}\nO {:?}\n", df0.vars, df0.outnodes);
++            for c in df0.get_scalars().iter() { s.push_str(&format!("C {} {}\n", c.re, c.im)); }
++            for i in &df0.instructions { s.push_str(&format!("I {:?}\n", i)); }
++            std::fs::write(file, s).unwrap();
++        }
+ 
+         let mut f = vec![f0];
+         let mut df = vec![df0];
+diff --git a/src/traits/track/extend.rs b/src/traits/track/extend.rs
+index 6c38ede..eb6ae71 100644
+--- a/src/traits/track/extend.rs
++++ b/src/traits/track/extend.rs
+@@ -52,6 +52,21 @@ pub trait Extend {
+     ) -> anyhow::Result<(MooreBox<Self::R, Self::VecC, Self::MatC>, f64, ProjectivePoint<Self::VecTm>)>;
+ }
+ 
++fn dump_real(x: &Arb) -> String {
++    unsafe {
++        let p = flint3_sys::arb_dump_str(&x.0);
++        let s = std::ffi::CStr::from_ptr(p).to_str().unwrap().to_owned();
++        flint3_sys::flint_free(p.cast());
++        s
++    }
++}
++fn scalar<T: 'static>(x: &T) -> String {
++    let any = x as &dyn std::any::Any;
++    if let Some(b) = any.downcast_ref::<Arb>() { return dump_real(b); }
++    let z = any.downcast_ref::<Acb>().unwrap();
++    format!("{}|{}", dump_real(z.re()), dump_real(z.im()))
++}
++
+ pub struct GExtend<Prog, Ctx, R, C, VecC, MatC, Tm, VecTm, MatTm, GPredictor, GDistort> {
+     phantom: PhantomData<(Prog, Ctx, R, C, VecC, MatC, Tm, VecTm, MatTm, GPredictor, GDistort)>,
+ }
+@@ -88,6 +103,8 @@ where
+     for<'l, 'r> &'l MatC: Mul<&'r VecC, Output = VecC>,
+     for<'r> Tm: TaylorModel<Domain = R, Coeffs = C> + MulWithRop<C, Output = Tm> + Zero + Debug + AddAssign<&'r Tm>,
+     for<'r> VecTm: TaylorModel<Domain = R, Coeffs = VecC> + Clone + Vector<T = Tm> + Debug + AddAssign<&'r VecTm>,
++    R: 'static,
++    C: 'static,
+     Ctx: PrecCtx,
+     GPredictor: Predictor<R = R, VecC = VecC, VecTm = VecTm>,
+     GDistort: Distort<VecTm, MatTm, Sys = ParametricSystem<Prog>, S = Tm, MatC = MatC>
+@@ -131,6 +148,7 @@ where
+         };
+ 
+         step_size *= 1.25;
++        let proposed = step_size;
+ 
+         let ratios = [1.0, 0.875, 0.75, 0.625];
+         loop {
+@@ -164,11 +182,43 @@ where
+                 }
+                 domain = domain.intersection(&krawczyk[i].domain());
+             }
+-            krawczyk += &GDistort::distort(sys, &param, &point_tm, &mbox.mat, mbox.rad);
++            let focus = false;
++            let residual = Some(krawczyk.clone());
++            let defect = GDistort::distort(sys, &param, &point_tm, &mbox.mat, mbox.rad);
++            krawczyk += &defect;
+ 
+             // Extension certification
++            let mut lines=vec![format!("bits={}",Ctx::get_prec()),format!("t={}",scalar(&t)),
++                format!("r={:016x}",mbox.rad.to_bits()),format!("full={}",scalar(&point_tm.coord.domain()))];
++            for i in 0..sys.dim {
++                for j in 0..sys.dim { lines.push(format!("A{i}{j}={}",scalar(&mbox.mat[(i,j)]))); }
++                for j in 0..5 {lines.push(format!("P{i}{j}={}",scalar(point_tm.coord[i].get_coeff_mut(j))));}
++            }
++            eprintln!("BUILD\t{}",lines.join("\t"));
+             for (domain, target_t, step_size) in izip!(&domains, &target_ts, step_sizes) {
+-                if krawczyk.enclosure(domain).mag() <= 0.875 {
++                let bound = krawczyk.enclosure(domain).mag();
++                eprintln!("TRY\t{}\t{}\t{:.17e}\t{:.17e}\t{:.17e}\t{:.17e}",scalar(domain),scalar(target_t),step_size,
++                    residual.as_ref().unwrap().enclosure(domain).mag(),defect.enclosure(domain).mag(),bound);
++                if bound <= 0.875 {
++                    if focus {
++                        let mut lines=vec![format!("bits={}",Ctx::get_prec()),format!("t={}",scalar(&t)),
++                            format!("r={:016x}",mbox.rad.to_bits()),format!("h={:016x}",step_size.to_bits()),
++                            format!("hmax={:016x}",step_sizes[0].to_bits()),
++                            format!("full={}",scalar(&point_tm.coord.domain())),format!("sub={}",scalar(domain)),
++                            format!("target={}",scalar(target_t)),format!("K={bound:.17e}")];
++                        let y=residual.as_ref().unwrap().enclosure(domain);
++                        let z=defect.enclosure(domain);
++                        let k=krawczyk.enclosure(domain);
++                        for i in 0..sys.dim {
++                            lines.push(format!("row{i}={:.17e},{:.17e},{:.17e}",y[i].mag(),z[i].mag(),k[i].mag()));
++                            for j in 0..sys.dim { lines.push(format!("A{i}{j}={}",scalar(&mbox.mat[(i,j)]))); }
++                            for j in 0..5 {lines.push(format!("P{i}{j}={}",scalar(point_tm.coord[i].get_coeff_mut(j))));}
++                        }
++                        std::fs::write(std::env::var("ARB_ONE_STEP").unwrap(),lines.join("\n")).unwrap();
++                    }
++                    eprintln!("ARBSTEP,{:.17e},{:.17e},{:.17e},{:.17e},{:.17e},{:.17e},{:.17e},{}",
++                        t.mag(), mbox.rad, proposed, domains[0].mag(), step_size,
++                        (target_t - &t).mag(), bound, Ctx::get_prec());
+                     let mut target_pt = point_tm.coord.enclosure(&(target_t - &t));
+                     while target_pt.diam() * 8.0 >= mbox.rad {
+                         if Ctx::set_prec(Ctx::get_prec() + 1).is_err() {

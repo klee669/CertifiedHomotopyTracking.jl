@@ -1,0 +1,62 @@
+name: Arb Jacobian circuit and step replay
+on:
+  push:
+    branches: [codex/arb-jac-replay-dec12]
+permissions:
+  contents: read
+env:
+  JULIA_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  JULIA_PKG_PRECOMPILE_AUTO: '0'
+  JULIA_NUM_PRECOMPILE_TASKS: '2'
+jobs:
+  rust:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -qy libgmp-dev libmpfr-dev libclang-dev automake autoconf libtool
+          git clone -q https://gitlab.inria.fr/numag/algpath.git "$RUNNER_TEMP/rust"
+          cd "$RUNNER_TEMP/rust"
+          git checkout -q af0f7d891710f9ac097fefc7138b34198f4365a9
+          git apply "$GITHUB_WORKSPACE/bench_replay/state.patch"
+          cp "$GITHUB_WORKSPACE/bench_replay/Cargo.lock" .
+          RUSTFLAGS=-Ctarget-cpu=native cargo build --release --locked
+          cd "$GITHUB_WORKSPACE"
+          mkdir results
+          JAC_SLP=results/jac.txt "$RUNNER_TEMP/rust/target/release/algpath" --jobs 1 --stats --arithmetic arb benchmark/fixtures/algpath_seed4_m5.json >results/out.log 2>results/states
+          grep '^ARBSTEP,' results/states | sha256sum
+          gzip -1 results/states
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arb-jac-reference
+          path: results/
+  julia:
+    needs: rust
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: arb-jac-reference
+          path: results/
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12.6'
+      - uses: julia-actions/cache@v2
+      - run: |
+          sed -i '/^@reexport using GAP$/d' src/CertifiedHomotopyTracking.jl
+          sed -i '/^# GAP Integration$/,/^# Helper Functions$/d' src/monodromy.jl
+          julia --project=. -e 'using Pkg; Pkg.instantiate(;allow_autoprecomp=false)'
+          gunzip results/states.gz
+          python3 bench_replay/translate.py results/jac.txt results/rustjac.jl
+          julia --project=. bench_replay/replay.jl | tee results/report.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arb-jac-comparison
+          path: |
+            results/report.txt
+            results/rustjac.jl
+            results/partition.tsv
