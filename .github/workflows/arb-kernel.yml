@@ -1,0 +1,50 @@
+name: Arb Jacobian product order with saved candidates
+on:
+  push:
+    branches: [codex/arb-jac-kernel-dec12]
+permissions:
+  contents: read
+  actions: read
+env:
+  JULIA_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  JULIA_PKG_PRECOMPILE_AUTO: '0'
+  JULIA_NUM_PRECOMPILE_TASKS: '2'
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12.6'
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 48023170390 -n coarse-runtime -D /tmp/runtime
+          mkdir -p ~/.julia
+          zstd -dc /tmp/runtime/cht-depot.tar.zst | tar -C ~/.julia -xf -
+          julia bench_replay/lean_env.jl
+          sed -i '/^@reexport using GAP$/d' src/CertifiedHomotopyTracking.jl
+          sed -i '/^# GAP Integration$/,/^# Helper Functions$/d' src/monodromy.jl
+          julia --project=. -e 'using Pkg; Pkg.instantiate(;allow_autoprecomp=false);using CertifiedHomotopyTracking'
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in {1..45}; do
+            gh run download 48810456772 -n arb-jac-reference -D results && break
+            sleep 15
+          done
+          gunzip results/states.gz
+          grep '^ARBSTEP,' results/states | sha256sum > results/accepted.sha
+          python3 bench_replay/translate.py results/jac.txt results/rustjac.jl
+          julia --project=. bench_replay/replay.jl | tee results/report.txt
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arb-jac-kernel
+          path: |
+            results/report.txt
+            results/accepted.sha
+            results/rustjac.jl
+            results/partition.tsv

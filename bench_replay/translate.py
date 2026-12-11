@@ -27,7 +27,7 @@ def translate(path):
         op, dst, arg = m.groups()
         v = "v" + dst
         if op in {"Move","Add","Mul"}:
-            rhs = {"Move":"","Add":v+"+","Mul":v+"*"}[op] + "v"+arg
+            rhs = f"registermul({v},v{arg})" if op == "Mul" else {"Move":"","Add":v+"+"}[op]+"v"+arg
         elif op in {"Scalar","AddScalar","MulScalar"}:
             c = f"cc({constants[int(arg)]})"
             rhs = {"Scalar":f"asconstant(first(x),{c})","MulScalar":v+"*"+c,"AddScalar":v+"+"+c}[op]
