@@ -2,6 +2,13 @@ ENV["ND_DRIVER"]="1"
 include("coeffhd.jl")
 include("ndshift.jl")
 const generic_on=Ref(true)
+# Only the archived A/B harness records results in its legacy event sink.
+function ndtube(a,b,inside,rout)
+    e=tube_candidate(sys,a,b,inside)
+    push!(event,e)
+    e.ok && append!(rout,e.r)
+    e.ok,false
+end
 include_string(Main,replace(srcU,"ok,_=dense_edge(a,b,r)"=>"ok,_=ndtube(a,b,interior,r)","function certify_interval("=>"function ndinterval("))
 function certify_interval(a,b,i,c)
     generic_on[] ? ndinterval(a,b,i,c) : coeffinterval(a,b,i,c)

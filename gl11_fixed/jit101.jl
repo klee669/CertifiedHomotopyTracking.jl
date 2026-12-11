@@ -5,12 +5,6 @@ function nodes101(tr)
     pts=CH._prepare_trace_points(sys,tr.trace;time_map=CH._posteriori_default_time_map(sys.source))
     [node(Rational{BigInt}(p.t),p.x) for p in pts]
 end
-# Use the original coarsening loop verbatim, including endpoint and interior checks.
-const original101=read(joinpath(@__DIR__,"live36support.jl"),String)
-const suffix101=split(split(original101,"function certify_from_trace(x,c,tr)";limit=2)[2],
-                      "    any(isnothing,ns)";limit=2)[2]
-include_string(Main,"function tubes101(x,c,ns)\n    any(isnothing,ns)"*
-               first(split(suffix101,"\nfm(p)=";limit=2)))
 function phase101(label,@nospecialize(f),args...)
     start=time_ns(); c0,r0=Base.cumulative_compile_time_ns()
     result=Base.invokelatest(f,args...)
@@ -19,13 +13,13 @@ function phase101(label,@nospecialize(f),args...)
     result
 end
 function profile101()
-    empty!(samples);empty!(event);c=TrialCounts(zeros(Int,6))
+    empty!(samples);attempts=NamedTuple[];c=TrialCounts(zeros(Int,6))
     x=phase101(:start,start101)
     tr=phase101(:hc,trace101,x);@assert tr.success
     firstops[]=phase101(:shiftplan,ndplan)
     ns=phase101(:nodes,nodes101,tr)
-    n=phase101(:tubes,tubes101,root36,c,ns)
+    n=phase101(:tubes,coarsen_nodes,problem,root36,ns,c,attempts)
     @assert n!==nothing && n.t==1
-    n,c
+    path_result(n,attempts,c)
 end
 Base.cumulative_compile_timing(true)

@@ -220,31 +220,34 @@ end
 
 # From paper_bench/coarsened.jl
 const lazy_upper=get(ENV,"UPPER_POLICY","lazy")=="lazy"
-function certify_interval(a,b,interior,c)
+function certify_interval(problem,a,b,interior,c,attempts)
     c.v[6]+=1
-    e=tube_candidate(a,b,interior;lazy=lazy_upper)
+    e=tube_candidate(problem.system,a,b,interior;lazy=lazy_upper)
     ok=e.ok
     ok && !all(e.r .> e.fl) && error("invalid tube containment witness")
-    push!(event,e)
+    push!(attempts,e)
     if ok;c.v[1]+=1;c.v[3]+=length(interior);else;c.v[2]+=1;end
     ok
 end
-function bridge(a,b,c,depth)
+function bridge(problem,a,b,c,attempts,depth)
     # Parent already failed: do not perform the same test twice.
     depth>=8 && return nothing
-    p=herm(a,b);m=node((a.t+b.t)/2,[evaluate(q,C(1//2)) for q in p])
+    p=herm(a,b);m=problem.node((a.t+b.t)/2,[evaluate(q,C(1//2)) for q in p])
     if isnothing(m);c.v[4]+=1;return nothing;end
     c.v[5]+=1
     for (l,r) in ((a,m),(m,b))
-        certify_interval(l,r,(),c) || !isnothing(bridge(l,r,c,depth+1)) || return nothing
+        certify_interval(problem,l,r,(),c,attempts) || !isnothing(bridge(problem,l,r,c,attempts,depth+1)) || return nothing
     end
     b
 end
 
 # From paper_bench/coarsened.jl
-function certify_from_trace(x,c,tr)
-    pts=CH._prepare_trace_points(sys,tr.trace;time_map=CH._posteriori_default_time_map(sys.source))
-    ns=[node(Rational{BigInt}(p.t),p.x) for p in pts]
+function certified_nodes(problem,tr)
+    pts=CH._prepare_trace_points(problem.system,tr.trace;time_map=CH._posteriori_default_time_map(problem.system.source))
+    [problem.node(Rational{BigInt}(p.t),p.x) for p in pts]
+end
+
+function coarsen_nodes(problem,x,ns,c,attempts)
     any(isnothing,ns) && return nothing
     @assert ns[1].t==0 && ns[end].t==1
     all(abs.(ns[1].x-x).<R(ns[1].radius)) || return nothing
@@ -254,12 +257,12 @@ function certify_from_trace(x,c,tr)
         target=min(1,times[i]+h);k=clamp(searchsortedfirst(times,target),i+1,length(ns))
         j=k>i+1 && target-times[k-1]<=times[k]-target ? k-1 : k
         step=times[j]-times[i]
-        if certify_interval(ns[i],ns[j],@view(ns[i+1:j-1]),c)
+        if certify_interval(problem,ns[i],ns[j],@view(ns[i+1:j-1]),c,attempts)
             i=j;h=2step
         elseif j>i+1
             h=min(step/2,times[j-1]-times[i])
         else
-            isnothing(bridge(ns[i],ns[j],c,0)) && return nothing
+            isnothing(bridge(problem,ns[i],ns[j],c,attempts,0)) && return nothing
             i=j;h=step
         end
     end
@@ -267,4 +270,3 @@ function certify_from_trace(x,c,tr)
 end
 fm(p)=R(controls(p,:fast,:abs))
 score(z,r)=maximum(up.(z./R.(r)))
-const event=NamedTuple[]

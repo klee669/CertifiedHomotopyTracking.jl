@@ -43,23 +43,16 @@ node(t,x)=CH._certify_trace_node(ns36,(;t,x);node_refinement_radius=1e-8,tau=.12
 mark("node_evaluators")
 const owner=CH.prepare_posteriori_tracker(sys)
 const hom=CH.posteriori_hc_homotopy(owner)
+const problem=(system=sys, homotopy=hom, node=node)
+include("certified_path.jl")
 if get(ENV,"PC_PROFILE","0")=="1"
     include("jit101.jl")
-end
-function certify36()
-    empty!(event);c=TrialCounts(zeros(Int,6))
-    st=CH._refine_start_for_hc_trace(sys,root36,0;radius=1e-8,tau=.125)
-    tr=CH.collect_hc_trace(hom,ComplexF64.(st));tr.success || error("HC failed")
-    firstops[]=ndplan()
-    n=certify_from_trace(root36,c,tr)
-    n!==nothing && n.t==1 || error("uncertified")
-    (n,c)
 end
 mark("hc_ready")
 function measure_path(rep)
     rep>0 && GC.gc()
     start=time_ns()
-    n,c=get(ENV,"PC_PROFILE","0")=="1" ? profile101() : certify36()
+    result=get(ENV,"PC_PROFILE","0")=="1" ? profile101() : certify_root(problem,root36)
     elapsed=(time_ns()-start)*1e-9
     rep==0 && mark("first")
     if get(ENV,"PC_PROFILE","0")=="1"
@@ -67,22 +60,26 @@ function measure_path(rep)
             println("PHASE ",rep," ",phase," ",wall," ",comp," ",recomp)
         end
     end
-    w=filter(e->e.ok,event)
-    @assert length(w)==c.v[1] && first(w).a.t==0 && last(w).b===n
-    @assert all(w[j].b===w[j+1].a for j=1:length(w)-1)
+    @assert result.ok && length(result.tubes)==result.counts.v[1]
     if rep==0 && haskey(ENV,"TUBE_AUDIT")
-        audit_tubes(n)
+        audit_tubes(result)
     end
-    println("PATH ",rep," ",elapsed," ",c.v[1]," ",c.v[2]," ",length(w)-1," ",n.t)
+    println("PATH ",rep," ",elapsed," ",length(result.tubes)," ",result.counts.v[2]," ",length(result.links)," ",result.endpoint.t)
     flush(stdout)
 end
 if haskey(ENV,"TUBE_AUDIT")
     include("tube_audit.jl")
 end
-if haskey(ENV,"GL_BATCH")
+firstops[]=ndplan()
+if haskey(ENV,"PATH_REGRESSION")
+    include("path_regression.jl")
+elseif haskey(ENV,"GL_BATCH")
     include("fiber_new.jl")
 elseif haskey(ENV,"PC_INPUT")
     for rep in 0:4;measure_path(rep);end
 else
-    certify36();mark("first");certify36();mark("second")
+    @assert certify_root(problem,root36).ok
+    mark("first")
+    @assert certify_root(problem,root36).ok
+    mark("second")
 end

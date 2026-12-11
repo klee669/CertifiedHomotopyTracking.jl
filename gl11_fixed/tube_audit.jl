@@ -2,9 +2,9 @@ function exactdump(z::ArbFieldElem)
     ptr=ccall((:arb_dump_str,Nemo.libflint),Ptr{UInt8},(Ref{ArbFieldElem},),z)
     try unsafe_string(ptr) finally ccall((:flint_free,Nemo.libflint),Cvoid,(Ptr{Cvoid},),ptr) end
 end
-function audit_tubes(n)
+function audit_tubes(result)
     open(ENV["TUBE_AUDIT"],"w") do io
-        for e in event
+        for e in result.attempts
             println(io,e.ok," ",e.a.t," ",e.b.t," ",e.g," ",e.k," ",join(bitstring.(e.r),","))
             e.ok || continue
             p=herm(e.a,e.b)

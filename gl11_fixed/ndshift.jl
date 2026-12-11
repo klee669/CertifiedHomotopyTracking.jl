@@ -84,15 +84,27 @@ function tail_upper(h,p)
         for k=e[end]:DEG-sum(e)+e[end] if haskey(mh,(row,Base.setindex(e,k,NN))));init=R(0))
         for row=1:NN,e in betas[tail_ids]]
 end
-function tube_candidate(a,b,inside;lazy=true)
+# The selected columns omit or underestimate the full tail. A witness here
+# proposes a radius only; failure may still drive the existing pruning rule.
+propose_radius(partial, floors) = chooser(partial, floors)
+
+function certify_full_radius(y, d, K, floors, r)
+    weights = ndweights(r)
+    bound = [y[i]+sum(d[i,j]*R(r[j]) for j=1:NN)+sum(K[i,s]*weights[s] for s in higher) for i=1:NN]
+    score(bound,r)<1 && return r
+    witness = chooser((y,d,betas[higher],K[:,higher]), floors)
+    return witness.ok ? witness.r : nothing
+end
+
+function tube_candidate(system,a,b,inside;lazy=true)
     p=herm(a,b);T=PR([C(a.t),C(b.t-a.t)])
     fl=[maximum(up(abs(evaluate(p[j],C((v.t-a.t)/(b.t-a.t)))-v.x[j])+2R(v.radius))
            for v in (a,inside...,b)) for j=1:NN]
     h,pow=prefixshift(p,T); U=lazy ? nothing : tail_upper(h,p)
     w=CoefWork();cache=Dict{MI,Vector{Poly}}()
-    Q=make_degree(sys,p,T,a,b,2)
+    Q=make_degree(system,p,T,a,b,2)
     for g=2:3
-        A=g==2 ? Q : cubic_upgrade(sys,p,T,Q)
+        A=g==2 ? Q : cubic_upgrade(system,p,T,Q)
         function coeffs(s)
             e=betas[s];raw=get!(() -> ndraw(h,pow,e,w),cache,e)
             [reusefm(PR(Int(e==unitMI(i)))-sum(A[i,j]*raw[j] for j=1:NN),w.bern) for i=1:NN]
@@ -102,7 +114,7 @@ function tube_candidate(a,b,inside;lazy=true)
         chosen=copy(degree2_ids);remaining=copy(tail_ids);tail_ready=false
         for s in chosen;K[:,s]=coeffs(s);end
         while true
-            sm=(y,d,betas[chosen],K[:,chosen]);test=chooser(sm,fl)
+            sm=(y,d,betas[chosen],K[:,chosen]);test=propose_radius(sm,fl)
             if !test.ok
                 (isempty(remaining)||impossible(sm,fl,1.0)) && break
             end
@@ -119,14 +131,10 @@ function tube_candidate(a,b,inside;lazy=true)
             if !test.ok
                 r=1.001 .*fl
             else
-                r=test.r;ww=ndweights(r)
-                bound=[y[i]+sum(d[i,j]*R(r[j]) for j=1:NN)+sum(K[i,s]*ww[s] for s in higher) for i=1:NN]
-                if score(bound,r)<1
-                    return (;ok=true,g,k=1+NN+length(chosen),a,b,inside,p,fl,r)
-                end
-                hi=chooser((y,d,betas[higher],K[:,higher]),fl)
-                if hi.ok
-                    return (;ok=true,g,k=1+NN+length(chosen),a,b,inside,p,fl,r=hi.r)
+                r=test.r
+                certified=certify_full_radius(y,d,K,fl,r)
+                if certified !== nothing
+                    return (;ok=true,g,k=1+NN+length(chosen),a,b,inside,p,fl,r=certified)
                 end
                 isempty(remaining) && break
             end
@@ -137,12 +145,4 @@ function tube_candidate(a,b,inside;lazy=true)
         end
     end
     (;ok=false,g=3,k=length(cache),a,b,inside,p,fl,r=Float64[])
-end
-
-# Adapter for historical benchmark drivers.
-function ndtube(a,b,inside,rout)
-    e=tube_candidate(a,b,inside)
-    push!(event,e)
-    e.ok && append!(rout,e.r)
-    e.ok,false
 end

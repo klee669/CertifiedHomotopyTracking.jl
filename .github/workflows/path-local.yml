@@ -1,0 +1,45 @@
+name: Path-local certificate regression
+on:
+  push:
+    branches: [codex/gl-path-local-result]
+permissions: {contents: read}
+env:
+  JULIA_NUM_THREADS: 1
+  OPENBLAS_NUM_THREADS: 1
+  JULIA_PKG_PRECOMPILE_AUTO: 0
+  JULIA_NUM_PRECOMPILE_TASKS: 2
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {tag: gl36, root: 1}
+          - {tag: gl11, root: 101}
+    env:
+      PC_INPUT: ${{ matrix.tag }}
+      PC_ROOT: ${{ matrix.root }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 2}
+      - uses: julia-actions/setup-julia@v2
+        with: {version: '1.12.6'}
+      - uses: julia-actions/cache@v2
+      - run: |
+          mkdir -p results /tmp/reference
+          git archive HEAD^ gl11_fixed | tar -x -C /tmp/reference
+          ln -s "$PWD/coarse_inputs" /tmp/reference/coarse_inputs
+          julia bench_cubic/lean_env.jl
+          sed -i '/^@reexport using GAP$/d' src/CertifiedHomotopyTracking.jl
+          sed -i '/^# GAP Integration$/,/^# Helper Functions$/d' src/monodromy.jl
+          julia --project=. -e 'using Pkg;Pkg.instantiate(;allow_autoprecomp=false);using CertifiedHomotopyTracking'
+          TUBE_AUDIT=$PWD/results/before.audit julia --project=. /tmp/reference/gl11_fixed/live36.jl >results/before.log
+          PATH_REGRESSION=1 TUBE_AUDIT=$PWD/results/after.audit julia --project=. gl11_fixed/live36.jl | tee results/after.log
+          cmp results/before.audit results/after.audit
+          sha256sum results/*.audit
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: path-result-${{ matrix.tag }}
+          path: results/
