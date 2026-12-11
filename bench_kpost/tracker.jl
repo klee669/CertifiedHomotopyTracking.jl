@@ -71,7 +71,7 @@ function kcert(sys,ev,start,tr;maxdepth=8)
     function split(a,b,d)
         d>=maxdepth && return false
         h=sys.CC(b.t-a.t)
-        x=(a.x+b.x)/2+(a.v-b.v)*(h/8)
+        x=(a.x+b.x)./2+(a.v-b.v).*(h/8)
         m=node((a.t+b.t)/2,x); isnothing(m) && return false
         for (l,r) in ((a,m),(m,b))
             attempt(l,r,()) || split(l,r,d+1) || return false
