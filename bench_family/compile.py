@@ -12,6 +12,12 @@ for file in sorted(Path("bench_family/inputs").glob("*.json")):
     env=dict(os.environ,JAC_SLP=str(slp.resolve()),JAC_ONLY="1")
     cmd=[sys.argv[1],"--jobs","1","--stats","--arithmetic","arb",str(file)]
     if tag.startswith("coupled"):
+        # algpath distinguishes a binary minus from a signed numeric token.
+        data=json.loads(file.read_text())
+        data["system"]=[s.replace("-1"," - 1") for s in data["system"]]
+        normalized=out/(tag+".input.json")
+        normalized.write_text(json.dumps(data))
+        cmd[-1]=str(normalized)
         env.pop("JAC_ONLY")
     proc=subprocess.run(cmd,env=env,capture_output=True,text=True,check=True)
     if tag.startswith("coupled"):
