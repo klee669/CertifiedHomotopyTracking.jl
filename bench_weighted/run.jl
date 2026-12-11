@@ -66,7 +66,7 @@ function bench(P)
         for hybrid in (isodd(rep) ? (true,false) : (false,true))
             GC.gc(); ti=time_ns()
             try
-                out=replay(P.S,x,pts,P.pol;hybrid,shear=P.comp)
+                out=replay(P.S,x,pts,P.pol;hybrid,merge=!hybrid,shear=P.comp)
                 sec=(time_ns()-ti)*1e-9;s=out.st
                 if out.ok
                     @assert s.links==s.boxes && s.boxes==s.fast+s.wtime+s.switch

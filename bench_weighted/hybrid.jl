@@ -68,7 +68,7 @@ mutable struct WStats
     boxes::Int; links::Int; nonuniform::Int; maxdepth::Int
 end
 WStats()=WStats(ntuple(_->0,11)...)
-function replay(S,x,pts,pol;hybrid,shear=nothing,depth=8)
+function replay(S,x,pts,pol;hybrid,merge=hybrid,shear=nothing,depth=8)
     st=WStats()
     nodes(s,p)=CH._prepare_certified_trace_nodes(s,p;node_refinement_radius=1e-8,tau=.125,diagnostics=nothing,compact=true)
     orig=nodes(S,pts)
@@ -130,7 +130,7 @@ function replay(S,x,pts,pol;hybrid,shear=nothing,depth=8)
         lastnode[]===last(ns)
     end
     ok=if isnothing(shear)
-        chain(S,orig;merge=hybrid)
+        chain(S,orig;merge)
     else
         all(1:length(orig)-1) do i
             s,M=shear_edge(S,orig[i:i+1],shear;verbose=false)

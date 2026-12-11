@@ -1,7 +1,7 @@
 name: Restore weighted charts and add the Tail4 fast verifier
 on:
   push:
-    branches: [codex/kpost-weighted-dec12]
+    branches: [codex/kpost-weighted-cross-dec12]
 permissions:
   contents: read
 env:
@@ -17,12 +17,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {group: small, tags: "paired-katsura3 paired-katsura5 paired-broyden4 paired-broyden8 paired-dense3d3 paired-dense4d3"}
-          - {group: n4, tags: "bezout-dense4d3 dense-dense4d3 bezout-dense4d4 dense-dense4d4"}
-          - {group: n5d3, tags: "bezout-dense5d3 dense-dense5d3"}
-          - {group: n5d4, tags: "bezout-dense5d4 dense-dense5d4"}
-          - {group: ed4, tags: "seed4-m5"}
-          - {group: ed1, tags: "seed1-m7"}
+          - {group: crossed, tags: "bezout-dense5d3"}
     steps:
       - uses: actions/checkout@v4
       - uses: julia-actions/setup-julia@v2
