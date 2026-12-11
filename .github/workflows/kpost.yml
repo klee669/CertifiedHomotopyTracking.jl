@@ -1,7 +1,7 @@
-name: Compare the affine Arb direct verifier with its offline frontend
+name: Restore weighted charts and add the Tail4 fast verifier
 on:
   push:
-    branches: [codex/kraw-post-dec12]
+    branches: [codex/kpost-weighted-dec12]
 permissions:
   contents: read
 env:
@@ -21,6 +21,8 @@ jobs:
           - {group: n4, tags: "bezout-dense4d3 dense-dense4d3 bezout-dense4d4 dense-dense4d4"}
           - {group: n5d3, tags: "bezout-dense5d3 dense-dense5d3"}
           - {group: n5d4, tags: "bezout-dense5d4 dense-dense5d4"}
+          - {group: ed4, tags: "seed4-m5"}
+          - {group: ed1, tags: "seed1-m7"}
     steps:
       - uses: actions/checkout@v4
       - uses: julia-actions/setup-julia@v2
@@ -36,14 +38,14 @@ jobs:
           core=$(python3 -c 'import os;print(min(os.sched_getaffinity(0)))')
           fail=0
           for tag in ${{ matrix.tags }}; do
-            taskset -c "$core" julia --project=. bench_kpost/run.jl "$tag" > "$tag.log" 2>&1 || fail=1
+            taskset -c "$core" julia --project=. bench_weighted/run.jl "$tag" > "$tag.log" 2>&1 || fail=1
             tail -12 "$tag.log"
           done
           exit "$fail"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: kpost-${{ matrix.group }}
+          name: weighted-${{ matrix.group }}
           path: |
-            measure.tsv
+            weighted.tsv
             *.log

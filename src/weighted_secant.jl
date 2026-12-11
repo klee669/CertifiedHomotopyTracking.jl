@@ -1,6 +1,15 @@
 struct _WeightedSecantPolicy{F,G} <: _SecantRadiusPolicy
     hessian::F
     full_hessian::G
+    cubic::Bool
+end
+_WeightedSecantPolicy(f,g) = _WeightedSecantPolicy(f,g,false)
+
+# Exact affine substitution into a predictor (not into a truncated equation).
+function _restrict_predictor(q, a, b)
+    return TaylorModel3(((q.c3*a+q.c2)*a+q.c1)*a+q.c0,
+        ((3*q.c3*a+2*q.c2)*a+q.c1)*b, (3*q.c3*a+q.c2)*b^2,
+        q.c3*b^3, q.rem, q.h)
 end
 
 # Write z_i = z_i^0 + (s-s0)*v_i in real coordinates, including time.
@@ -24,12 +33,23 @@ function _switched_secant(sys,a,b,lp,policy;rho,tube_radius_floor,max_radius,dia
     isfinite(lo) && isfinite(hi) && hi>lo || return skip(:parameter_range)
     start=CC(lo); span=CC(hi)-start
     slope=(v1-v0)./ds
-    intercept=v0+slope.*(start-v0[k])
-    tm=[TaylorModel3(intercept[j],slope[j]*span,CC(0),CC(0),CC(0),RR(1)) for j in eachindex(v0)]
+    cubic=policy.cubic && _has_tangent(a) && _has_tangent(b)
+    if cubic
+        vl=allcoords(a.v,CC(1)); vr=allcoords(b.v,CC(1))
+        cubic=!contains(real(vl[k]),0) && !contains(real(vr[k]),0)
+    end
+    if cubic
+        m0=(ds/vl[k]).*vl; m1=(ds/vr[k]).*vr
+        cs=[_endpoint_cubic(v0[j],v1[j],m0[j],m1[j],RR(1)) for j in eachindex(v0)]
+        tm=[_restrict_predictor(q,(start-v0[k])/ds,span/ds) for q in cs]
+    else
+        intercept=v0+slope.*(start-v0[k])
+        tm=[TaylorModel3(intercept[j],slope[j]*span,CC(0),CC(0),CC(0),RR(1)) for j in eachindex(v0)]
+    end
     tm[k]=TaylorModel3(start,span,CC(0),CC(0),CC(0),RR(1))
     ids=[j for j in 1:d+1 if j!=k]
     x=[tm[2j-1]+CC(0,1)*tm[2j] for j in 1:n]; t=last(tm)
-    mid=get_mid_vec((v0+v1)./2)
+    mid=cubic ? get_mid_vec([((q.c3/2+q.c2)/2+q.c1)/2+q.c0 for q in tm]) : get_mid_vec((v0+v1)./2)
     Jmid=_local_parameter_jacobian(sys,mid[ids],k,mid[k],n)
     invertible,invJ=Nemo.is_invertible_with_inverse(matrix(CC,Jmid))
     invertible || return skip(:midpoint_inverse)
@@ -48,6 +68,7 @@ function _switched_secant(sys,a,b,lp,policy;rho,tube_radius_floor,max_radius,dia
     # parameter. Never introduce a new root, center, radius or path step.
     function piece(j,m)
         off=CC(j)/m
+        cubic && return [_restrict_predictor(v,off,CC(1)/m) for v in tm]
         [TaylorModel3(v.c0+off*v.c1,v.c1/m,CC(0),CC(0),CC(0),RR(1)) for v in tm]
     end
     if residual_pieces>1
@@ -70,8 +91,17 @@ function _switched_secant(sys,a,b,lp,policy;rho,tube_radius_floor,max_radius,dia
         Z[i,j]=up(real(CC(i==j)-(imagcol(q) ? -val : val)))
     end
     # Every certified endpoint must fit its fiber at its unknown actual s.
-    err(z,e,j)=up(real(e[j]-z[j]-slope[j]*(e[k]-z[k])))
-    base=[max(tube_radius_floor,err(v0,e0,j),err(v1,e1,j)) for j in ids]
+    function err(z,e,j,right)
+        delta=e[k]-z[k]
+        if cubic
+            u=delta/ds; q=cs[j]
+            disp=right ? u*(m1[j]+u*(q.c2+3*q.c3+u*q.c3)) : u*(m0[j]+u*(q.c2+u*q.c3))
+        else
+            disp=slope[j]*delta
+        end
+        return up(real(e[j]-z[j]-disp))
+    end
+    base=[max(tube_radius_floor,err(v0,e0,j,false),err(v1,e1,j,true)) for j in ids]
     maximum(base)<=max_radius || return skip(:endpoint_width)
     # A linear defect alone may already rule out a candidate; skip its Hessian.
     cap=clamp(max(4maximum(base),16original_Ymax/Float64(rho)),maximum(base),max_radius)
@@ -147,13 +177,13 @@ function _switched_secant(sys,a,b,lp,policy;rho,tube_radius_floor,max_radius,dia
         end
     end
     _record_local_parameter_choice!(diagnostics,lp)
-    return (;success=true,status=:success,method=:local_parameter_secant,local_parameter=lp,
+    return (;success=true,status=:success,method=cubic ? :local_parameter_cubic : :local_parameter_secant,local_parameter=lp,
         krawczyk_norm=hit.bound,coordinate_radii=hit.r,radius=maximum(hit.r),
         unknown_box=Q[ids],local_parameter_interval=S,t_start=a.t,t_end=b.t,x_start=a.x,x_end=b.x,
         endpoint_enclosure=(start=true,finish=true,both=true),projection_regular=true)
 end
 
-function _weighted_secant_policy(sys)
+function _weighted_secant_policy(sys;cubic=false)
     s=sys.source
     !isnothing(s) && s.kind===:edge && !sys.projective_coordinates ||
         throw(ArgumentError(":weighted_switch requires a symbolic affine parameter edge"))
@@ -170,7 +200,7 @@ function _weighted_secant_policy(sys)
     dd=Symbolics.jacobian(vec(Symbolics.jacobian(H,vars)),vars)
     full=Symbolics.build_function(dd,vars,collect(edge_from),collect(edge_to),s.const_vars...;
         expression=Val{false})[1]
-    _WeightedSecantPolicy(f,full)
+    _WeightedSecantPolicy(f,full,cubic)
 end
 
 function (p::_WeightedSecantPolicy)(c)
