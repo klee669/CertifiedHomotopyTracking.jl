@@ -21,13 +21,10 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh run download 48023170390 -n coarse-runtime -D /tmp/runtime
-          mkdir -p ~/.julia
-          zstd -dc /tmp/runtime/cht-depot.tar.zst | tar -C ~/.julia -xf -
           julia bench_replay/lean_env.jl
           sed -i '/^@reexport using GAP$/d' src/CertifiedHomotopyTracking.jl
           sed -i '/^# GAP Integration$/,/^# Helper Functions$/d' src/monodromy.jl
-          julia --project=. -e 'using Pkg; Pkg.instantiate(;allow_autoprecomp=false);using CertifiedHomotopyTracking'
+          julia --project=. -e 'using Pkg; Pkg.instantiate(;allow_autoprecomp=false)'
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
