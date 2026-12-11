@@ -1,0 +1,18 @@
+diff --git a/src/cli.rs b/src/cli.rs
+index 4b5ee72..291476d 100644
+--- a/src/cli.rs
++++ b/src/cli.rs
+@@ -287,6 +287,13 @@ impl Problem {
+ 
+         let jacv = jac.columns(self.parameters.len(), self.variables.len());
+         let df0 = Program::compile(&jacv.iter().cloned().collect(), &allvars);
++        if let Ok(file) = std::env::var("JAC_SLP") {
++            let mut s = format!("V {:?}\nO {:?}\n", df0.vars, df0.outnodes);
++            for c in df0.get_scalars().iter() { s.push_str(&format!("C {} {}\n", c.re, c.im)); }
++            for i in &df0.instructions { s.push_str(&format!("I {:?}\n", i)); }
++            std::fs::write(file, s).unwrap();
++            if std::env::var_os("JAC_ONLY").is_some() { std::process::exit(0); }
++        }
+ 
+         let mut f = vec![f0];
+         let mut df = vec![df0];
