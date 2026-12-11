@@ -1,0 +1,49 @@
+name: Compare the affine Arb direct verifier with its offline frontend
+on:
+  push:
+    branches: [codex/kraw-post-dec12]
+permissions:
+  contents: read
+env:
+  JULIA_NUM_THREADS: '1'
+  JULIA_NUM_PRECOMPILE_TASKS: '2'
+  JULIA_PKG_PRECOMPILE_AUTO: '0'
+  OPENBLAS_NUM_THREADS: '1'
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {group: small, tags: "paired-katsura3 paired-katsura5 paired-broyden4 paired-broyden8 paired-dense3d3 paired-dense4d3"}
+          - {group: n4, tags: "bezout-dense4d3 dense-dense4d3 bezout-dense4d4 dense-dense4d4"}
+          - {group: n5d3, tags: "bezout-dense5d3 dense-dense5d3"}
+          - {group: n5d4, tags: "bezout-dense5d4 dense-dense5d4"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with: {version: '1.12.6'}
+      - name: Prepare benchmark environment
+        run: |
+          julia bench_replay/lean_env.jl
+          sed -i '/^@reexport using GAP$/d' src/CertifiedHomotopyTracking.jl
+          sed -i '/^# GAP Integration$/,/^# Helper Functions$/d' src/monodromy.jl
+          julia --project=. -e 'using Pkg;Pkg.instantiate(;allow_autoprecomp=false);using CertifiedHomotopyTracking'
+      - name: Replay same starts; alternate Julia frontends after warmup
+        run: |
+          core=$(python3 -c 'import os;print(min(os.sched_getaffinity(0)))')
+          fail=0
+          for tag in ${{ matrix.tags }}; do
+            taskset -c "$core" julia --project=. bench_kpost/run.jl "$tag" > "$tag.log" 2>&1 || fail=1
+            tail -12 "$tag.log"
+          done
+          exit "$fail"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kpost-${{ matrix.group }}
+          path: |
+            measure.tsv
+            *.log
