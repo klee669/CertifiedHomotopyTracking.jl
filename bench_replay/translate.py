@@ -8,7 +8,7 @@ from pathlib import Path
 def translate(path, variables=None, name="rustjac"):
     lines = Path(path).read_text().splitlines()
     variables = ["x","y","z","l"] if variables is None else variables
-    assert json.loads(lines[0][2:]) == ["__parameter__"] + variables
+    assert json.loads(lines[0][2:]) in (["__parameter__"] + variables, ["t"] + variables)
     outs = json.loads(lines[1][2:])
     n=len(variables)
     assert len(outs) == n*n and re.fullmatch(r"[a-zA-Z_0-9]+",name)

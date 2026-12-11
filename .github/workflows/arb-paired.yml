@@ -1,0 +1,57 @@
+name: Single-core paired direct trackers
+on:
+  push:
+    branches: [codex/arb-jac-paired-dec12]
+permissions:
+  contents: read
+env:
+  JULIA_NUM_THREADS: '1'
+  JULIA_NUM_PRECOMPILE_TASKS: '2'
+  JULIA_PKG_PRECOMPILE_AUTO: '0'
+  OPENBLAS_NUM_THREADS: '1'
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12.6'
+      - name: Build pinned Rust and export six Jacobians
+        run: |
+          mkdir -p results
+          lscpu > results/cpu.txt
+          for attempt in 1 2 3; do
+            if sudo apt-get -o Acquire::Retries=3 update -qq && sudo apt-get -o Acquire::Retries=3 install -qy libgmp-dev libmpfr-dev libclang-dev automake autoconf libtool; then break; fi
+            sleep 8
+          done
+          for attempt in 1 2 3; do
+            git clone -q https://gitlab.inria.fr/numag/algpath.git "$RUNNER_TEMP/rust" && break
+            sleep 8
+          done
+          cd "$RUNNER_TEMP/rust"
+          git checkout -q af0f7d891710f9ac097fefc7138b34198f4365a9
+          git apply "$GITHUB_WORKSPACE/bench_family/only.patch"
+          cp "$GITHUB_WORKSPACE/bench_replay/Cargo.lock" .
+          RUSTFLAGS=-Ctarget-cpu=native cargo build --release --locked
+          exe="$PWD/target/release/algpath"
+          echo "RUST_EXE=$exe" >> "$GITHUB_ENV"
+          cd "$GITHUB_WORKSPACE"
+          python3 bench_paired/inputs.py "$exe" | tee results/dimensions.txt
+      - name: Prepare locked Julia environment
+        run: |
+          julia bench_replay/lean_env.jl
+          sed -i '/^@reexport using GAP$/d' src/CertifiedHomotopyTracking.jl
+          sed -i '/^# GAP Integration$/,/^# Helper Functions$/d' src/monodromy.jl
+          julia --project=. -e 'using Pkg;Pkg.instantiate(;allow_autoprecomp=false)'
+      - name: Warm both and alternate six measured pairs
+        run: |
+          core=$(python3 -c 'import os;print(min(os.sched_getaffinity(0)))')
+          echo "$core" > results/core.txt
+          taskset -c "$core" julia --project=. bench_paired/run.jl katsura3 katsura5 broyden4 broyden8 dense3d3 dense4d3 2>&1 | tee results/report.log
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: paired-direct-results
+          path: results/
