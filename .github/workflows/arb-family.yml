@@ -15,8 +15,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          sudo apt-get update -qq
-          sudo apt-get install -qy libgmp-dev libmpfr-dev libclang-dev automake autoconf libtool
+          for attempt in 1 2 3; do
+            if sudo apt-get -o Acquire::Retries=3 update -qq && sudo apt-get -o Acquire::Retries=3 install -qy libgmp-dev libmpfr-dev libclang-dev automake autoconf libtool; then break; fi
+            sleep 10
+          done
           git clone -q https://gitlab.inria.fr/numag/algpath.git "$RUNNER_TEMP/rust"
           cd "$RUNNER_TEMP/rust"
           git checkout -q af0f7d891710f9ac097fefc7138b34198f4365a9
