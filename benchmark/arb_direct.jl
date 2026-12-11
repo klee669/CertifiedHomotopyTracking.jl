@@ -86,7 +86,7 @@ function arb_extend(sys,t,x,v,prev,hprev,steps,A,r,unit; probe=nothing,evaluator
     nothing
 end
 
-function arb_direct(sys,start;stop=1.,max_steps=500_000,max_bits=precision(sys.CC),observe=nothing,evaluator=nothing,refiner=arb_refine)
+function arb_direct(sys,start;stop=1.,max_steps=500_000,max_bits=precision(sys.CC),observe=nothing,evaluator=nothing,refiner=arb_refine, chart_hook=nothing, certified_start=false)
     # Dyadic time labels are exact at all tested precisions (>=53 bits).
     scale=2^46; goal=round(Int,stop*scale); tick=0; stride=scale
     unit=sys.CC(sys.RR("0 +/- 1"),sys.RR("0 +/- 1"))
@@ -94,7 +94,17 @@ function arb_direct(sys,start;stop=1.,max_steps=500_000,max_bits=precision(sys.C
     accepted=0; builds=0; raises=Tuple{Float64,Int}[]
     result(status)=(;status,t=tick/scale,accepted,builds,bits_used=precision(sys.CC),raises,
         rootbox=isnothing(endpoint) ? nothing : endpoint[3])
-    all(iszero,evaluate_H(sys,start,sys.CC(0))) || error("requires an exact start")
+    if certified_start
+        # Prove isolation at fixed time. The first refinement must contain
+        # this same root, not merely converge to a nearby zero.
+        cc=sys.CC; rr=2.0^-28; A=get_mid.(AD.compute_preconditioner(sys,x,cc(0)))
+        ok,k=AD.krawczyk_test(sys,x,cc(0),rr,A,evaluate_H(sys,x,cc(0));rho=0.25)
+        ok || return result(:uncertified_start)
+        endpoint=(x,rr,x .+ unit*(cc(k)*cc(rr)))
+    else
+        all(iszero,evaluate_H(sys,start,sys.CC(0))) || error("requires an exact start")
+        endpoint=(start,0.0,start)
+    end
     while tick<goal && accepted<max_steps
         t=sys.RR(tick/scale)
         node=refiner(sys,x,t,r,endpoint,unit)
@@ -111,6 +121,13 @@ function arb_direct(sys,start;stop=1.,max_steps=500_000,max_bits=precision(sys.C
             prev=nothing
             push!(raises,(tick/scale,bits))
             continue
+        end
+        if !isnothing(chart_hook)
+            changed=chart_hook(sys,node,t,unit)
+            if !isnothing(changed)
+                sys,node=changed
+                prev=nothing
+            end
         end
         x,A,r=node.x,node.A,node.r
         v=get_mid.(AD.compute_velocity(sys,x,t,A))

@@ -1,0 +1,80 @@
+name: Complete fibers Rouché and pure Arb direct comparison
+on:
+  push:
+    branches: [codex/all-fibers-dec12]
+permissions:
+  contents: read
+env:
+  JULIA_PKG_PRECOMPILE_AUTO: '0'
+  JULIA_NUM_PRECOMPILE_TASKS: '2'
+  JULIA_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get -o Acquire::Retries=3 update -qq
+          sudo apt-get -qy install libgmp-dev libmpfr-dev libclang-dev automake autoconf libtool
+          git clone -q https://gitlab.inria.fr/numag/algpath.git /tmp/alg
+          cd /tmp/alg
+          git checkout -q af0f7d891710f9ac097fefc7138b34198f4365a9
+          git apply "$GITHUB_WORKSPACE/bench_bulk/export.patch"
+          cp "$GITHUB_WORKSPACE/bench_replay/Cargo.lock" .
+          CARGO_NET_RETRY=8 RUSTFLAGS="-Ctarget-cpu=x86-64-v3" cargo build --release --locked --jobs 2
+          mkdir -p "$GITHUB_WORKSPACE/dist"
+          cp target/release/algpath "$GITHUB_WORKSPACE/dist/"
+          gcc -O2 -fPIC -shared "$GITHUB_WORKSPACE/bench_bulk/alloc_meter.c" -o "$GITHUB_WORKSPACE/dist/meter.so"
+      - uses: actions/upload-artifact@v4
+        with: {name: bulk-engine, path: dist}
+  batch:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 335
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        include:
+          - {id: gl-small, tags: 'gl1 gl2 gl3 gl4 gl5'}
+          - {id: gl100, tags: 'gl6'}
+          - {id: d43, tags: 'dense4d3'}
+          - {id: d44, tags: 'dense4d4'}
+          - {id: d53, tags: 'dense5d3'}
+          - {id: d54, tags: 'dense5d4'}
+          - {id: w20, tags: 'wilk20 wilk21 wilk22'}
+          - {id: w23, tags: 'wilk23 wilk24 wilk25'}
+          - {id: w26, tags: 'wilk26 wilk27 wilk28'}
+          - {id: w29, tags: 'wilk29 wilk30'}
+          - {id: k6, tags: 'kat6'}
+          - {id: k7, tags: 'kat7'}
+          - {id: ed1, tags: 'seed1-m3 seed1-m5 seed1-m7'}
+          - {id: ed2, tags: 'seed2-m3 seed2-m5 seed2-m7'}
+          - {id: ed3, tags: 'seed3-m3 seed3-m5 seed3-m7'}
+          - {id: ed4, tags: 'seed4-m3 seed4-m5 seed4-m7'}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: bulk-engine, path: dist}
+      - uses: julia-actions/setup-julia@v2
+        with: {version: '1.12.6'}
+      - uses: julia-actions/cache@v2
+      - name: Prepare environment
+        run: |
+          chmod +x dist/algpath
+          julia bench_replay/lean_env.jl
+          sed -i '/^@reexport using GAP$/d' src/CertifiedHomotopyTracking.jl
+          sed -i '/^# GAP Integration$/,/^# Helper Functions$/d' src/monodromy.jl
+          julia --project=. -e 'using Pkg;Pkg.instantiate(;allow_autoprecomp=false);using CertifiedHomotopyTracking'
+      - run: python3 -u bench_bulk/group.py ${{ matrix.tags }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fibers-${{ matrix.id }}
+          path: |
+            results/*/*.tsv
+            results/*/*.audit
+            results/*/*.log
+            results/*/*.rss
+            results/*/*.status

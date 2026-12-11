@@ -5,13 +5,13 @@ from fractions import Fraction
 import sys
 from pathlib import Path
 
-def translate(path, variables=None, name="rustjac"):
+def translate(path, variables=None, name="rustjac", vector=False):
     lines = Path(path).read_text().splitlines()
     variables = ["x","y","z","l"] if variables is None else variables
     assert json.loads(lines[0][2:]) in (["__parameter__"] + variables, ["t"] + variables)
     outs = json.loads(lines[1][2:])
     n=len(variables)
-    assert len(outs) == n*n and re.fullmatch(r"[a-zA-Z_0-9]+",name)
+    assert len(outs) == (n if vector else n*n) and re.fullmatch(r"[a-zA-Z_0-9]+",name)
     out = [f"function {name}(x,t,extra...)", "cc=ringof(first(x))", "v0=t"]
     out.extend(f"v{i}=x[{i}]" for i in range(1,n+1))
     constants = []
@@ -20,7 +20,9 @@ def translate(path, variables=None, name="rustjac"):
             _, re_part, im_part = line.split()
             def fmt(s):
                 q=Fraction(s)
-                return str(q.numerator) if q.denominator==1 else f'(big"{q.numerator}"//big"{q.denominator}")'
+                if q.denominator==1:
+                    return str(q.numerator) if abs(q.numerator)<2**62 else f'big"{q.numerator}"'
+                return f'(big"{q.numerator}"//big"{q.denominator}")'
             constants.append(f"cc({fmt(re_part)})" if Fraction(im_part)==0 else f"cc({fmt(re_part)},{fmt(im_part)})")
             continue
         assert line.startswith("I ")
@@ -41,7 +43,8 @@ def translate(path, variables=None, name="rustjac"):
         else:
             raise ValueError(line)
         out.append(v+"="+rhs)
-    out.extend(["reshape(["+",".join("v"+str(i) for i in outs)+f"],{n},{n})", "end"])
+    vals="["+",".join("v"+str(i) for i in outs)+"]"
+    out.extend([vals if vector else f"reshape({vals},{n},{n})", "end"])
     return "\n".join(out)+"\n"
 
 if __name__ == "__main__":
