@@ -34,17 +34,22 @@ jobs:
           git checkout -q af0f7d891710f9ac097fefc7138b34198f4365a9
           git apply "$GITHUB_WORKSPACE/bench_family/only.patch"
           cp "$GITHUB_WORKSPACE/bench_replay/Cargo.lock" .
-          RUSTFLAGS=-Ctarget-cpu=native cargo build --release --locked
+          for pass in 1 2 3; do
+            if CARGO_NET_RETRY=8 RUSTFLAGS=-Ctarget-cpu=native cargo build --jobs 2 --release --locked 2>&1 | tee -a "$GITHUB_WORKSPACE/results/build.log"; then break; fi
+            sleep 12
+          done
+          test -x target/release/algpath
           exe="$PWD/target/release/algpath"
           echo "RUST_EXE=$exe" >> "$GITHUB_ENV"
           cd "$GITHUB_WORKSPACE"
-          python3 bench_paired/inputs.py "$exe" | tee results/dimensions.txt
+          python3 bench_paired/inputs.py "$exe" 2>&1 | tee results/dimensions.txt
       - name: Prepare locked Julia environment
         run: |
           julia bench_replay/lean_env.jl
           sed -i '/^@reexport using GAP$/d' src/CertifiedHomotopyTracking.jl
           sed -i '/^# GAP Integration$/,/^# Helper Functions$/d' src/monodromy.jl
           julia --project=. -e 'using Pkg;Pkg.instantiate(;allow_autoprecomp=false)'
+          julia --project=. -e 'using CertifiedHomotopyTracking'
       - name: Warm both and alternate six measured pairs
         run: |
           core=$(python3 -c 'import os;print(min(os.sched_getaffinity(0)))')
