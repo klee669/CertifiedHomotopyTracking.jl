@@ -59,7 +59,17 @@ function Base.:*(a::Tail4,b::Tail4)
     end
     Tail4(out,a.d)
 end
-Base.:^(a::Tail4,n::Integer)=n==0 ? one(a) : n>0 ? foldl(*,ntuple(_->a,n)) : error("negative exponent")
+function binary_power(a::Tail4,n::Integer)
+    n < 0 && throw(DomainError(n,"negative exponent"))
+    n == 0 && return one(a)
+    n == 1 && return a
+    # Preserve the interval tail at every product. A shorter multiplication
+    # chain limits the repeated wrapping of complex rectangular coefficients.
+    half = binary_power(a,n >> 1)
+    square = half*half
+    isodd(n) ? square*a : square
+end
+Base.:^(a::Tail4,n::Integer)=binary_power(a,n)
 value(a::Tail4,u)=foldr((c,s)->c+u*s,a.c)
 value(a::AD.TaylorModel3,u)=arb_range(a,u)
 

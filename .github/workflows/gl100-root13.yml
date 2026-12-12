@@ -1,0 +1,50 @@
+name: GL100 first-step and endpoint audit
+on:
+  push:
+    branches: [codex/gl100-root13-dec12]
+permissions:
+  contents: read
+  actions: read
+env:
+  JULIA_PKG_PRECOMPILE_AUTO: '0'
+  JULIA_NUM_PRECOMPILE_TASKS: '2'
+  JULIA_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+jobs:
+  sample:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with: {version: '1.12.6'}
+      - uses: julia-actions/cache@v2
+      - name: Export pinned Rust circuits without running the tracker
+        run: |
+          set -eo pipefail
+          mkdir -p results/gl6
+          exec > >(tee results/build.log) 2>&1
+          sudo apt-get -o Acquire::Retries=3 update -qq
+          sudo apt-get -qy install libgmp-dev libmpfr-dev libclang-dev automake autoconf libtool
+          git clone -q https://gitlab.inria.fr/numag/algpath.git /tmp/alg
+          cd /tmp/alg
+          git checkout -q af0f7d891710f9ac097fefc7138b34198f4365a9
+          git apply "$GITHUB_WORKSPACE/bench_bulk/export.patch"
+          cp "$GITHUB_WORKSPACE/bench_replay/Cargo.lock" .
+          CARGO_NET_RETRY=8 RUSTFLAGS="-Ctarget-cpu=x86-64-v3" cargo build --release --locked --jobs 2
+          cd "$GITHUB_WORKSPACE"
+          python3 bench_bulk/prepare.py gl6 /tmp/alg/target/release/algpath
+      - name: Compare the thirteenth root only
+        run: |
+          set -eo pipefail
+          julia bench_replay/lean_env.jl
+          sed -i '/^@reexport using GAP$/d' src/CertifiedHomotopyTracking.jl
+          sed -i '/^# GAP Integration$/,/^# Helper Functions$/d' src/monodromy.jl
+          julia --project=. -e 'using Pkg;Pkg.instantiate(;allow_autoprecomp=false);using CertifiedHomotopyTracking'
+          core=$(python3 -c 'import os;print(min(os.sched_getaffinity(0)))')
+          taskset -c "$core" julia --project=. bench_bulk/gl100_root13.jl gl6 jl-off 13 2>&1 | tee results/compare.log
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gl100-root13
+          path: results/
