@@ -3,6 +3,7 @@ on:
   push:
     branches: [codex/dense-chart-check-dec12]
 permissions:
+  actions: read
   contents: read
 env:
   JULIA_PKG_PRECOMPILE_AUTO: '0'
@@ -18,7 +19,17 @@ jobs:
       - uses: julia-actions/setup-julia@v2
         with: {version: '1.12.6'}
       - uses: julia-actions/cache@v2
+      - name: Reuse pinned chart programs and Rust reference logs
+        id: reference
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: four-charts
+          run-id: 48940639183
+          github-token: ${{ github.token }}
+          path: results
       - name: Build reference and export chart programs
+        if: steps.reference.outcome != 'success'
         run: |
           set -eo pipefail
           mkdir -p results/dense5d4

@@ -62,7 +62,30 @@ function legacy(x,events)
     ev=evaluator(Reuse,Val(:plain),nothing,(s,y,t)->CH.evaluate_Jac(s,y,t),row_defect)
     v=Reuse.arb_direct(s,x;max_bits=512,evaluator=ev,refiner=refine)
     @assert v.status===:success && v.t==1
-    (;steps=v.accepted,box=v.rootbox)
+    (;steps=v.accepted,box=v.rootbox,chart=1,endpoint=v.endpoint)
+end
+
+# Tighten inside the last certified fiber before dividing by a potentially
+# small chart coordinate. This is a post-run audit, not part of tracking.
+function tight_endpoint(v)
+    s=CH.system_with_precision(atlas[v.chart],precision(C))
+    face,rad,_=v.endpoint
+    face=C.(face); t=C(1)
+    x=CH.get_mid.(face)
+    for _=1:8
+        A=CH.get_mid.(CH.compute_preconditioner(s,x,t))
+        x=CH.get_mid.(x-A*CH.evaluate_H(s,x,t))
+    end
+    A=CH.get_mid.(CH.compute_preconditioner(s,x,t))
+    small=2.0^-100
+    ok,k=CH.krawczyk_test(s,x,t,small,A,CH.evaluate_H(s,x,t);rho=0.25)
+    distance=CH.norm_inf(x-face)
+    linked=R(distance)+R(small)<R(rad)
+    unit=C(R("0 +/- 1"),R("0 +/- 1"))
+    box=rechart(x .+ unit*C(small),v.chart,1,C)
+    println("LINK chart=",v.chart-1," k=",k," shift=",distance," radius=",rad," linked=",linked)
+    @assert ok && linked && !isnothing(box)
+    box
 end
 
 # A shared Krawczyk uniqueness box, not an overlap/decimal comparison.
@@ -81,6 +104,7 @@ end
 
 function sample()
     check_charts()
+    passed=Int[]
     for i in ids
         x=atlas[1].CC.(starts[i]);events=NamedTuple[]
         old=legacy(x,events)
@@ -97,9 +121,13 @@ function sample()
         for e in events[1:min(5,end)];println("EVENT ",i," ",e);end
         flush(stdout)
         @assert w.ok
-        a=same_root(old.box,w.box)
-        println("UNIQUE ",i," ",a);flush(stdout)
-        @assert a.ok
+        try
+            a=same_root(tight_endpoint(old),tight_endpoint(w))
+            println("UNIQUE ",i," ",a);flush(stdout)
+            a.ok && push!(passed,i)
+        catch e
+            showerror(stderr,e,catch_backtrace());println(stderr)
+        end
         @assert i==1 ? w.switches==0 : w.switches>0
         # Exercise the production call after compiling the chosen charts.
         GC.gc()
@@ -108,5 +136,6 @@ function sample()
         @assert all(isequal.(tm.value.box,w.box))
         println("WARM ",i," ",tm.time," ",tm.bytes);flush(stdout)
     end
+    @assert passed==ids
 end
 sample()

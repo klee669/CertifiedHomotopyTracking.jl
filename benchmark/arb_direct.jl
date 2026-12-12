@@ -93,7 +93,7 @@ function arb_direct(sys,start;stop=1.,max_steps=500_000,max_bits=precision(sys.C
     x=start; r=1.; prev=nothing; endpoint=nothing; hprev=1.
     accepted=0; builds=0; raises=Tuple{Float64,Int}[]
     result(status)=(;status,t=tick/scale,accepted,builds,bits_used=precision(sys.CC),raises,
-        rootbox=isnothing(endpoint) ? nothing : endpoint[3])
+        endpoint,rootbox=isnothing(endpoint) ? nothing : endpoint[3])
     if certified_start
         # Prove isolation at fixed time. The first refinement must contain
         # this same root, not merely converge to a nearby zero.

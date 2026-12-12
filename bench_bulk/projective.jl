@@ -74,5 +74,6 @@ function direct_path(atlas,x,hom;on_event=nothing)
     v=Reuse.arb_direct(sys,x;max_bits=512,evaluator=ev,chart_hook=hom ? change : nothing,certified_start=!exact)
     ok=v.status===:success && v.t==1
     box=ok ? rechart(v.rootbox,active[],1,parent(first(v.rootbox))) : nothing
-    (;ok=ok && !isnothing(box),steps=v.accepted,box,switches=switches[],status=v.status)
+    (;ok=ok && !isnothing(box),steps=v.accepted,box,switches=switches[],status=v.status,
+      chart=active[],endpoint=v.endpoint)
 end
