@@ -1,0 +1,51 @@
+name: Dense generation warm control
+on:
+  push:
+    branches: [codex/proof-cost-dec12]
+    paths: ['.github/workflows/proof-warm.yml']
+permissions:
+  contents: read
+  actions: read
+env:
+  JULIA_PKG_PRECOMPILE_AUTO: '0'
+  JULIA_NUM_PRECOMPILE_TASKS: '2'
+  JULIA_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        tag: [dense4d3, dense4d4, dense5d3, dense5d4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with: {version: '1.12.6'}
+      - uses: julia-actions/cache@v2
+      - uses: actions/download-artifact@v4
+        with:
+          name: proof-inputs
+          run-id: 48948415132
+          github-token: ${{ github.token }}
+          path: results
+      - name: Prepare Julia
+        run: |
+          julia bench_replay/lean_env.jl
+          sed -i '/^@reexport using GAP$/d' src/CertifiedHomotopyTracking.jl
+          sed -i '/^# GAP Integration$/,/^# Helper Functions$/d' src/monodromy.jl
+          julia --project=. -e 'using Pkg;Pkg.instantiate(;allow_autoprecomp=false);using CertifiedHomotopyTracking'
+          python3 -c 'import os;print("CORE="+str(min(os.sched_getaffinity(0))))' >> "$GITHUB_ENV"
+      - name: Warm each selected path then measure paired generation
+        run: |
+          tag="${{ matrix.tag }}"
+          taskset -c "$CORE" julia --project=. bench_bulk/proof_warm.jl "$tag" paired > "results/$tag/warm.log" 2>&1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: warm-${{ matrix.tag }}
+          path: |
+            results/*/generation.tsv
+            results/*/warm.log
