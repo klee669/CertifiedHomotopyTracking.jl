@@ -1,0 +1,31 @@
+name: Prepare dense and ED verifier inputs
+on:
+  push:
+    branches: [codex/proof-cost-dec12]
+    paths: ['.github/workflows/proof-inputs.yml']
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Export programs only from pinned reference
+        run: |
+          sudo apt-get -o Acquire::Retries=3 update -qq
+          sudo apt-get -qy install libgmp-dev libmpfr-dev libclang-dev automake autoconf libtool
+          git clone -q https://gitlab.inria.fr/numag/algpath.git /tmp/alg
+          cd /tmp/alg
+          git checkout -q af0f7d891710f9ac097fefc7138b34198f4365a9
+          git apply "$GITHUB_WORKSPACE/bench_bulk/export.patch"
+          cp "$GITHUB_WORKSPACE/bench_replay/Cargo.lock" .
+          CARGO_NET_RETRY=8 RUSTFLAGS="-Ctarget-cpu=x86-64-v3" cargo build --release --locked --jobs 2
+          cd "$GITHUB_WORKSPACE"
+          for tag in dense{4,5}d{3,4} seed{1,2,3,4}-m{3,5,7}; do
+            python3 bench_bulk/prepare.py "$tag" /tmp/alg/target/release/algpath
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: proof-inputs
+          path: results/
