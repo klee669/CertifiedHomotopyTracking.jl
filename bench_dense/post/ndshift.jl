@@ -134,7 +134,7 @@ function tube_candidate(system,a,b,inside;lazy=true)
                 r=test.r
                 certified=certify_full_radius(y,d,K,fl,r)
                 if certified !== nothing
-                    return (;ok=true,g,k=1+NN+length(chosen),a,b,inside,p,fl,r=certified)
+                    return (;ok=true,g,k=1+NN+length(chosen),a,b,inside,p,fl,r=certified,chosen)
                 end
                 isempty(remaining) && break
             end

@@ -1,0 +1,67 @@
+name: Dense and ED certificate replay
+on:
+  push:
+    branches: [codex/proof-cost-dec12]
+    paths: ['.github/workflows/proof-cost.yml', 'bench_bulk/proof.jl']
+permissions:
+  contents: read
+  actions: read
+env:
+  JULIA_PKG_PRECOMPILE_AUTO: '0'
+  JULIA_NUM_PRECOMPILE_TASKS: '2'
+  JULIA_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - {id: a, cases: 'dense4d3 seed1-m7 seed1-m3 seed1-m5'}
+          - {id: b, cases: 'seed4-m5 dense4d4 seed4-m3 seed4-m7'}
+          - {id: c, cases: 'seed2-m3 dense5d3 seed2-m5 seed2-m7'}
+          - {id: d, cases: 'seed3-m5 dense5d4 seed3-m3 seed3-m7'}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with: {version: '1.12.6'}
+      - uses: julia-actions/cache@v2
+      - uses: actions/download-artifact@v4
+        with:
+          name: proof-inputs
+          run-id: 48948415132
+          github-token: ${{ github.token }}
+          path: results
+      - name: Prepare Julia
+        run: |
+          julia bench_replay/lean_env.jl
+          sed -i '/^@reexport using GAP$/d' src/CertifiedHomotopyTracking.jl
+          sed -i '/^# GAP Integration$/,/^# Helper Functions$/d' src/monodromy.jl
+          julia --project=. -e 'using Pkg;Pkg.instantiate(;allow_autoprecomp=false);using CertifiedHomotopyTracking'
+          python3 -c 'import os;print("CORE="+str(min(os.sched_getaffinity(0))))' >> "$GITHUB_ENV"
+      - name: First paired measurement
+        run: |
+          set -- ${{ matrix.cases }}
+          bash bench_bulk/proof.sh "$1"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: first-${{ matrix.id }}
+          path: results/*/checks
+      - name: Remaining paired measurements
+        run: |
+          set -- ${{ matrix.cases }}
+          shift
+          rc=0
+          for tag in "$@"; do
+            bash bench_bulk/proof.sh "$tag" || rc=1
+          done
+          exit "$rc"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: group-${{ matrix.id }}
+          path: results/*/checks
