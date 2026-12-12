@@ -1,0 +1,13 @@
+diff --git a/src/traits/track/one_step.rs b/src/traits/track/one_step.rs
+--- a/src/traits/track/one_step.rs
++++ b/src/traits/track/one_step.rs
+@@ -74,7 +74,9 @@
+         if mbox.pt.coord.mag() > sys.chart_switch_threshold {
+             trace!("Changing chart ({} to {})...", mbox.pt.chart, mbox.pt.canonical_chart());
+             let chart = mbox.pt.canonical_chart();
++            eprintln!("CHART t={:?} old={} new={} max={} radius={}",mbox.params,mbox.pt.chart,chart,mbox.pt.coord.mag(),mbox.rad);
+             mbox = GToChart::to_chart(sys, mbox, chart, 0.875)?;
++            eprintln!("TRANSFERRED radius={}",mbox.rad);
+             mbox.mut_squash();
+             *previous_pt = None;
+             *previous_speed = None;

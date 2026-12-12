@@ -90,4 +90,6 @@ function batch(mode,prep)
 end
 # Node evaluators are installed with Core.eval. Enter the latest world once,
 # outside the warmup and path timers, not once per evaluation.
-Base.invokelatest(batch,ARGS[2],setup(ARGS[2]))
+if abspath(PROGRAM_FILE)==@__FILE__
+    Base.invokelatest(batch,ARGS[2],setup(ARGS[2]))
+end

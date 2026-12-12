@@ -7,45 +7,64 @@ function rechart(x,old,new,cc)
     [v[i]/den for i in eachindex(v) if i!=new]
 end
 
-function chart_transition(sys,node,t,unit,old,new,newsys)
+function transfer_slice(target,t,mid,image,rad,unit)
+    cc=target.CC
+    # Bound the distance to the mathematical box, not an outward-rounded
+    # representation of that box, which can be slightly larger.
+    (isfinite(rad) && rad>0 && CH.norm_inf(image-mid)<rad) || return nothing
+    A=CH.get_mid.(CH.compute_preconditioner(target,mid,t))
+    f=CH.evaluate_H(target,mid,t)
+    target.RR(CH.norm_inf(A*f))*7 < target.RR(rad)*0.875 || return nothing
+    ok,k=CH.krawczyk_test(target,mid,t,rad,A,f;rho=0.875)
+    ok || return nothing
+    # This slice contains the transferred root and is isolating. Refine
+    # with the usual 0.25 test and the same endpoint link as a normal step.
+    linked=(mid,rad,mid .+ unit*(cc(k)*cc(rad)))
+    Reuse.arb_refine(target,mid,t,1.1rad,linked,unit)
+end
+
+function chart_transition(sys,x,t,r,endpoint,unit,old,new,target)
     cc=sys.CC
-    # Re-certify nested old slices when the image of the whole old box is
-    # too wide. Never identify roots using proximity of the two midpoints.
-    cover=node.x .+ unit*cc(node.r)
-    r=node.r
-    for _=1:50
-        small=Reuse.arb_refine(sys,node.x,t,r,nothing,unit)
-        isnothing(small) && break
-        oldbox=small.x .+ unit*cc(small.r)
-        all(contains.(cover,oldbox)) || break
-        image=rechart(oldbox,old,new,cc)
-        if !isnothing(image)
-            mid=CH.get_mid.(rechart(small.x,old,new,cc))
-            rad=max(2.0^-45,1.1*CH.norm_inf(image-mid))
-            # The entire transformed old isolator must be contained in the
-            # new uniqueness box, including all outward rounding errors.
-            for _=1:3
-                q=Reuse.arb_refine(newsys,mid,t,rad,nothing,unit)
-                if !isnothing(q) && all(contains.(q.x .+unit*cc(q.r),image))
-                    return q
-                end
-                rad*=2
-            end
+    # The preceding tube already encloses its unique endpoint in endpoint[3].
+    # Start with its image. If too wide, certify a smaller old-chart root bound.
+    box=endpoint[3]
+    for attempt=0:10
+        image=rechart(box,old,new,cc)
+        center=rechart(x,old,new,cc)
+        if !isnothing(image) && !isnothing(center)
+            mid=CH.get_mid.(center)
+            full=rechart(x .+ unit*cc(r),old,new,cc)
+            width=CH.norm_inf(image-mid)
+            rad=isnothing(full) ? 1.1width : max(CH.norm_inf(full-mid),1.01width)
+            q=transfer_slice(target,t,mid,image,rad,unit)
+            !isnothing(q) && return q
         end
+        # Every shrink has its own inclusion proof against the incoming
+        # endpoint. No test comparing two equal-radius recentered boxes.
+        small=Reuse.arb_refine(sys,x,t,r,endpoint,unit)
+        isnothing(small) && break
+        x=small.x
+        ok,k=CH.krawczyk_test(sys,x,t,small.r,small.A;rho=0.25)
+        ok || break
+        box=x .+ unit*(cc(k)*cc(small.r))
+        endpoint=(x,small.r,box)
         r=small.r/2
     end
     nothing
 end
 
-function direct_path(atlas,x,hom)
+function direct_path(atlas,x,hom;on_event=nothing)
     sys=atlas[1];active=Ref(1); switches=Ref(0)
-    function change(s,node,t,unit)
+    function change(s,center,t,r,endpoint,unit)
         cc=s.CC; a=active[]
-        coords=copy(node.x);insert!(coords,a,cc(1))
-        mag=[CH.norm_inf([v]) for v in coords]; b=argmax(mag)
-        (mag[b]<=2 || a==b) && return nothing
+        CH.norm_inf(center)>2 || return nothing
+        j=argmax(CH._box_norm.(center));b=j<a ? j : j+1
         target=CH.system_with_precision(atlas[b],precision(cc))
-        q=chart_transition(s,node,t,unit,a,b,target)
+        q=chart_transition(s,center,t,r,endpoint,unit,a,b,target)
+        if !isnothing(on_event)
+            on_event((;t=Float64(t),old=a-1,new=b-1,mag=CH.norm_inf(center),
+                      r,accepted=!isnothing(q),new_r=isnothing(q) ? NaN : q.r))
+        end
         isnothing(q) && return nothing  # old certified chart still valid
         active[]=b;switches[]+=1
         target,q

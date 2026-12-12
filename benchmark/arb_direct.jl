@@ -107,7 +107,14 @@ function arb_direct(sys,start;stop=1.,max_steps=500_000,max_bits=precision(sys.C
     end
     while tick<goal && accepted<max_steps
         t=sys.RR(tick/scale)
-        node=refiner(sys,x,t,r,endpoint,unit)
+        # Chart transfer uses the certified endpoint, before the next refinement.
+        changed=isnothing(chart_hook) ? nothing : chart_hook(sys,x,t,r,endpoint,unit)
+        if isnothing(changed)
+            node=refiner(sys,x,t,r,endpoint,unit)
+        else
+            sys,node=changed
+            prev=nothing
+        end
         if isnothing(node)
             precision(sys.CC)>=max_bits && return result(:node_failed)
             bits=min(max_bits,precision(sys.CC)+8)
@@ -121,13 +128,6 @@ function arb_direct(sys,start;stop=1.,max_steps=500_000,max_bits=precision(sys.C
             prev=nothing
             push!(raises,(tick/scale,bits))
             continue
-        end
-        if !isnothing(chart_hook)
-            changed=chart_hook(sys,node,t,unit)
-            if !isnothing(changed)
-                sys,node=changed
-                prev=nothing
-            end
         end
         x,A,r=node.x,node.A,node.r
         v=get_mid.(AD.compute_velocity(sys,x,t,A))
