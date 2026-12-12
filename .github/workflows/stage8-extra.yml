@@ -1,0 +1,71 @@
+name: Stage 8 missing rows
+on:
+  push:
+    branches: [codex/rouche-stage8-extra-dec13]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  rust:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with:
+          name: gl-linux
+          run-id: 47826951958
+          github-token: ${{ github.token }}
+          path: dist
+      - name: Benchmark only missing arithmetic modes
+        run: |
+          echo 'bfc3a7689eff20f662cf65589d1504f31423022e79a2ae15903ed41e4f8e1d9a  dist/algpath' | sha256sum -c -
+          chmod +x dist/algpath
+          python3 -u stage8/extra.py
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust-extra
+          path: stage8/reference
+          retention-days: 14
+  other:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 335
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - {id: '11a', tags: 'gl11:2:100'}
+          - {id: '11b', tags: 'gl11:102:200'}
+          - {id: '11c', tags: 'gl11:201:300'}
+          - {id: '11d', tags: 'gl11:301:400'}
+    env:
+      JULIA_PKG_PRECOMPILE_AUTO: '0'
+      JULIA_NUM_PRECOMPILE_TASKS: '2'
+      JULIA_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      ROUNDS: '2'
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: julia-actions/setup-julia@v2
+        with: {version: '1.12.6'}
+      - uses: julia-actions/cache@v2
+        with: {delete-old-caches: 'false'}
+      - name: Load unmodified package with pinned dependencies
+        run: |
+          mkdir -p stage8/raw/linux
+          lscpu > stage8/raw/linux/cpu.txt
+          git rev-parse HEAD > stage8/raw/linux/revision
+          julia --project=. -e 'using Pkg; Pkg.instantiate(;allow_autoprecomp=false); import CertifiedHomotopyTracking as CH; @assert isdefined(CH,:TubePlan)'
+          git diff --exit-code -- src Project.toml Manifest.toml
+      - name: Compare node policies and verify certificates
+        run: python3 -u stage8/batch.py ${{ matrix.tags }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tubes-${{ matrix.id }}
+          path: stage8/raw/linux
+          retention-days: 14
