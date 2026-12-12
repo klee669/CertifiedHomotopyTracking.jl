@@ -5,8 +5,8 @@
 # - adaptive local-parameter certification, including endpoint-box and Hermite-tube variants
 # - recursive subdivision helpers and progress reporting
 
-struct CertifiedTraceNode
-    t::Float64
+struct CertifiedTraceNode{T}
+    t::T
     x::Vector{AcbFieldElem}
     radius::Float64
     A::Matrix{AcbFieldElem}
@@ -121,7 +121,7 @@ _record_yz_max!(::Nothing, Y, Z, Y_over_r) = nothing
 # converting number types
 # reverting t values from [1,0] back to [0,1]
 function _trace_point_for_cht(sys::SpecializedHomotopy, point; time_map)
-    return (t = Float64(time_map(point.t)), x = sys.CC.(point.x))
+    return (t = time_map(point.t), x = sys.CC.(point.x))
 end
 
 function _prepare_trace_points(sys::SpecializedHomotopy, trace; time_map)
@@ -156,6 +156,7 @@ function _certify_trace_node(
     tau,
     diagnostics,
     refinement_counter = :node_refinements,
+    compact = false,
 )
     A0 = _compute_preconditioner_counted(sys, point.x, sys.CC(point.t), diagnostics)
     if _diag_basic(diagnostics)
@@ -166,17 +167,22 @@ function _certify_trace_node(
     if _diag_timing(diagnostics)
         elapsed = @elapsed begin
             x_refined, r_refined, A_refined, success =
-                refine_moore_box(sys, point.x, sys.CC(point.t), node_refinement_radius, A0; tau = tau)
+                refine_moore_box(sys, point.x, sys.CC(point.t), node_refinement_radius, A0; tau, max_radius=compact ? node_refinement_radius : 1.0)
         end
         diagnostics.time_in_refinement += elapsed
     else
         x_refined, r_refined, A_refined, success =
-            refine_moore_box(sys, point.x, sys.CC(point.t), node_refinement_radius, A0; tau = tau)
+            refine_moore_box(sys, point.x, sys.CC(point.t), node_refinement_radius, A0; tau, max_radius=compact ? node_refinement_radius : 1.0)
     end
     success || return nothing
 
-    v = _compute_velocity_counted(sys, x_refined, sys.CC(point.t), A_refined, diagnostics)
-    return CertifiedTraceNode(point.t, x_refined, Float64(r_refined), A_refined, v)
+    v = try
+        _compute_velocity_counted(sys, x_refined, sys.CC(point.t), A_refined, diagnostics)
+    catch err
+        (err isa DomainError || err isa DivideError || err isa LinearAlgebra.SingularException) || rethrow()
+        AcbFieldElem[]  # The Moore box is certified independently of its predictor tangent.
+    end
+    return CertifiedTraceNode{typeof(point.t)}(point.t, x_refined, Float64(r_refined), A_refined, v)
 end
 
 function _prepare_certified_trace_nodes(
@@ -185,6 +191,7 @@ function _prepare_certified_trace_nodes(
     node_refinement_radius,
     tau,
     diagnostics,
+    compact = false,
 )
     nodes = CertifiedTraceNode[]
     for point in points
@@ -195,6 +202,7 @@ function _prepare_certified_trace_nodes(
             tau = tau,
             diagnostics = diagnostics,
             refinement_counter = :node_refinements,
+            compact,
         )
         node === nothing &&
             throw(ArgumentError("failed to refine trace node at t=$(point.t)"))
@@ -593,21 +601,11 @@ function _local_parameter_real_bounds(value)
 end
 
 function _local_parameter_interval_hull(sys::SpecializedHomotopy, a, b)
-    a_low, a_high = _local_parameter_real_bounds(a)
-    b_low, b_high = _local_parameter_real_bounds(b)
-    low = min(a_low, b_low)
-    high = max(a_high, b_high)
-    mid = (low + high) / 2
-    rad = (high - low) / 2
-    return sys.CC(sys.RR("$mid +/- $rad"), sys.RR(0))
+    return sys.CC(Nemo.setunion(real(a), real(b)))
 end
 
-function _local_parameter_interval_contains(interval, value; slack = 1e-12)
-    interval_low, interval_high = _local_parameter_real_bounds(interval)
-    value_low, value_high = _local_parameter_real_bounds(value)
-    scale = max(1.0, abs(interval_low), abs(interval_high), abs(value_low), abs(value_high))
-    tol = slack * scale
-    return interval_low - tol <= value_low && value_high <= interval_high + tol
+function _local_parameter_interval_contains(interval, value)
+    return contains(real(interval), real(value))
 end
 
 function _local_parameter_endpoint_in_box(U_box, local_parameter_interval, u_endpoint, local_parameter_endpoint)
@@ -623,9 +621,7 @@ function _local_parameter_orientation(c0, c1; tol = 1e-14)
 end
 
 function _local_parameter_radius_to_cover(center, value)
-    center_mid = _local_parameter_mid_float(real(center))
-    value_low, value_high = _local_parameter_real_bounds(value)
-    return max(abs(value_low - center_mid), abs(value_high - center_mid))
+    return Float64(abs(real(value) - real(center)), RoundUp)
 end
 
 function _local_parameter_endpoint_box_radii(sys::SpecializedHomotopy, u_mid, u0, u1, inflation)
@@ -731,6 +727,7 @@ function _validate_local_parameter_endpoint_box_segment_once(
     radius_growth,
     max_radius,
     diagnostics,
+    require_t_graph = false,
 )
     n = length(p0.x)
     t0 = sys.CC(p0.t)
@@ -817,6 +814,16 @@ function _validate_local_parameter_endpoint_box_segment_once(
             orientation_valid = orientation.valid,
             method = :local_parameter_endpoint_box,
         )
+        if row.success && require_t_graph && local_parameter.index != 2n+1
+            # The implicit graph in s covers the two certified endpoint
+            # roots. If J_x is nonsingular, dt/ds cannot vanish: otherwise
+            # J_x x'(s)=0, contradicting the active coordinate derivative 1.
+            xx,tt = _local_parameter_reconstruct_x_t(sys,U_expanded,local_parameter.index,
+                local_parameter_interval,n)
+            invertible,_ = Nemo.is_invertible_with_inverse(matrix(sys.CC,
+                sys.CC.(evaluate_Jac(sys,xx,tt))))
+            row = merge(row,(success=invertible,status=invertible ? :success : :t_projection_unverified,))
+        end
         row.success && begin
             _record_local_parameter_choice!(diagnostics, local_parameter)
             return row
@@ -828,10 +835,97 @@ function _validate_local_parameter_endpoint_box_segment_once(
     return best
 end
 
+# Parameterize the secant over the exact unit interval. Keep the shared
+# parameter through H(p(s),t(s)), not just the axis-aligned predictor range.
+_has_tangent(p) = hasproperty(p, :v) && length(p.v) == length(p.x) && all(isfinite, p.v)
+
+function _endpoint_cubic(a, b, m0, m1, h)
+    d = b - a
+    return TaylorModel3(a, m0, 3*d - 2*m0 - m1, m0 + m1 - 2*d, zero(a), h)
+end
+
+function _secant_certificate(sys, p0, p1, rho, floor, cap, diagnostics; shared_jacobian=false, radius_policy=nothing, cubic=false)
+    CC, RR = sys.CC, sys.RR
+    n = length(p0.x)
+    tm(a,b) = TaylorModel3(a,b-a,CC(0),CC(0),CC(0),RR(1))
+    t = tm(CC(p0.t),CC(p1.t))
+    cubic = cubic && _has_tangent(p0) && _has_tangent(p1)
+    if cubic
+        x = [_endpoint_cubic(p0.x[i],p1.x[i],t.c1*p0.v[i],t.c1*p1.v[i],t.h) for i in 1:n]
+        center = get_mid_vec([((q.c3/2+q.c2)/2+q.c1)/2+q.c0 for q in x])
+    else
+        x = tm.(p0.x,p1.x)
+        center = get_mid_vec((p0.x+p1.x)/2)
+    end
+    method = cubic ? :cubic : :secant
+    Jmid = evaluate_Jac(sys,center,(CC(p0.t)+CC(p1.t))/2)
+    invertible, invJ = Nemo.is_invertible_with_inverse(matrix(CC,CC.(Jmid)))
+    invertible || return nothing
+    A = Matrix(invJ)
+    F = _secant_jacobian_model.(evaluate_H(sys,x,t),Ref(t))
+    # Multiply before taking ranges to retain cancellation along the secant.
+    R = [evaluate_taylor(reduce(+, F[j]*A[i,j] for j in eachindex(F))) for i in 1:n]
+    B = _acb_unit_box_vector(CC,RR,n)
+    I_n = _acb_identity_matrix(CC,n)
+    P = evaluate_taylor.(x)
+    T = evaluate_taylor(t)
+    Y = norm_inf(R)
+    base = max(floor,p0.radius,p1.radius)
+    if radius_policy !== nothing
+        hit = radius_policy((;sys,x,t,A,B,I_n,R,P,T,Y,base,cap,rho,p0,p1,diagnostics))
+        isnothing(hit) && return nothing
+        r,k = hit
+        U = P + B .* CC.(r)
+        u = _local_parameter_unknown_endpoint(sys,U,T,2n+1)
+        lp = (index=2n+1,name=:t,score=abs(p1.t-p0.t),delta=p1.t-p0.t,valid=true)
+        _record_local_parameter_choice!(diagnostics,lp)
+        return (; success=true,status=:success,local_parameter=lp,krawczyk_norm=k,
+            radius=r isa AbstractVector ? maximum(r) : r,coordinate_radii=r,
+            Y,unknown_box=u,local_parameter_interval=T,t_start=p0.t,
+            t_end=p1.t,x_start=p0.x,x_end=p1.x,method)
+    end
+    for r in unique([base,max(base,2Y/Float64(rho)),max(base,4Y/Float64(rho))])
+        isfinite(r) && 0 < r <= cap || continue
+        _diag_basic(diagnostics) && (diagnostics.krawczyk_validation_calls += 1)
+        U = P + B .* CC(r)
+        D = shared_jacobian ? _secant_shared_defect(sys,x,t,B .* CC(r),A,I_n) :
+            I_n - A*evaluate_Jac(sys,U,T)
+        k = norm_inf(-R ./ CC(r) + D*B)
+        k < rho || continue
+        all(p -> all(contains.(p.x + B .* CC(r), _endpoint_enclosure_x(sys,p))), (p0,p1)) || continue
+        # Predictor interpolates the certified node centers exactly as a
+        # mathematical polynomial. Both Moore boxes fit in its end fibers.
+        u = _local_parameter_unknown_endpoint(sys,U,T,2n+1)
+        local_parameter = (index=2n+1,name=:t,score=abs(p1.t-p0.t),delta=p1.t-p0.t,valid=true)
+        _record_local_parameter_choice!(diagnostics,local_parameter)
+        return (; success=true,status=:success,local_parameter,krawczyk_norm=k,
+            radius=r,Y,unknown_box=u,local_parameter_interval=T,t_start=p0.t,
+            t_end=p1.t,x_start=p0.x,x_end=p1.x,method)
+    end
+    return nothing
+end
+
+# Retain the common parameter in J and its preconditioning before taking ranges.
+_secant_jacobian_model(entry::TaylorModel3, t) = entry
+function _secant_jacobian_model(entry, t)
+    CC = parent(t.rem)
+    return TaylorModel3(CC(entry),CC(0),CC(0),CC(0),CC(0),t.h)
+end
+
+function _secant_shared_defect(sys, x, t, rb, A, I_n)
+    J = _secant_jacobian_model.(evaluate_Jac(sys,x+rb,t),Ref(t))
+    n = length(x)
+    return [evaluate_taylor(I_n[i,j]-reduce(+, J[k,j]*A[i,k] for k in 1:n))
+            for i in 1:n, j in 1:n]
+end
+
+abstract type _SecantRadiusPolicy end
+_secant_first(policy) = policy isa _SecantRadiusPolicy || policy in (:cubic_first,:secant_first,:secant_shared_jacobian)
+
 function _local_parameter_midpoint_point(sys::SpecializedHomotopy, p0, p1; midpoint_policy, node_refinement_radius, tau)
     t_mid = (p0.t + p1.t) / 2
     x_guess = (p0.x .+ p1.x) ./ sys.CC(2)
-    if midpoint_policy === :krawczyk
+    if midpoint_policy === :krawczyk || _secant_first(midpoint_policy)
         midpoint = _certify_trace_node(
             sys,
             (t = t_mid, x = x_guess);
@@ -839,6 +933,7 @@ function _local_parameter_midpoint_point(sys::SpecializedHomotopy, p0, p1; midpo
             tau = tau,
             diagnostics = nothing,
             refinement_counter = :midpoint_refinements,
+            compact = _secant_first(midpoint_policy),
         )
         midpoint !== nothing && return midpoint
         return nothing
@@ -874,6 +969,16 @@ function _certify_local_parameter_endpoint_box_segment!(
     _diag_basic(diagnostics) && (diagnostics.segment_attempts += 1)
     _local_parameter_maybe_show_progress!(progress_state, boxes, failures, depth)
     candidates = nothing
+    if _secant_first(midpoint_policy)
+        row = _secant_certificate(sys,p0,p1,rho,tube_radius_floor,max_radius,diagnostics;
+            cubic=midpoint_policy === :cubic_first || (midpoint_policy isa _WeightedSecantPolicy && midpoint_policy.cubic),
+            shared_jacobian=midpoint_policy === :secant_shared_jacobian,
+            radius_policy=midpoint_policy isa _SecantRadiusPolicy ? midpoint_policy : nothing)
+        if row !== nothing
+            push!(boxes,_local_parameter_stored_row(row; parent_index,depth,mode=store_boxes))
+            return true
+        end
+    end
     if _diag_timing(diagnostics)
         elapsed = @elapsed begin
             candidates = _local_parameter_candidates(sys, p0, p1)
@@ -893,6 +998,17 @@ function _certify_local_parameter_endpoint_box_segment!(
 
     best = nothing
     for local_parameter in candidates
+        midpoint_policy isa _WeightedSecantPolicy && local_parameter.name===:t && continue
+        if midpoint_policy isa _WeightedSecantPolicy
+            elapsed = @elapsed row = _switched_secant(sys,p0,p1,local_parameter,midpoint_policy;
+                rho,tube_radius_floor,max_radius,diagnostics)
+            _diag_timing(diagnostics) && (diagnostics.time_in_validation += elapsed)
+            if row !== nothing
+                push!(boxes,_local_parameter_stored_row(row;parent_index,depth,mode=store_boxes))
+                return true
+            end
+            continue
+        end
         row = try
             if _diag_timing(diagnostics)
                 timed_row = nothing
@@ -907,6 +1023,7 @@ function _certify_local_parameter_endpoint_box_segment!(
                         radius_growth = radius_growth,
                         max_radius = max_radius,
                         diagnostics = diagnostics,
+                        require_t_graph = true,
                     )
                 end
                 diagnostics.time_in_validation += elapsed
@@ -922,6 +1039,7 @@ function _certify_local_parameter_endpoint_box_segment!(
                     radius_growth = radius_growth,
                     max_radius = max_radius,
                     diagnostics = diagnostics,
+                    require_t_graph = true,
                 )
             end
         catch err
@@ -1541,7 +1659,7 @@ function certify_hc_trace_adaptive_local_parameter(
     show_progress = false,
     diagnostics = :off,
     local_parameter_variables = (),
-    local_parameter_method = :endpoint_box,
+    local_parameter_method = :cubic,
     midpoint_policy = :krawczyk,
     store_boxes = :full,
     store_failures = :summary,
@@ -1555,7 +1673,11 @@ function certify_hc_trace_adaptive_local_parameter(
     active_diagnostics = diagnostics_data.mode === :off ? nothing : diagnostics_data
     store_boxes = _local_parameter_store_mode(store_boxes, :store_boxes)
     store_failures = _local_parameter_store_mode(store_failures, :store_failures)
-    if local_parameter_method in (:endpoint_box, :box)
+    if local_parameter_method in (:cubic, :endpoint_box, :box, :secant, :secant_shared_jacobian, :weighted_switch, :weighted_cubic)
+        local_parameter_method in (:weighted_switch,:weighted_cubic) && (midpoint_policy = _weighted_secant_policy(sys; cubic=local_parameter_method === :weighted_cubic))
+        local_parameter_method === :cubic && (midpoint_policy = :cubic_first)
+        local_parameter_method === :secant && (midpoint_policy = :secant_first)
+        local_parameter_method === :secant_shared_jacobian && (midpoint_policy = :secant_shared_jacobian)
         nodes = try
             _prepare_certified_trace_nodes(
                 sys,
@@ -1563,6 +1685,7 @@ function certify_hc_trace_adaptive_local_parameter(
                 node_refinement_radius = node_refinement_radius,
                 tau = tau,
                 diagnostics = active_diagnostics,
+                compact = _secant_first(midpoint_policy),
             )
         catch err
             err isa InterruptException && rethrow(err)
@@ -1659,7 +1782,8 @@ function certify_hc_trace_adaptive_local_parameter(
             original_segments = length(points) - 1,
             max_depth = isempty(boxes) ? 0 : maximum(b -> b.depth, boxes),
             max_krawczyk_norm = isempty(boxes) ? Inf : maximum(b -> b.krawczyk_norm, boxes),
-            method = :adaptive_local_parameter_endpoint_box,
+            method = midpoint_policy isa _WeightedSecantPolicy ? local_parameter_method :
+                (_secant_first(midpoint_policy) ? midpoint_policy : :adaptive_local_parameter_endpoint_box),
             boxes_by_parent = _count_by_field(boxes, :parent_index),
             boxes_by_depth = _count_by_field(boxes, :depth),
             diagnostics = _freeze_trace_cert_diagnostics(diagnostics_data),

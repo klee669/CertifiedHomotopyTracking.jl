@@ -217,9 +217,27 @@ function _chart_box_center_radius(y_box; inflate=1.1, min_radius=1e-30)
     center = get_mid_vec(y_box)
     radius = min_radius
     for i in eachindex(y_box)
-        radius = max(radius, inflate * max_int_norm(y_box[i] - center[i]))
+        radius = max(radius, inflate * mag_complex(y_box[i] - center[i]))
     end
     return center, radius
+end
+
+_predictor_endpoint(tm::TaylorModel3) =
+    tm.c0 + tm.h * (tm.c1 + tm.h * (tm.c2 + tm.h * tm.c3)) + tm.rem
+
+# Two certified boxes identify the same root if one contains the other,
+# or if a certified uniqueness box contains both. Overlap alone is insufficient.
+function _refine_linked(sys, x, t, radius, A; initial_radius=radius)
+    y, s, C, ok = refine_moore_box(sys, x, t, initial_radius, A)
+    ok || return y, s, C, false
+    unit = sys.CC(sys.RR("0 +/- 1"), sys.RR("0 +/- 1"))
+    old = x .+ unit * radius
+    new = y .+ unit * s
+    (all(contains.(old, new)) || all(contains.(new, old))) && return y, s, C, true
+    hull = [sys.CC(Nemo.setunion(real(a), real(b)), Nemo.setunion(imag(a), imag(b))) for (a,b) in zip(old,new)]
+    center, width = _chart_box_center_radius(hull)
+    linked, _ = krawczyk_test(sys, center, t, width; rho=0.875)
+    return y, s, C, linked
 end
 
 function _certified_projective_chart_transfer(
@@ -330,9 +348,7 @@ function _track_path_at_precision(
     end
     tracking_start_patch_idx = sys.patch_idx
     tracking_input_start = copy(x)
-    tm_cache = TMCache(CC)
     validation_cache = KrawczykValidationCache(CC, RR, length(x))
-    x_next_interval = [CC(0) for _ in 1:length(x)]
 
     A = compute_preconditioner(sys, x, t)
     x, r, A, success = refine_moore_box(sys, x, t, r, A)
@@ -400,7 +416,7 @@ function _track_path_at_precision(
             end
         end
 
-        x, r, A, success = refine_moore_box(sys, x, t, r, A)
+        x, r, A, success = _refine_linked(sys, x, t, r, A)
         keep_boxes && push!(tracking_boxes, _tracking_path_box(sys, x, t, r, :refinement; iteration=iter))
         if !success
             return _track_result(
@@ -449,15 +465,18 @@ function _track_path_at_precision(
             if passed
                 step_accepted = true
                 accepted_steps += 1
-                for i in eachindex(X_tm)
-                    evaluate_taylor!(x_next_interval[i], X_tm[i], tm_cache)
-                end
-                x_step_bound = sys.CC.(x_next_interval)
-                x_new = get_mid_vec(x_next_interval)
+                x_step_bound = keep_boxes ? validation_cache.X_bound : nothing
+                face = _predictor_endpoint.(X_tm)
+                x_new = get_mid_vec(face)
+                # Recenter without dropping endpoint evaluation uncertainty.
+                # The old root lies within rho*r of the mathematical predictor.
+                face_error = maximum(mag_complex(face[i]-x_new[i]) for i in eachindex(face))
+                propagated_r = max(r, RR(Float64(RR(r)*RR(rho) + RR(face_error),RoundUp)))
                 t_old = t
                 x_prev = x; v_prev = v; h_prev = h
                 x = x_new; t += h
                 keep_boxes && push!(tracking_boxes, _tracking_tube_path_box(sys, x_step_bound, t_old, t, r, :accepted_step; iteration=iter, step_size=Float64(h)))
+                r = propagated_r
 
                 if uses_projective_charts(sys)
                     chart_idx = _canonical_projective_chart(sys, x)
@@ -566,7 +585,7 @@ function _track_path_at_precision(
     if sys.projective_coordinates
         try
             A_final = compute_preconditioner(sys, x, t_target)
-            x_polished, r_polished, _, success_polish = refine_moore_box(sys, x, t_target, 1e-8, A_final)
+            x_polished, r_polished, _, success_polish = _refine_linked(sys, x, t_target, r, A_final; initial_radius=1e-8)
             if success_polish
                 x = x_polished
                 r = r_polished
@@ -583,7 +602,7 @@ function _track_path_at_precision(
         end
     else
         A_final = compute_preconditioner(sys, x, t_target)
-        x_polished, r_polished, _, success_polish = refine_moore_box(sys, x, t_target, 1e-8, A_final)
+        x_polished, r_polished, _, success_polish = _refine_linked(sys, x, t_target, r, A_final; initial_radius=1e-8)
         if success_polish
             x = x_polished
             r = r_polished
@@ -604,7 +623,7 @@ function _track_path_at_precision(
             if transfer_success
                 x = x_chart
                 r = r_chart
-                x_polished, r_polished, _, success_polish = refine_moore_box(sys, x, t_target, r, A_chart)
+                x_polished, r_polished, _, success_polish = _refine_linked(sys, x, t_target, r, A_chart)
                 if success_polish
                     x = x_polished
                     r = r_polished

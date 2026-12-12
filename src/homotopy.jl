@@ -93,7 +93,7 @@ function straight_line_homotopy(F_exprs::AbstractVector{<:Union{Num, Complex{Num
     )
     
     gamma_val = gamma === nothing ? CCRing(complex(randn(), randn())) : _coefficient_value(CCRing, gamma)
-    coeff_vals = [_coefficient_value(CCRing, coeff) for coeff in coeff_values]
+    coeff_vals = _convert_fixed_const_values(CCRing, coeff_values)
     sys = make_edge_system(compiled_H, [gamma_val], [gamma_val], coeff_vals; source=direct_source)
     
     return sys

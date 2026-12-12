@@ -1,0 +1,63 @@
+name: Stage 8 polynomial tube pairs
+on:
+  push:
+    branches: [codex/rouche-stage8-dec13]
+permissions:
+  contents: read
+env:
+  JULIA_PKG_PRECOMPILE_AUTO: '0'
+  JULIA_NUM_PRECOMPILE_TASKS: '2'
+  JULIA_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  ROUNDS: '2'
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 335
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        include:
+          - {id: first, tags: 'gl1 gl36 seed4-m5'}
+          - {id: d54a, tags: 'dense5d4:1:256'}
+          - {id: d54b, tags: 'dense5d4:257:512'}
+          - {id: d54c, tags: 'dense5d4:513:768'}
+          - {id: d54d, tags: 'dense5d4:769:1024'}
+          - {id: d43, tags: 'dense4d3 gl9 gl10'}
+          - {id: d44, tags: 'dense4d4'}
+          - {id: d53, tags: 'dense5d3'}
+          - {id: ed, tags: 'seed1-m7 seed4-m7 seed1-m3 seed1-m5 seed2-m3 seed2-m5 seed2-m7 seed3-m3 seed3-m5 seed3-m7 seed4-m3'}
+          - {id: gls, tags: 'gl2 gl3 gl4 gl5'}
+          - {id: katsura, tags: 'gl15 gl16 kat6 kat7'}
+          - {id: gl25, tags: 'gl25'}
+          - {id: lines, tags: 'gl37 lines27-green-1 lines27-green-2 gl24 gl11:1,101'}
+          - {id: wilkA, tags: 'wilk20 wilk21 wilk22 wilk23 wilk24 wilk25'}
+          - {id: wilkB, tags: 'wilk26 wilk27 wilk28 wilk29 wilk30'}
+          - {id: gl17, tags: 'gl17'}
+          - {id: gl100, tags: 'gl6'}
+          - {id: gl26, tags: 'gl26'}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: julia-actions/setup-julia@v2
+        with: {version: '1.12.6'}
+      - uses: julia-actions/cache@v2
+        with:
+          delete-old-caches: 'false'
+      - name: Load unmodified package with pinned dependencies
+        run: |
+          mkdir -p stage8/raw/linux
+          lscpu > stage8/raw/linux/cpu.txt
+          git rev-parse HEAD > stage8/raw/linux/revision
+          julia --project=. -e 'using Pkg; Pkg.instantiate(;allow_autoprecomp=false); import CertifiedHomotopyTracking as CH; @assert isdefined(CH,:TubePlan)'
+          git diff --exit-code -- src Project.toml Manifest.toml
+      - name: Compare node policies and verify certificates
+        run: python3 -u stage8/batch.py ${{ matrix.tags }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tubes-${{ matrix.id }}
+          path: stage8/raw/linux
+          retention-days: 14

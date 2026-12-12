@@ -140,7 +140,13 @@ function _parameterize_complex_coefficients!(exprs::AbstractVector, x_vars, coef
     ]
 end
 
+# Avoid a rounded BigFloat intermediate for non-dyadic rational constants.
+_coefficient_part(::AcbField, x::Rational) = Nemo.QQ(x)
+_coefficient_part(_, x) = x
+
 function _coefficient_value(CCRing, coeff)
-    coeff isa Complex ? CCRing(real(coeff), imag(coeff)) : CCRing(coeff)
+    coeff isa Complex && return CCRing(_coefficient_part(CCRing, real(coeff)),
+                                      _coefficient_part(CCRing, imag(coeff)))
+    return CCRing(_coefficient_part(CCRing, coeff))
 end
 
