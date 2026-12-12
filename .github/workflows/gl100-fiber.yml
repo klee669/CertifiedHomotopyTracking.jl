@@ -1,0 +1,64 @@
+name: GL100 revised Julia direct fiber
+on:
+  push:
+    branches: [codex/gl100-fiber-dec12]
+permissions:
+  contents: read
+  actions: read
+env:
+  JULIA_PKG_PRECOMPILE_AUTO: '0'
+  JULIA_NUM_PRECOMPILE_TASKS: '2'
+  JULIA_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+jobs:
+  fiber:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with: {version: '1.12.6'}
+      - uses: julia-actions/cache@v2
+      - uses: actions/download-artifact@v4
+        with:
+          name: gl100-root13
+          run-id: 48944467601
+          github-token: ${{ github.token }}
+          path: results
+      - name: Verify GL100 inputs and prepare Julia
+        run: |
+          for f in terms roots.txt system.jl; do
+            cmp "bench_bulk/inputs/gl6/$f" "results/gl6/$f"
+          done
+          julia bench_replay/lean_env.jl
+          sed -i '/^@reexport using GAP$/d' src/CertifiedHomotopyTracking.jl
+          sed -i '/^# GAP Integration$/,/^# Helper Functions$/d' src/monodromy.jl
+          julia --project=. -e 'using Pkg;Pkg.instantiate(;allow_autoprecomp=false);using CertifiedHomotopyTracking'
+          python3 -c 'import os;print("CORE="+str(min(os.sched_getaffinity(0))))' >> "$GITHUB_ENV"
+      - name: Affine 49 then 51
+        run: |
+          /usr/bin/time -f '%M' -o results/gl6/jl-off.rss taskset -c "$CORE" julia --project=. bench_bulk/gl100_fiber.jl gl6 jl-off > results/gl6/jl-off.log 2>&1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gl100-affine
+          path: results/gl6/jl-off.*
+      - name: Homogeneous 49 then 51
+        run: |
+          /usr/bin/time -f '%M' -o results/gl6/jl-on.rss taskset -c "$CORE" julia --project=. bench_bulk/gl100_fiber.jl gl6 jl-on > results/gl6/jl-on.log 2>&1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gl100-homogeneous
+          path: results/gl6/jl-on.*
+      - name: Audit common endpoints and separation
+        run: |
+          taskset -c "$CORE" julia --project=. bench_bulk/gl100_fiber.jl gl6 audit > results/gl6/audit.log 2>&1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gl100-verified
+          path: |
+            results/gl6/jl-*
+            results/gl6/links.tsv
+            results/gl6/audit.log

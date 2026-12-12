@@ -28,7 +28,7 @@ function withkernels(s,h,j,dt)
     q.compiled=CH.CompiledHomotopy(h,j,dt,(getfield(cp,i) for i=4:fieldcount(typeof(cp)))...)
     q
 end
-function setup(mode)
+function setup(mode; slp_H=false)
     if mode=="post"
         cp=sys.compiled
         s=withkernels(sys,optimized(cp.func_H),optimized(cp.func_Jx),optimized(cp.func_dt))
@@ -36,7 +36,7 @@ function setup(mode)
         return (;system=sys,homotopy=CH.posteriori_hc_homotopy(CH.prepare_posteriori_tracker(sys)),node)
     end
     s=CH.system_with_precision(sys,53); cp=s.compiled
-    atlas=[withkernels(s,i==1 ? cp.func_H : compiled_f[i],compiled_j[i],i==1 ? cp.func_dt : compiled_dt[i]) for i=1:n36+1]
+    atlas=[withkernels(s,i==1 && !slp_H ? cp.func_H : compiled_f[i],compiled_j[i],i==1 ? cp.func_dt : compiled_dt[i]) for i=1:n36+1]
     pt=s.CC.(starts[1]);t=s.CC(.375)
     @assert all(Nemo.overlaps.(s.CC.(CH.evaluate_Jac(s,pt,t)),compiled_j[1](pt,t)))
     @assert all(Nemo.overlaps.(s.CC.(CH.evaluate_H(s,pt,t)),compiled_f[1](pt,t)))

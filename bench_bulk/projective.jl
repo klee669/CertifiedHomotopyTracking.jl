@@ -53,7 +53,7 @@ function chart_transition(sys,x,t,r,endpoint,unit,old,new,target)
     nothing
 end
 
-function direct_path(atlas,x,hom;on_event=nothing)
+function direct_path(atlas,x,hom;on_event=nothing,stop=1.0)
     sys=atlas[1];active=Ref(1); switches=Ref(0)
     function change(s,center,t,r,endpoint,unit)
         cc=s.CC; a=active[]
@@ -71,9 +71,9 @@ function direct_path(atlas,x,hom;on_event=nothing)
     end
     exact=all(iszero,CH.evaluate_H(sys,x,sys.CC(0)))
     ev=evaluator(Reuse,Val(:plain),nothing,(s,y,t)->CH.evaluate_Jac(s,y,t),row_defect)
-    v=Reuse.arb_direct(sys,x;max_bits=512,evaluator=ev,chart_hook=hom ? change : nothing,certified_start=!exact)
-    ok=v.status===:success && v.t==1
+    v=Reuse.arb_direct(sys,x;stop,max_bits=512,evaluator=ev,chart_hook=hom ? change : nothing,certified_start=!exact)
+    ok=v.status===:success && v.t==stop
     box=ok ? rechart(v.rootbox,active[],1,parent(first(v.rootbox))) : nothing
     (;ok=ok && !isnothing(box),steps=v.accepted,box,switches=switches[],status=v.status,
-      chart=active[],endpoint=v.endpoint)
+      chart=active[],endpoint=v.endpoint,t=v.t,bits=v.bits_used,builds=v.builds)
 end
