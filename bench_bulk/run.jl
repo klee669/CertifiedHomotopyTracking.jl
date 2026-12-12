@@ -5,7 +5,7 @@ include("../bench_family/register_kernel.jl")
 include("../bench_dense/post/live36support.jl")
 const tag=ARGS[1];const dir=abspath("results",tag)
 include(joinpath(dir,"system.jl"))
-include(joinpath(dir,"charts.jl"))
+ARGS[2]=="post" || include(joinpath(dir,"charts.jl"))
 const starts=include_string(Main,"["*join(readlines(joinpath(dir,"roots.txt")),",\n")*"]")
 const n36=length(first(starts))
 const terms36=map(readlines(joinpath(dir,"terms"))) do line
@@ -38,8 +38,8 @@ function setup(mode)
     s=CH.system_with_precision(sys,53); cp=s.compiled
     atlas=[withkernels(s,i==1 ? cp.func_H : compiled_f[i],compiled_j[i],i==1 ? cp.func_dt : compiled_dt[i]) for i=1:n36+1]
     pt=s.CC.(starts[1]);t=s.CC(.375)
-    @assert all(Nemo.overlaps.(CH.evaluate_Jac(s,pt,t),compiled_j[1](pt,t)))
-    @assert all(Nemo.overlaps.(CH.evaluate_H(s,pt,t),compiled_f[1](pt,t)))
+    @assert all(Nemo.overlaps.(s.CC.(CH.evaluate_Jac(s,pt,t)),compiled_j[1](pt,t)))
+    @assert all(Nemo.overlaps.(s.CC.(CH.evaluate_H(s,pt,t)),compiled_f[1](pt,t)))
     atlas
 end
 function trial(prep,mode,i)
@@ -56,8 +56,8 @@ function trial(prep,mode,i)
     (;ok=v.ok,steps=v.steps,s=tm.time,hc=0.,cert=tm.time,bytes=tm.bytes,certbytes=tm.bytes,
       detail=string(v.status,":",v.switches),box=v.box)
 end
-function batch(mode)
-    prep=setup(mode);count=length(starts);file=joinpath(dir,mode*".tsv")
+function batch(mode,prep)
+    count=length(starts);file=joinpath(dir,mode*".tsv")
     open(file,"w") do out
         println(out,"root\tok\tsteps\tseconds\thc_s\tcert_s\tbytes\tcert_bytes\tstatus_or_links")
         flush(out)
@@ -88,4 +88,6 @@ function batch(mode)
         open(io->println(io,length(boxes),'\t',count,'\t',distinct),joinpath(dir,mode*".audit"),"w")
     end
 end
-batch(ARGS[2])
+# Node evaluators are installed with Core.eval. Enter the latest world once,
+# outside the warmup and path timers, not once per evaluation.
+Base.invokelatest(batch,ARGS[2],setup(ARGS[2]))

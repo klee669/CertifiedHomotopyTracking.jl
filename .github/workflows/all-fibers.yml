@@ -10,26 +10,7 @@ env:
   JULIA_NUM_THREADS: '1'
   OPENBLAS_NUM_THREADS: '1'
 jobs:
-  build:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-      - run: |
-          sudo apt-get -o Acquire::Retries=3 update -qq
-          sudo apt-get -qy install libgmp-dev libmpfr-dev libclang-dev automake autoconf libtool
-          git clone -q https://gitlab.inria.fr/numag/algpath.git /tmp/alg
-          cd /tmp/alg
-          git checkout -q af0f7d891710f9ac097fefc7138b34198f4365a9
-          git apply "$GITHUB_WORKSPACE/bench_bulk/export.patch"
-          cp "$GITHUB_WORKSPACE/bench_replay/Cargo.lock" .
-          CARGO_NET_RETRY=8 RUSTFLAGS="-Ctarget-cpu=x86-64-v3" cargo build --release --locked --jobs 2
-          mkdir -p "$GITHUB_WORKSPACE/dist"
-          cp target/release/algpath "$GITHUB_WORKSPACE/dist/"
-          gcc -O2 -fPIC -shared "$GITHUB_WORKSPACE/bench_bulk/alloc_meter.c" -o "$GITHUB_WORKSPACE/dist/meter.so"
-      - uses: actions/upload-artifact@v4
-        with: {name: bulk-engine, path: dist}
   batch:
-    needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 335
     strategy:
@@ -37,7 +18,6 @@ jobs:
       max-parallel: 5
       matrix:
         include:
-          - {id: gl-small, tags: 'gl1 gl2 gl3 gl4 gl5'}
           - {id: gl100, tags: 'gl6'}
           - {id: d43, tags: 'dense4d3'}
           - {id: d44, tags: 'dense4d4'}
@@ -55,14 +35,25 @@ jobs:
           - {id: ed4, tags: 'seed4-m3 seed4-m5 seed4-m7'}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: {name: bulk-engine, path: dist}
+      - name: Build missing Rust modes on the measuring CPU
+        if: contains(' d44 d53 w29 ed1 ed2 ed3 ed4 ', format(' {0} ',matrix.id))
+        run: |
+          sudo apt-get -o Acquire::Retries=3 update -qq
+          sudo apt-get -qy install libgmp-dev libmpfr-dev libclang-dev automake autoconf libtool
+          git clone -q https://gitlab.inria.fr/numag/algpath.git /tmp/alg
+          cd /tmp/alg
+          git checkout -q af0f7d891710f9ac097fefc7138b34198f4365a9
+          git apply "$GITHUB_WORKSPACE/bench_bulk/export.patch"
+          cp "$GITHUB_WORKSPACE/bench_replay/Cargo.lock" .
+          CARGO_NET_RETRY=8 RUSTFLAGS="-Ctarget-cpu=x86-64-v3" cargo build --release --locked --jobs 2
+          mkdir -p "$GITHUB_WORKSPACE/dist"
+          cp target/release/algpath "$GITHUB_WORKSPACE/dist/"
+          gcc -O2 -fPIC -shared "$GITHUB_WORKSPACE/bench_bulk/alloc_meter.c" -o "$GITHUB_WORKSPACE/dist/meter.so"
       - uses: julia-actions/setup-julia@v2
         with: {version: '1.12.6'}
       - uses: julia-actions/cache@v2
       - name: Prepare environment
         run: |
-          chmod +x dist/algpath
           julia bench_replay/lean_env.jl
           sed -i '/^@reexport using GAP$/d' src/CertifiedHomotopyTracking.jl
           sed -i '/^# GAP Integration$/,/^# Helper Functions$/d' src/monodromy.jl

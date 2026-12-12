@@ -9,12 +9,18 @@ for tag in sys.argv[1:]:
     p,doc=setup(tag)
     modes=["post","jl-off","jl-on","rust-off","rust-on"]
     if tag in ["gl1","gl2","gl3","gl4","gl5"]:modes=["jl-off","jl-on"]
+    # Resume only measurements invalidated by driver/build errors in run
+    # 48860734876. A numerical rejection is a measured result, not missing.
+    modes=["post"] if not (tag.startswith("gl") and tag!="gl6") else []
+    if tag.startswith("seed"):modes+=["jl-off","jl-on"]
+    if tag in ("dense4d4","dense5d3","wilk29","wilk30") or tag.startswith("seed2-"):
+        modes+=["rust-off","rust-on"]
     try:
-        circuits(exe,p,doc)
+        if "jl-on" in modes:circuits(exe,p,doc)
     except Exception as e:
         print("chart export failed:",tag,e,flush=True)
         failed.append((tag,"chart export"))
-        modes=[m for m in modes if m.startswith("rust")]
+        modes=[m for m in modes if not m.startswith("jl")]
     for mode in modes:
         rust=mode.startswith("rust")
         if rust:
