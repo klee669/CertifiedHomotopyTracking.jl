@@ -19,7 +19,7 @@ compiled = compile_edge_homotopy(f, x_vars, [alpha])
 # Obtain the starting lines from the same equations in the same variable order.
 bp = [0]
 fiber = posteriori_hc_system(prepare_posteriori_tracker(compiled))
-numerical = HC.solve(fiber; target_parameters=bp, start_system=:total_degree, seed=42, show_progress=false)
+numerical = HC.solve(fiber; target_parameters=ComplexF64.(bp), start_system=:total_degree, seed=UInt32(42), show_progress=false)
 starts = HC.solutions(numerical; only_nonsingular=true)
 length(starts)
 first(starts)

@@ -40,7 +40,18 @@ function run()
     failures = String[]
     for file in ARGS
         try
-            exercise(abspath(file))
+            if occursin("/univariate/",file)
+                for degree in (endswith(file,"generic.jl") ? (3:8) : (4:2:8))
+                    println("DEGREE ",degree)
+                    input = replace(read(file,String),r"^d = [0-9]+$"m => "d = $degree")
+                    sandbox = Module(gensym(:Degree))
+                    elapsed = @elapsed Base.include_string(sandbox,input,abspath(file))
+                    Base.invokelatest(inspect_outputs,sandbox,file)
+                    println("PASS ",file," d=",degree," ",elapsed)
+                end
+            else
+                exercise(abspath(file))
+            end
         catch err
             println("FAIL ",file)
             showerror(stdout,err,catch_backtrace())
