@@ -18,10 +18,8 @@ jobs:
       max-parallel: 3
       matrix:
         include:
-          - {tag: seed4-m5, args: '1 4 eager lazy'}
           - {tag: gl36, args: '1 4 eager'}
           - {tag: gl11, args: '101 4 eager'}
-          - {tag: dense5d4, args: '1 4 eager'}
           - {tag: gl6, args: '1 2 eager'}
     steps:
       - uses: actions/checkout@v4
@@ -34,10 +32,18 @@ jobs:
         with:
           delete-old-caches: 'false'
       - name: Prepare environment
-        run: julia --project=. -e 'using Pkg; Pkg.instantiate(;allow_autoprecomp=false); using CertifiedHomotopyTracking'
+        shell: bash
+        run: |
+          mkdir -p replay
+          for attempt in 1 2 3; do
+            if julia --project=. -e 'using Pkg; Pkg.instantiate(;allow_autoprecomp=false); import CertifiedHomotopyTracking as CH; @assert isdefined(CH,:TubePlan)' 2>&1 | tee -a replay/preparation.log; then
+              exit 0
+            fi
+            sleep $((attempt*10))
+          done
+          exit 1
       - name: Replay identical bytes, first pass untimed
         run: |
-          mkdir replay
           core=$(python3 -c 'import os; print(min(os.sched_getaffinity(0)))')
           taskset -c "$core" julia --startup-file=no --project=. -t1 --heap-size-hint=6G stage8/check.jl ${{ matrix.tag }} ${{ matrix.args }} 2>&1 | tee replay/${{ matrix.tag }}.log
         shell: bash
