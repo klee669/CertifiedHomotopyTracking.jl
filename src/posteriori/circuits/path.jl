@@ -1,41 +1,5 @@
-export CircuitInput
-
-"""
-    CircuitInput(sys::SpecializedHomotopy)
-    CircuitInput(compiled::CompiledHomotopy, CC::AcbField)
-
-Opt in to affine rational circuit certification. The domain is that of
-the compiled circuit: a pole removed before compilation cannot be detected.
-Use PolynomialInput for polynomial tubes and v1 certificate export.
-"""
-struct CircuitInput{N}
-    system::SpecializedHomotopy
-    function CircuitInput(sys::SpecializedHomotopy)
-        src = sys.source
-        !isnothing(src) && src.kind in (:direct, :edge) ||
-            throw(ArgumentError("expected direct or edge homotopy metadata"))
-        (sys.projective_coordinates || src.projective) &&
-            throw(ArgumentError("rational circuits require affine coordinates"))
-        n = sys.compiled.n_vars
-        n > 0 && length(src.variables) == n == length(src.equations) ||
-            throw(DimensionMismatch("a nonempty square system is required"))
-        _check_polynomial_specialization(sys, src)
-        constants = _expression_constants(src, sys.CC, Val(:circuit))
-        new{n}(_polynomial_specialization(sys, constants))
-    end
-end
-
-function CircuitInput(cp::CompiledHomotopy, C::AcbField)
-    !isnothing(cp.source) && cp.source.kind === :direct ||
-        throw(ArgumentError("specialize parameter homotopies with make_edge_system first"))
-    return CircuitInput(SpecializedHomotopy(cp, C))
-end
-
-posteriori_hc_homotopy(input::CircuitInput) =
-    posteriori_hc_homotopy(prepare_posteriori_tracker(input.system))
-
 struct _CircuitPlan{N} <: _AbstractTubePlan{N}
-    input::CircuitInput{N}
+    input::_GeneralCircuitInput{N}
     node_system::SpecializedHomotopy
     ring::Nemo.AcbPolyRing
     v::_CircuitPoly
@@ -135,13 +99,14 @@ end
     certify_posteriori(input::CircuitInput, start; trace=nothing,
                        max_depth=8, node_policy=:eager)
 
-Use the original affine circuit on each Hermite tube, with signed constant
+Polynomial inputs use the polynomial overload. For other inputs use the
+original affine circuit on each Hermite tube, with signed constant
 and linear transverse terms and an absolute series-tail bound. Retain the
 same starting-box, link and subdivision tests as polynomial certification.
 When HC stalls at an all-zero start, retry once in translated coordinates;
 an explicitly supplied trace is never changed.
 """
-function certify_posteriori(input::CircuitInput{N}, start; trace=nothing, max_depth::Integer=8,
+function certify_posteriori(input::_GeneralCircuitInput{N}, start; trace=nothing, max_depth::Integer=8,
                             node_policy::Symbol=:eager) where N
     _check_node_policy(node_policy)
     max_depth >= 0 || throw(ArgumentError("max_depth must be nonnegative"))

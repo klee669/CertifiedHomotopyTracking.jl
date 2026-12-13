@@ -8,7 +8,10 @@ function _circuit_jacobian(sys, x, t)
     return CH.evaluate_Jac(sys, x, t)
 end
 
-function direct_path(input::CH.CircuitInput, x; stop=1.0)
+direct_path(input::CH.PolynomialInput, x; stop=1.0) =
+    direct_path([input.system], x, false; stop)
+
+function direct_path(input::CH._GeneralCircuitInput, x; stop=1.0)
     sys = input.system
     exact = all(iszero, CH.evaluate_H(sys, x, sys.CC(0)))
     kernel = evaluator(Reuse, Val(:plain), nothing, _circuit_jacobian, row_defect)

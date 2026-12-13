@@ -45,6 +45,35 @@ function check_circuit_tail(CH, C)
     @test CH._circuit_norm((3+a)^(-1)) < 2
 end
 
+@testset "Automatic circuit input selection" begin
+    @variables x t a
+    C = AcbField(128)
+    cp = compile_homotopy([x^2-1-t], [x], t)
+    auto = CircuitInput(cp,C)
+    old = PolynomialInput(cp,C)
+    @test auto isa CircuitInput{1} && auto isa PolynomialInput
+    @test isequal(auto.terms, old.terms)
+    @test auto.system.compiled === cp
+    @test TubePlan(auto) isa TubePlan
+    tr = (; success=true,trace=[(; t=s,x=ComplexF64[sqrt(1+s)]) for s in 0:0.125:1])
+    ra,rb = (certify_posteriori(p,[1];trace=tr) for p in (auto,old))
+    @test ra.success && rb.success && ra.method == rb.method == :rouche
+    @test ra.links == rb.links && ra.counts == rb.counts
+    @test isequal([e.r for e in ra.attempts],[e.r for e in rb.attempts])
+    @test all(isequal.(ra.endpoint_region,rb.endpoint_region))
+    q = CircuitInput(compile_homotopy([x+(1//3)*t],[x],t),C)
+    @test q isa PolynomialInput
+    @test Nemo.contains(real(only(evaluate_H(q.system,[C(0)],C(1)))),1//3)
+    edge = compile_edge_homotopy([x-a],[x],[a])
+    @test CircuitInput(make_edge_system(edge,[C(1)],[C(2)])) isa PolynomialInput
+    @test_throws ArgumentError CircuitInput(edge,C)
+    r = CircuitInput(compile_homotopy([x-1-t^2],[x],t),C)
+    @test r isa CircuitInput && !(r isa PolynomialInput)
+    tr2=(;success=true,trace=[(;t=s,x=ComplexF64[1+s^2]) for s in 0:0.125:1])
+    @test certify_posteriori(r,[1];trace=tr2).success
+    @test !(CircuitInput(compile_homotopy([x/(2-t)-1],[x],t),C) isa PolynomialInput)
+end
+
 @testset "Affine Rouché circuits" begin
     CH = CertifiedHomotopyTracking
     @variables x y t

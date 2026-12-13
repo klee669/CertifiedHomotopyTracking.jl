@@ -48,16 +48,21 @@ jobs:
           diff -u prior_direct/stage8/direct/projective.jl stage8/direct/projective.jl
           diff -u prior_direct/benchmark/row/frozen_step.jl benchmark/row/frozen_step.jl
           diff -u prior_direct/benchmark/row/tail4_compare.jl benchmark/row/tail4_compare.jl
-      - name: Direct paths with rational input only
+      - name: Paired long traces and near-pole paths
         shell: bash
         run: |
-          taskset -c "$CORE" julia --project=. --startup-file=no -t1 pair/separate.jl 1 2 3 4 5 2>&1 | tee out/log
-          test "$(wc -l < out/times.tsv)" -eq 226
+          taskset -c "$CORE" julia --project=. --startup-file=no -t1 pair/long.jl 2>&1 | tee out/log
+          test "$(wc -l < out/times.tsv)" -eq 261
           test ! -e out/failure.txt
+      - name: Check unified circuit inputs and original polynomial execution
+        if: always() && env.CORE != ''
+        shell: bash
+        run: |
+          taskset -c "$CORE" julia --project=. --startup-file=no -t1 -e 'using CertifiedHomotopyTracking,Test; include("test/rational_circuit.jl")' 2>&1 | tee out/test
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: pair-separated
+          name: pair-long
           path: out/
           retention-days: 14
           if-no-files-found: error
