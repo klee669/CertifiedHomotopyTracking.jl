@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [merge]
+        suite: [camera]
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     steps:
@@ -48,7 +48,7 @@ jobs:
         shell: bash
         run: |
           case "${{ matrix.suite }}" in
-            merge) files=(walkthrough/tracking/trace.jl) ;;
+            camera) files=(walkthrough/vision/five_point.jl) ;;
           esac
           timeout -s TERM -k 30 28m taskset -c "$CORE" julia --project=. --startup-file=no -t1 pair/walk.jl "${files[@]}" 2>&1 | tee out/log
       - uses: actions/upload-artifact@v4

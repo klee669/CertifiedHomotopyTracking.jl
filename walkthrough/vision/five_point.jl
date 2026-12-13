@@ -36,7 +36,11 @@ bp = [
 starts = include(joinpath(@__DIR__, "data", "five_point_starts.jl"));
 first(starts)
 rng = MersenneTwister(1)
-points = [[cis(2pi*rand(rng)) for _ in bp] for _ in 1:3];
+# Move only image points x[3:5]. Each equation is affine in these data.
+moving = [3, 4, 5, 8, 9, 10]
+points = [[j in moving ? cis(2pi*rand(rng)) : bp[j] for j in eachindex(bp)] for _ in 1:3]
+# To vary both cameras instead, use the following (slower) choice:
+# points = [[cis(2pi*rand(rng)) for _ in bp] for _ in 1:3];
 vertices = [vertex(bp, starts); vertex.(points)]
 result = solve_monodromy(compiled, vertices; max_roots=20, posteriori_options=(; max_depth=16))
 
