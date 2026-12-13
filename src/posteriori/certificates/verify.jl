@@ -58,20 +58,23 @@ function _replay_contains(sys, p, a, b, node, r)
                eachindex(p))
 end
 
-# Direct power-to-Bernstein transformation (no factorial convolution).
+# With f(v) = sum a_k v^k, the coefficient of z^(n-j) in
+# sum a_k (1+z)^(n-k) is binomial(n,j) times the j-th Bernstein
+# coefficient. Reverse at the actual degree and translate by one.
 function _replay_bound(f, C, R)
     n = Nemo.degree(f)
     n < 0 && return R(0)
-    coeffs = [Nemo.coeff(f,k) for k in 0:n]
+    rev = parent(f)([Nemo.coeff(f,k) for k in n:-1:0])
+    shifted = parent(f)()
+    ccall((:acb_poly_taylor_shift, Nemo.libflint), Cvoid,
+          (Ref{Nemo.AcbPolyRingElem}, Ref{Nemo.AcbPolyRingElem}, Ref{AcbFieldElem}, Int),
+          shifted, rev, C(1), precision(C))
     upper = 0.0
+    den = big(1)
     for j in 0:n
-        b = coeffs[1]
-        weight = C(1)
-        for k in 1:j
-            weight *= C(j-k+1)/C(n-k+1)
-            b += coeffs[k+1]*weight
-        end
+        b = Nemo.coeff(shifted,n-j) / C(den)
         upper = max(upper, Float64(abs(b), RoundUp))
+        den = div(den*(n-j), j+1)
     end
     return R(upper)
 end
@@ -79,7 +82,7 @@ end
 # Form H(p(v)+w,T(v)) in a single multivariate ring. Group by the
 # transverse powers w^beta, with the coefficient still a polynomial in v.
 # This deliberately does not read the producer's terms or selected columns.
-function _replay_score(sys, curve, r, P, ring, vars)
+function _replay_score(sys, curve, r, P, ring, vars, bound)
     C, R = sys.CC, sys.RR
     n = length(r)
     v = first(vars)
@@ -103,7 +106,7 @@ function _replay_score(sys, curve, r, P, ring, vars)
         for i in 1:n
             identity_term = Int(beta[i] == 1 && sum(beta) == 1)
             f = P(identity_term) - sum(curve.A[i,j]*raw[j] for j in 1:n)
-            total[i] += _replay_bound(f, C, R)*weight
+            total[i] += bound(f, C, R)*weight
         end
     end
     return maximum(Float64(total[i]/r[i], RoundUp) for i in 1:n)
@@ -137,6 +140,10 @@ function _replay_result(status, tubes=0, nodes=0, max_q=0.0, failed_tube=0;
 end
 
 function verify_certificate(input::PolynomialInput{N}, start, witness::_PathWitness) where N
+    return _verify_witness(input, start, witness, _replay_bound)
+end
+
+function _verify_witness(input::PolynomialInput{N}, start, witness::_PathWitness, bound::F) where {N,F}
     sys = input.system
     length(start) == N || throw(DimensionMismatch("wrong start dimension"))
     C, R = sys.CC, sys.RR
@@ -171,7 +178,7 @@ function verify_certificate(input::PolynomialInput{N}, start, witness::_PathWitn
             _replay_contains(sys, curve.p, a, b, node, r) || return fail(:containment_failed)
             previous = node.t
         end
-        q = _replay_score(sys, curve, r, P, ring, vars)
+        q = _replay_score(sys, curve, r, P, ring, vars, bound)
         worst = max(worst, q)
         isfinite(q) && q < 1 || return fail(:bound_failed)
         a = b

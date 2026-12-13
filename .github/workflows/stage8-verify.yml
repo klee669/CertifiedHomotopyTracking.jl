@@ -1,0 +1,49 @@
+name: Stage 8 independent replay on stored proofs
+on:
+  push:
+    branches: [codex/rouche-stage8-verifier-dec13]
+permissions:
+  contents: read
+env:
+  JULIA_PKG_PRECOMPILE_AUTO: '0'
+  JULIA_NUM_PRECOMPILE_TASKS: '2'
+  JULIA_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 80
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - {tag: seed4-m5, args: '1 4 eager lazy'}
+          - {tag: gl36, args: '1 4 eager'}
+          - {tag: gl11, args: '101 4 eager'}
+          - {tag: dense5d4, args: '1 4 eager'}
+          - {tag: gl6, args: '1 2 eager'}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12.6'
+      - uses: julia-actions/cache@v2
+        with:
+          delete-old-caches: 'false'
+      - name: Prepare environment
+        run: julia --project=. -e 'using Pkg; Pkg.instantiate(;allow_autoprecomp=false); using CertifiedHomotopyTracking'
+      - name: Replay identical bytes, first pass untimed
+        run: |
+          mkdir replay
+          core=$(python3 -c 'import os; print(min(os.sched_getaffinity(0)))')
+          taskset -c "$core" julia --startup-file=no --project=. -t1 --heap-size-hint=6G stage8/check.jl ${{ matrix.tag }} ${{ matrix.args }} 2>&1 | tee replay/${{ matrix.tag }}.log
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: verify-${{ matrix.tag }}
+          path: replay/
+          if-no-files-found: error
