@@ -53,8 +53,7 @@ function chart_transition(sys,x,t,r,endpoint,unit,old,new,target)
     nothing
 end
 
-function direct_path(atlas,x,hom;on_event=nothing,stop=1.0,record=nothing,rational=false)
-    rational && hom && throw(ArgumentError("no projective chart change for rational circuits"))
+function direct_path(atlas,x,hom;on_event=nothing,stop=1.0,record=nothing)
     sys=atlas[1];active=Ref(1); switches=Ref(0)
     function change(s,center,t,r,endpoint,unit)
         cc=s.CC; a=active[]
@@ -71,8 +70,7 @@ function direct_path(atlas,x,hom;on_event=nothing,stop=1.0,record=nothing,ration
         target,q
     end
     exact=all(iszero,CH.evaluate_H(sys,x,sys.CC(0)))
-    kernel=evaluator(Reuse,Val(:plain),nothing,(s,y,t)->CH.evaluate_Jac(s,y,t),row_defect,Val(rational))
-    ev = rational ? Reuse.reject_unresolved(kernel) : kernel
+    ev=evaluator(Reuse,Val(:plain),nothing,(s,y,t)->CH.evaluate_Jac(s,y,t),row_defect)
     observe=isnothing(record) ? nothing : (args...)->record(active[],args...)
     v=Reuse.arb_direct(sys,x;stop,max_bits=512,evaluator=ev,chart_hook=hom ? change : nothing,certified_start=!exact,observe)
     ok=v.status===:success && v.t==stop

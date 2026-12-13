@@ -1,3 +1,5 @@
+# For the integrated prototype use revision 4500f77. At the split revision
+# this is an A/A control, since the stock tracker is byte-identical.
 include("common.jl")
 module Previous
 import CertifiedHomotopyTracking as CH

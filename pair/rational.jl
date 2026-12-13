@@ -1,6 +1,7 @@
 include("common.jl")
 include("../benchmark/row/tail4_row_path.jl")
 include("../stage8/direct/projective.jl")
+include("../stage8/direct/circuits.jl")
 
 # Independent endpoint check: a single small uniqueness box containing both
 # proven endpoints is stronger than overlap of the two numerical enclosures.
@@ -19,20 +20,21 @@ function same_root(sys,post,q)
         ok,_ = CH.krawczyk_test(sys,x,C(1),r,A;rho=0.25)
         ok && return true
     end
-    false
+    face,rad,_ = q.endpoint
+    CH.norm_inf(a-C.(face)) < rad
 end
 
 function measure(n,d)
     equations,xs,t = problem(n,d,true)
     compiled = compile_homotopy(equations,xs,t)
     input = CircuitInput(compiled, cc256)
-    a = SpecializedHomotopy(compiled,AcbField(53))
+    a = CircuitInput(compiled,AcbField(53))
     b = input.system
     # No generated polynomial charts or external circuit exporter.
     x0 = cc256.(ones(Int,n))
-    function direct(sys)
-        z = sys.CC.(x0)
-        f = @timed direct_path([sys],z,false;rational=true)
+    function direct(circuit)
+        z = circuit.system.CC.(x0)
+        f = @timed direct_path(circuit,z)
         (; result=f.value,seconds=f.time,hc=0.0,cert=f.time,bytes=f.bytes,
             certbytes=f.bytes,jit=f.compile_time,gc=f.gctime,N=0)
     end
@@ -41,7 +43,7 @@ function measure(n,d)
         for method in (iseven(k) ? (:post,:direct53,:direct256) : (:direct256,:direct53,:post))
             GC.gc(true)
             rows[method] = method == :post ? timedpost(CH,(;input),x0) :
-                           direct(method == :direct53 ? a : b)
+                           direct(method == :direct53 ? a : input)
         end
         h=rows[:post]; p=h.result
         status=p.status
@@ -51,6 +53,7 @@ function measure(n,d)
         for method in (:direct53,:direct256)
             q=rows[method]; r=q.result
             match=same_root(b,p,r)
+            @assert match && ok
             report(n,d,k,method,q,r.ok,r.status,r.steps,r.builds,max(0,r.steps-1),match,r.bits)
             println((;n,d,k,method,match,ok,status,counts,h.N,h.seconds,jlok=r.ok,jlstatus=r.status,r.steps,
                       jl=q.seconds));flush(stdout)

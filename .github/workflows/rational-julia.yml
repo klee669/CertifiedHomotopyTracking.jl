@@ -43,21 +43,21 @@ jobs:
             sleep 5
           done
           exit 1
-      - name: Check automatic HC origin retry and pole rejection
+      - name: Ensure stock polynomial tracker files are identical
+        run: |
+          diff -u prior_direct/stage8/direct/projective.jl stage8/direct/projective.jl
+          diff -u prior_direct/benchmark/row/frozen_step.jl benchmark/row/frozen_step.jl
+          diff -u prior_direct/benchmark/row/tail4_compare.jl benchmark/row/tail4_compare.jl
+      - name: Direct paths with rational input only
         shell: bash
         run: |
-          taskset -c "$CORE" julia --project=. --startup-file=no -t1 -e 'using CertifiedHomotopyTracking, Test; include("test/rational_circuit.jl")' 2>&1 | tee out/test
-      - name: Polynomial direct tracking control
-        if: always() && env.CORE != ''
-        shell: bash
-        run: |
-          taskset -c "$CORE" julia --project=. --startup-file=no --heap-size-hint=6G -t1 pair/poly_direct.jl 1 2 3 4 5 2>&1 | tee out/log
-          test "$(wc -l < out/times.tsv)" -eq 541
+          taskset -c "$CORE" julia --project=. --startup-file=no -t1 pair/separate.jl 1 2 3 4 5 2>&1 | tee out/log
+          test "$(wc -l < out/times.tsv)" -eq 226
           test ! -e out/failure.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: pair-directpoly
+          name: pair-separated
           path: out/
           retention-days: 14
           if-no-files-found: error

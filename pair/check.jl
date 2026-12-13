@@ -40,7 +40,7 @@ function check(n,d)
     base=CH.certified_region(post)
     for bits in (53,256)
         s=SpecializedHomotopy(cp,AcbField(bits))
-        q=direct_path([s],s.CC.(start),false;rational=true)
+        q=direct_path(CircuitInput(s),s.CC.(start))
         @assert q.ok
         face,r,_=q.endpoint
         # The earlier proof is valid for the whole terminal time slice

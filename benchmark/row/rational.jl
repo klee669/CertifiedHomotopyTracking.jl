@@ -18,7 +18,9 @@ end
 Base.:/(a::Tail4,b::Tail4) = a*inv(b)
 Base.:/(a::Union{Number,AcbFieldElem},b::Tail4) = a*inv(b)
 Base.:/(a::Tail4,b::Union{Number,AcbFieldElem}) = a*inv(scalar(a,b))
-Base.literal_pow(::typeof(^),a::Tail4,::Val{p}) where p = binary_power(a,p)
+Base.:^(a::Tail4,n::Signed) = n < 0 ? binary_power(inv(a),-big(n)) : binary_power(a,n)
+Base.literal_pow(::typeof(^),a::Tail4,::Val{p}) where p =
+    p < 0 ? binary_power(inv(a),-big(p)) : binary_power(a,p)
 
 function reject_unresolved(kernel)
     return function (args...)

@@ -29,17 +29,11 @@ function dense_defect(j,A,B,cc,d)
     [reduce(+,(D[i,k]*B for k=1:n)) for i=1:n]
 end
 
-function evaluator(M, ::Val{mode}, counts, jac=M.evaluate_Jac, defect=dense_defect,
-                   ::Val{rational}=Val(false)) where {mode,rational}
+function evaluator(M, ::Val{mode}, counts, jac=M.evaluate_Jac, defect=dense_defect) where mode
     function step(sys,X,T,A,r,B,h,steps)
         cc,rr=sys.CC,sys.RR; d=M.AD._tm_real_interval(cc,h)
         tf(q)=M.Tail4((q.c0,q.c1,q.c2,q.c3,cc(0)),d)
         x=tf.(X); t=tf(T); n=length(x)
-        if rational
-            # A derivative may cancel a pole. Check all original division
-            # gates on the entire tube, not just the Hermite centerline.
-            M.evaluate_H(sys,x .+ B*r,t)
-        end
         f=M.evaluate_H(sys,x,t)
         if mode===:time
             tic=time_ns(); j=jac(sys,x .+ B*r,t)
