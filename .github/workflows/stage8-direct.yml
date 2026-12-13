@@ -4,66 +4,22 @@ on:
     branches: [codex/rouche-stage8-direct-dec13]
 permissions:
   contents: read
+  actions: read
 env:
   JULIA_PKG_PRECOMPILE_AUTO: '0'
   JULIA_NUM_PRECOMPILE_TASKS: '2'
   JULIA_NUM_THREADS: '1'
   OPENBLAS_NUM_THREADS: '1'
 jobs:
-  circuits:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 35
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - name: Export circuits without tracking
-        run: |
-          sudo apt-get -o Acquire::Retries=3 update -qq
-          sudo apt-get -qy install libgmp-dev libmpfr-dev libclang-dev automake autoconf libtool
-          git clone -q https://gitlab.inria.fr/numag/algpath.git /tmp/alg
-          cd /tmp/alg
-          git checkout -q af0f7d891710f9ac097fefc7138b34198f4365a9
-          git apply "$GITHUB_WORKSPACE/stage8/direct/export.patch"
-          cp "$GITHUB_WORKSPACE/stage8/direct/Cargo.lock" .
-          CARGO_NET_RETRY=8 RUSTFLAGS="-Ctarget-cpu=x86-64-v3" cargo build --release --locked --jobs 2
-          cd "$GITHUB_WORKSPACE"
-          python3 stage8/direct/export.py /tmp/alg/target/release/algpath gl1 gl36 seed4-m5 dense4d3 gl2 gl3 gl4 gl5 gl9 gl10 gl15 gl16 seed1-m3 seed1-m5 seed1-m7 seed2-m3 seed2-m5 seed2-m7 seed3-m3 seed3-m5 seed3-m7 seed4-m3 seed4-m7 gl37 lines27-green-1 lines27-green-2 gl24 gl25 gl17 gl26 kat6 kat7 wilk20 wilk21 wilk22 wilk23 wilk24 wilk25 wilk26 wilk27 wilk28 wilk29 wilk30 gl11 dense4d4 dense5d3 dense5d4
-      - uses: actions/upload-artifact@v4
-        with:
-          name: charts
-          path: programs/
-          if-no-files-found: error
   direct:
     runs-on: ubuntu-24.04
-    needs: circuits
     timeout-minutes: 335
     strategy:
       fail-fast: false
       max-parallel: 5
       matrix:
         include:
-          - {id: b1, tags: 'gl1 gl36 seed4-m5'}
           - {id: b2, tags: 'dense4d3'}
-          - {id: b3, tags: 'gl2 gl3 gl4 gl5'}
-          - {id: b4, tags: 'gl9 gl10 gl15 gl16'}
-          - {id: b5, tags: 'seed1-m3 seed1-m5 seed1-m7 seed2-m3 seed2-m5 seed2-m7'}
-          - {id: b6, tags: 'seed3-m3 seed3-m5 seed3-m7 seed4-m3 seed4-m7'}
-          - {id: b7, tags: 'gl37 lines27-green-1 lines27-green-2'}
-          - {id: b8, tags: 'gl24 gl25'}
-          - {id: b9, tags: 'gl17'}
-          - {id: b10, tags: 'gl26'}
-          - {id: b11, tags: 'kat6 kat7'}
-          - {id: b12, tags: 'wilk20 wilk21 wilk22 wilk23 wilk24 wilk25'}
-          - {id: b13, tags: 'wilk26 wilk27 wilk28 wilk29 wilk30'}
-          - {id: b14, tags: 'gl11:1:200'}
-          - {id: b15, tags: 'gl11:201:400'}
-          - {id: b16, tags: 'dense4d4'}
-          - {id: b17, tags: 'dense5d3'}
-          - {id: b18, tags: 'dense5d4:1:256'}
-          - {id: b19, tags: 'dense5d4:257:512'}
-          - {id: b20, tags: 'dense5d4:513:768'}
-          - {id: b21, tags: 'dense5d4:769:1024'}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -72,6 +28,8 @@ jobs:
         with:
           name: charts
           path: programs
+          run-id: 49069394285
+          github-token: ${{ github.token }}
       - uses: julia-actions/setup-julia@v2
         with:
           version: '1.12.6'
@@ -79,7 +37,16 @@ jobs:
         with:
           delete-old-caches: 'false'
       - name: Prepare environment
-        run: julia --project=. -e 'using Pkg; Pkg.instantiate(;allow_autoprecomp=false); using CertifiedHomotopyTracking'
+        shell: bash
+        run: |
+          mkdir -p direct
+          for attempt in 1 2 3; do
+            if julia --project=. -e 'using Pkg; Pkg.instantiate(;allow_autoprecomp=false); import CertifiedHomotopyTracking as CH; @assert isdefined(CH,:TubePlan)' 2>&1 | tee -a direct/preparation.log; then
+              exit 0
+            fi
+            sleep $((attempt*10))
+          done
+          exit 1
       - run: python3 -u stage8/direct/batch.py ${{ matrix.tags }}
       - uses: actions/upload-artifact@v4
         if: always()
