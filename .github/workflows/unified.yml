@@ -14,18 +14,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [ed, tests]
+        suite: [lines, dolgachev, groups]
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-          ref: a838f8a64560bb5fadd1dfb23770c997a7a3051f
-          path: prior_direct
       - uses: julia-actions/setup-julia@v2
         with:
           version: '1.12.6'
@@ -51,35 +46,11 @@ jobs:
         shell: bash
         run: |
           case "${{ matrix.suite }}" in
-            ed) file=examples/irreducible_surface_optimization/surface_optimization.jl ;;
-            tests) file=test/runtests.jl ;;
-            paired) file=pair/migration.jl ;;
+            lines) files=(walkthrough/lines/symmetric.jl) ;;
+            dolgachev) files=(walkthrough/lines/dolgachev*.jl) ;;
+            groups) files=(walkthrough/monodromy/*.jl walkthrough/irreducible*/*.jl walkthrough/tracking/*.jl) ;;
           esac
-          if [ "${{ matrix.suite }}" = ed ]; then
-            taskset -c "$CORE" julia --project=. --startup-file=no -t1 -e '
-              include("examples/irreducible_surface_optimization/surface_optimization.jl")
-              function check_seeds()
-                  outcomes = Bool[]
-                  for seed in (4,1,57)
-                      open("out/ed-$seed","w") do io
-                          redirect_stdout(io) do
-                              println("ED seed ",seed)
-                              try
-                                  surface_monodromy(;seed)
-                                  push!(outcomes,true)
-                              catch e
-                                  showerror(stdout,e,catch_backtrace())
-                                  push!(outcomes,false)
-                              end
-                          end
-                      end
-                  end
-                  @assert all(outcomes)
-              end
-              check_seeds()'
-            exit 0
-          fi
-          taskset -c "$CORE" julia --project=. --startup-file=no -t1 "$file" 2>&1 | tee out/log
+          timeout -s TERM -k 30 28m taskset -c "$CORE" julia --project=. --startup-file=no -t1 pair/walk.jl "${files[@]}" 2>&1 | tee out/log
       - uses: actions/upload-artifact@v4
         if: always()
         with:

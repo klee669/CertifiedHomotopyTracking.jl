@@ -1,0 +1,47 @@
+using CertifiedHomotopyTracking
+using LinearAlgebra
+BLAS.set_num_threads(1)
+
+function exercise(file)
+    println("START ",file)
+    sandbox = Module(gensym(:Example))
+    Core.eval(sandbox, :(include(path) = Base.include(@__MODULE__, path)))
+    elapsed = @elapsed Base.include(sandbox, file)
+    for name in names(sandbox; all=true, imported=false)
+        isdefined(sandbox,name) || continue
+        val = getfield(sandbox,name)
+        if val isa MonodromyResult
+            println("GRAPH ",file," ",val.status," ",val.diagnostics)
+            @assert val.success
+            @assert all(e -> length(e.correspondence12) == val.max_roots, val.edges)
+            P = get_permutations(val.max_roots, val)
+            @assert !isempty(P) && all(isperm,P)
+            group = build_gap_group(val.max_roots,val)
+            println("GROUP ",file," ",GAP.Globals.Size(group)," ",P)
+        elseif val isa Union{TrackResult, PosterioriPathResult}
+            println("PATH ",file," ",name," ",val.status," ",val.statistics.accepted)
+            @assert success(val)
+            val isa PosterioriPathResult && @assert all(val.links)
+        elseif val isa VarietyApproximation
+            @assert !isempty(val.boxes) && all(b -> b.success, val.boxes)
+        end
+    end
+    println("PASS ",file," ",elapsed)
+end
+function run()
+    failures = String[]
+    for file in ARGS
+        try
+            exercise(abspath(file))
+        catch err
+            println("FAIL ",file)
+            showerror(stdout,err,catch_backtrace())
+            println()
+            push!(failures,file)
+        end
+        flush(stdout)
+        GC.gc()
+    end
+    isempty(failures) || error("Failed examples: ",failures)
+end
+run()
