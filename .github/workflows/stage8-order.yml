@@ -1,0 +1,85 @@
+name: Replay order and scratch sensitivity
+on:
+  push:
+    branches: [codex/rouche-stage8-replay-order-dec13]
+permissions:
+  contents: read
+  actions: read
+env:
+  JULIA_PKG_PRECOMPILE_AUTO: '0'
+  JULIA_NUM_PRECOMPILE_TASKS: '2'
+  JULIA_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 80
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - {group: kat6, tags: 'kat6'}
+          - {group: kat7, tags: 'kat7'}
+          - {group: ed2, tags: 'seed4-m5 seed1-m7'}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 12
+      - uses: actions/download-artifact@v4
+        if: startsWith(matrix.group, 'kat')
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49019345018
+          name: tubes-katsura
+          path: saved/katsura
+      - uses: actions/download-artifact@v4
+        if: startsWith(matrix.group, 'ed')
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49019345018
+          name: tubes-ed
+          path: saved/ed
+      - uses: actions/download-artifact@v4
+        if: matrix.group == 'ed2'
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49019345018
+          name: tubes-first
+          path: saved/first
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12.6'
+      - uses: julia-actions/cache@v2
+        with:
+          delete-old-caches: 'false'
+      - name: Prepare environment
+        shell: bash
+        run: |
+          mkdir -p replay
+          for attempt in 1 2 3; do
+            if [ "$attempt" = 2 ]; then export JULIA_PKG_SERVER=https://us-east.pkg.julialang.org; fi
+            if [ "$attempt" = 3 ]; then export JULIA_PKG_SERVER=https://us-west.pkg.julialang.org; fi
+            if julia --project=. -e 'using Pkg; Pkg.instantiate(;allow_autoprecomp=false); import CertifiedHomotopyTracking as CH; @assert isdefined(CH,:TubePlan)' 2>&1 | tee -a replay/preparation.log; then
+              exit 0
+            fi
+            sleep $((attempt*10))
+          done
+          exit 1
+      - name: Measure paired single, mixed and repeated witnesses
+        run: |
+          git show 2a0894f:src/posteriori/certificates/verify.jl > stage8/original_reference.jl
+          git show 6f8a1db:src/posteriori/certificates/verify.jl > stage8/current_reference.jl
+          core=$(python3 -c 'import os; print(min(os.sched_getaffinity(0)))')
+          for tag in ${{ matrix.tags }}; do
+            taskset -c "$core" julia --startup-file=no --project=. -t1 --heap-size-hint=6G stage8/order.jl "$tag" 2>&1 | tee "replay/$tag.log"
+          done
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: verify-order-${{ matrix.group }}
+          path: replay/
+          retention-days: 14
+          if-no-files-found: error

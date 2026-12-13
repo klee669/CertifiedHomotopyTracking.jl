@@ -58,23 +58,50 @@ function _replay_contains(sys, p, a, b, node, r)
                eachindex(p))
 end
 
+# Owned by a single verification. No polynomial or scalar here escapes as a bound.
+struct _ReplayScratch
+    reversed::Nemo.AcbPolyRingElem
+    shifted::Nemo.AcbPolyRingElem
+    coefficient::AcbFieldElem
+    quotient::AcbFieldElem
+    magnitude::ArbFieldElem
+    one::AcbFieldElem
+    divisors::Dict{Int,Vector{AcbFieldElem}}
+end
+_ReplayScratch(P, C, R) = _ReplayScratch(P(), P(), C(), C(), R(), C(1),
+                                        Dict{Int,Vector{AcbFieldElem}}())
+
+function _replay_read!(x, f, k)
+    ccall((:acb_poly_get_coeff_acb, Nemo.libflint), Cvoid,
+          (Ref{AcbFieldElem}, Ref{Nemo.AcbPolyRingElem}, Int), x, f, k)
+end
+
 # With f(v) = sum a_k v^k, the coefficient of z^(n-j) in
 # sum a_k (1+z)^(n-k) is binomial(n,j) times the j-th Bernstein
 # coefficient. Reverse at the actual degree and translate by one.
-function _replay_bound(f, C, R)
+function _replay_bound(f, C, R, work=_ReplayScratch(parent(f), C, R))
     n = Nemo.degree(f)
     n < 0 && return R(0)
-    rev = parent(f)([Nemo.coeff(f,k) for k in n:-1:0])
-    shifted = parent(f)()
+    divisors = get!(work.divisors, n) do
+        [C(binomial(big(n), j)) for j in 0:n]
+    end
+    # Degree can decrease between successive columns; clear stale powers.
+    Nemo.zero!(work.reversed)
+    for j in 0:n
+        _replay_read!(work.coefficient, f, n-j)
+        Nemo.setcoeff!(work.reversed, j, work.coefficient)
+    end
     ccall((:acb_poly_taylor_shift, Nemo.libflint), Cvoid,
           (Ref{Nemo.AcbPolyRingElem}, Ref{Nemo.AcbPolyRingElem}, Ref{AcbFieldElem}, Int),
-          shifted, rev, C(1), precision(C))
+          work.shifted, work.reversed, work.one, precision(C))
     upper = 0.0
-    den = big(1)
     for j in 0:n
-        b = Nemo.coeff(shifted,n-j) / C(den)
-        upper = max(upper, Float64(abs(b), RoundUp))
-        den = div(den*(n-j), j+1)
+        _replay_read!(work.coefficient, work.shifted, n-j)
+        Nemo.div!(work.quotient, work.coefficient, divisors[j+1])
+        ccall((:acb_abs, Nemo.libflint), Cvoid,
+              (Ref{ArbFieldElem}, Ref{AcbFieldElem}, Int),
+              work.magnitude, work.quotient, precision(C))
+        upper = max(upper, Float64(work.magnitude, RoundUp))
     end
     return R(upper)
 end
@@ -141,7 +168,7 @@ function _replay_columns(equations, curve, P, ::Val{N}) where N
     return columns
 end
 
-function _replay_score(sys, curve, r, P, equations)
+function _replay_score(sys, curve, r, P, equations, work)
     C, R = sys.CC, sys.RR
     n = length(r)
     columns = _replay_columns(equations, curve, P, Val(n))
@@ -151,7 +178,7 @@ function _replay_score(sys, curve, r, P, equations)
         for i in 1:n
             identity_term = Int(beta[i] == 1 && sum(beta) == 1)
             f = P(identity_term) - sum(curve.A[i,j]*raw[j] for j in 1:n)
-            total[i] += _replay_bound(f, C, R)*weight
+            total[i] += _replay_bound(f, C, R, work)*weight
         end
     end
     return maximum(Float64(total[i]/r[i], RoundUp) for i in 1:n)
@@ -195,6 +222,7 @@ function verify_certificate(input::PolynomialInput{N}, start, witness::_PathWitn
     all(abs.(a.x - anchor) .< R(a.radius)) || return _replay_result(:start_mismatch)
     P, v = Nemo.polynomial_ring(C, "v"; cached=false)
     equations = _replay_equations(sys, Val(N))
+    work = _ReplayScratch(P, C, R)
     nodes, worst = 1, 0.0
     for (k, edge) in enumerate(witness.tubes)
         fail(status) = _replay_result(status, k-1, nodes, worst, k)
@@ -219,7 +247,7 @@ function verify_certificate(input::PolynomialInput{N}, start, witness::_PathWitn
             _replay_contains(sys, curve.p, a, b, node, r) || return fail(:containment_failed)
             previous = node.t
         end
-        q = _replay_score(sys, curve, r, P, equations)
+        q = _replay_score(sys, curve, r, P, equations, work)
         worst = max(worst, q)
         isfinite(q) && q < 1 || return fail(:bound_failed)
         a = b
