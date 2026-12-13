@@ -7,9 +7,17 @@ function exercise(file)
     sandbox = Module(gensym(:Example))
     Core.eval(sandbox, :(include(path) = Base.include(@__MODULE__, path)))
     elapsed = @elapsed Base.include(sandbox, file)
+    Base.invokelatest(inspect_outputs,sandbox,file)
+    println("PASS ",file," ",elapsed)
+end
+function inspect_outputs(sandbox,file)
+    count = 0
     for name in names(sandbox; all=true, imported=false)
         isdefined(sandbox,name) || continue
         val = getfield(sandbox,name)
+        if val isa Union{MonodromyResult,TrackResult,PosterioriPathResult,VarietyApproximation}
+            count += 1
+        end
         if val isa MonodromyResult
             println("GRAPH ",file," ",val.status," ",val.diagnostics)
             @assert val.success
@@ -26,7 +34,7 @@ function exercise(file)
             @assert !isempty(val.boxes) && all(b -> b.success, val.boxes)
         end
     end
-    println("PASS ",file," ",elapsed)
+    @assert count > 0
 end
 function run()
     failures = String[]
