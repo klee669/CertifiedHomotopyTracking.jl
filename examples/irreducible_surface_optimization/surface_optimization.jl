@@ -2,7 +2,7 @@ using CertifiedHomotopyTracking
 using Random
 
 # ED critical points on z^4 = (x^2 + y^2)^3. The supplied seed is approximate.
-function surface_monodromy(; seed=4, show_progress=true)
+function surface_monodromy(; seed=1, show_progress=true)
     @variables x y z λ u1 u2 u3
     s = x^2 + y^2
     F = [2*(x-u1)-6*λ*s^2*x, 2*(y-u2)-6*λ*s^2*y,
@@ -39,5 +39,5 @@ function surface_monodromy(; seed=4, show_progress=true)
 end
 
 if abspath(PROGRAM_FILE) == @__FILE__
-    surface_monodromy(;seed=parse(Int,get(ENV,"CHT_ED_SEED","4")))
+    surface_monodromy(;seed=parse(Int,get(ENV,"CHT_ED_SEED","1")))
 end

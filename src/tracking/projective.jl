@@ -12,7 +12,8 @@ function transfer_slice(target,t,mid,image,rad,unit)
     # Bound the distance to the mathematical box, not an outward-rounded
     # representation of that box, which can be slightly larger.
     (isfinite(rad) && rad>0 && norm_inf(image-mid)<rad) || return nothing
-    A=get_mid.(compute_preconditioner(target,mid,t))
+    A = _point_inverse(target,mid,t)
+    isnothing(A) && return nothing
     f=evaluate_H(target,mid,t)
     target.RR(norm_inf(A*f))*7 < target.RR(rad)*0.875 || return nothing
     ok,k=krawczyk_test(target,mid,t,rad,A,f;rho=0.875)

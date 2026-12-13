@@ -56,11 +56,28 @@ jobs:
             paired) file=pair/migration.jl ;;
           esac
           if [ "${{ matrix.suite }}" = ed ]; then
-            for seed in 4 1 3; do
-              echo "ED seed $seed" | tee -a out/log
-              if CHT_ED_SEED=$seed taskset -c "$CORE" julia --project=. --startup-file=no -t1 "$file" 2>&1 | tee -a out/log; then exit 0; fi
-            done
-            exit 1
+            taskset -c "$CORE" julia --project=. --startup-file=no -t1 -e '
+              include("examples/irreducible_surface_optimization/surface_optimization.jl")
+              function check_seeds()
+                  outcomes = Bool[]
+                  for seed in (1,57,4)
+                      open("out/ed-$seed","w") do io
+                          redirect_stdout(io) do
+                              println("ED seed ",seed)
+                              try
+                                  surface_monodromy(;seed)
+                                  push!(outcomes,true)
+                              catch e
+                                  showerror(stdout,e,catch_backtrace())
+                                  push!(outcomes,false)
+                              end
+                          end
+                      end
+                  end
+                  @assert all(outcomes)
+              end
+              check_seeds()'
+            exit 0
           fi
           taskset -c "$CORE" julia --project=. --startup-file=no -t1 "$file" 2>&1 | tee out/log
       - uses: actions/upload-artifact@v4

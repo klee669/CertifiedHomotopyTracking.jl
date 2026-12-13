@@ -91,11 +91,13 @@ function compute_preconditioner(sys::SpecializedHomotopy, x::AbstractVector{AcbF
     return inv_acb(J_val, CC)
 end
 
+"""Test the outward-rounded Krawczyk norm against the strict bound rho."""
 function krawczyk_test(sys::SpecializedHomotopy, x::AbstractVector{AcbFieldElem}, t, r; rho=0.7)
     A = compute_preconditioner(sys, x, t)
     return krawczyk_test(sys, x, t, r, A; rho=rho)
 end
 
+"""Return the normalized interval Krawczyk image for a fixed-time box."""
 function krawczyk_operator(sys::SpecializedHomotopy, x::AbstractVector{AcbFieldElem}, t, r)
     A = compute_preconditioner(sys, x, t)
     return krawczyk_operator(sys, x, t, r, A)

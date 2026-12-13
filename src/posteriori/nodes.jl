@@ -1,12 +1,3 @@
-# Both tube samples and node Newton steps may have a singular Jacobian.
-# Failure to find a numerical inverse is a rejection, not a programming error.
-function _tube_inverse(J, C)
-    n = _assert_square_matrix(J, "polynomial tube")
-    ok, M = Nemo.is_invertible_with_inverse(Nemo.matrix(C, _as_acb_matrix(C, J, n)))
-    ok || return nothing
-    return [M[i,j] for i in 1:n, j in 1:n]
-end
-
 # Algorithm 2. Start from the same midpoint preconditioner as
 # compute_preconditioner. Pass it directly to the shared Moore loop so that
 # it is not recomputed before the first test.

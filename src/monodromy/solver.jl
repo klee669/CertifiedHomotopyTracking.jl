@@ -1,6 +1,11 @@
 # Store isolated root enclosures at vertices, not HC approximations. Only an
 # initial user seed may be polished without an incoming root enclosure.
-function _vertex_root(sys, point, time; seed=false)
+function _node_contains(node, chart, box)
+    local_box = _change_tube_chart(box,1,chart)
+    return !isnothing(local_box) && norm_inf(local_box-node.x) < node.radius
+end
+
+function _vertex_root(sys, point, time; seed=false, terminal=nothing)
     C = sys.CC
     x = get_mid_vec(C.(point))
     t = C(time)
@@ -14,12 +19,16 @@ function _vertex_root(sys, point, time; seed=false)
     A = _tube_inverse(evaluate_Jac(sys,x,t), C)
     isnothing(A) && return nothing
     unit = C(sys.RR("0 +/- 1"), sys.RR("0 +/- 1"))
-    for k in (-60,-45,-32,-27)
+    for k in (-60,-45,-32,-27,-80,-96,-128)
         r = 2.0^k
         ok, bound = krawczyk_test(sys,x,t,r,A;rho=0.25)
         ok || continue
         box = x .+ unit*(C(r)*C(bound))
-        if seed || norm_inf(C.(point)-x) < r ||
+        # Either inclusion is sufficient: a newly isolated root inside
+        # the last node's uniqueness box is necessarily its certified root.
+        if seed || (!isnothing(terminal) &&
+                    _node_contains(terminal.b,get(terminal,:chart,1),box)) ||
+           norm_inf(C.(point)-x) < r ||
            first(same_root_krawczyk(sys,box,C.(point); t)) === :same
             return box
         end
@@ -49,9 +58,7 @@ function _transport(plan, start, options)
     if result isa PosterioriPathResult
         first_edge = first(result.tubes)
         chart = get(first_edge,:chart,1)
-        source = _change_tube_chart(start,1,chart)
-        # This is the uniqueness box for the first node, not the HC point.
-        if isnothing(source) || !(norm_inf(source-first_edge.a.x) < first_edge.a.radius)
+        if !_node_contains(first_edge.a,chart,start)
             return (; status=:start_link_failed, box=nothing)
         end
     elseif first(same_root_krawczyk(sys, start, sys.CC.(result.start_region); t=0.0)) !== :same
@@ -59,7 +66,8 @@ function _transport(plan, start, options)
     end
     region = certified_region(result)
     isempty(region) && return (; status=:non_affine, box=nothing)
-    box = _vertex_root(sys, region, 1)
+    terminal = result isa PosterioriPathResult ? last(result.tubes) : nothing
+    box = _vertex_root(sys, region, 1; terminal)
     return (; status=isnothing(box) ? :endpoint_link_failed : :success, box)
 end
 
@@ -68,7 +76,7 @@ function _match_vertex!(sys, pool, box, limit)
         # Disjoint enclosures cannot be the same root. For overlapping
         # enclosures a failed uniqueness proof is not proof of distinctness.
         all(Nemo.overlaps.(box,y)) || continue
-        return first(same_root_krawczyk(sys,box,y)) === :same ? j : nothing
+        return first(same_root_krawczyk(sys,box,y; min_radius=2.0^-60)) === :same ? j : nothing
     end
     length(pool) < limit || return nothing
     push!(pool,box)
@@ -106,6 +114,7 @@ function solve_monodromy(cp::CompiledHomotopy, vertices::Vector{Vertex}, edges::
     max_roots > 0 && !isempty(edges) || throw(ArgumentError("need edges and a positive fiber size"))
     workers = _thread_count(threading,ntasks)
     options = method === :posteriori ? posteriori_options : track_options
+    path_options = method === :direct ? Base.structdiff(options,(; chart=nothing)) : options
     get(options,:t_end,1) == 1 || throw(ArgumentError("monodromy requires full paths"))
     for v in vertices
         isempty(v.solutions) && continue
@@ -135,7 +144,6 @@ function solve_monodromy(cp::CompiledHomotopy, vertices::Vector{Vertex}, edges::
                 sys = make_edge_system(cp,src.base_point,dst.base_point)
                 method === :posteriori ? prepare_certifier(sys) : prepare_tracker(sys; chart=get(options,:chart,:auto))
             end
-            path_options = method === :direct ? Base.structdiff(options,(; chart=nothing)) : options
             batch = _transport_batch(plan,src.solutions[ids],path_options,workers)
             for (i,answer) in zip(ids,batch)
                 attempts += 1

@@ -10,12 +10,16 @@
                                                certified_region(d), AcbField(128)(1)))
     @test isempty(certified_region(track_path(cp,[1,-1];max_steps=0)))
     @test !success(track_path(cp,[3,-1];precision=128))
+    singular = track_path(compile_homotopy([x^2-t],[x],t),[0];precision=128)
+    @test singular.status == :node_failed && isempty(certified_region(singular))
     plan = prepare_certifier(cp; precision=128)
     tr = collect_hc_trace(plan,[1,-1])
     post = certify_posteriori(plan,[1,-1]; trace=tr)
     full = certify_posteriori(plan,[1,-1]; trace=tr, coarsen=false, store_boxes=true)
     @test success(post) && success(full) && all(post.links)
     @test full.total_boxes >= full.original_segments
+    @test CH._node_contains(last(post.tubes).b, 1, get_mid_vec(certified_region(post)))
+    @test !CH._node_contains(last(post.tubes).b, 1, [plan.input.system.CC(0),plan.input.system.CC(0)])
     @test length(path_boxes(full)) == full.total_boxes
     @test all(Nemo.overlaps.(certified_region(post), certified_region(d)))
     @test !isdefined(CH,:tracking_without_predictor)
