@@ -1,7 +1,7 @@
 name: Stage 8 independent saved ED and Katsura verification
 on:
   push:
-    branches: [codex/rouche-stage8-families-dec13]
+    branches: [codex/rouche-stage8-replay-kat7-dec13]
 permissions:
   contents: read
   actions: read
@@ -19,10 +19,7 @@ jobs:
       max-parallel: 4
       matrix:
         include:
-          - {group: kat6, tags: 'kat6'}
           - {group: kat7, tags: 'kat7'}
-          - {group: ed1, tags: 'seed1-m3 seed1-m5 seed1-m7 seed2-m3 seed2-m5 seed2-m7'}
-          - {group: ed2, tags: 'seed3-m3 seed3-m5 seed3-m7 seed4-m3 seed4-m5 seed4-m7'}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -60,6 +57,8 @@ jobs:
         run: |
           mkdir -p replay
           for attempt in 1 2 3; do
+            if [ "$attempt" = 2 ]; then export JULIA_PKG_SERVER=https://us-east.pkg.julialang.org; fi
+            if [ "$attempt" = 3 ]; then export JULIA_PKG_SERVER=https://us-west.pkg.julialang.org; fi
             if julia --project=. -e 'using Pkg; Pkg.instantiate(;allow_autoprecomp=false); import CertifiedHomotopyTracking as CH; @assert isdefined(CH,:TubePlan)' 2>&1 | tee -a replay/preparation.log; then
               exit 0
             fi
