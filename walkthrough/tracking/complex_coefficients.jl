@@ -9,10 +9,10 @@ gamma = 0.5 + 0.5im
 F = [(1+im)*x^2 + 3y - 4, y^2 + 3]
 H = straight_line_homotopy(F, G, [x, y]; gamma)
 direct = track_path(H, pt)
-evaluate_H(H, input_start(direct), H.CC(0))
-evaluate_Jac(H, input_start(direct), H.CC(0))
+evaluate_H(H, input_start(direct), 0)
+evaluate_Jac(H, input_start(direct), 0)
 solution(direct)
-evaluate_H(H, certified_region(direct), H.CC(1))
+evaluate_H(H, certified_region(direct), 1)
 
 # Complex coefficient on y, then a complex constant as well.
 F1 = [(1+im)*x^2 + 3im*y - 4, y^2 + 3]

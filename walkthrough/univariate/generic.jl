@@ -19,7 +19,8 @@ length(starts)
 first(starts)
 
 rng = MersenneTwister(1)
-points = [[cis(2pi*rand(rng)) for _ in bp] for _ in 1:4]
+# More vertices provide more loops. Inspect the generated subgroup below.
+points = [[cis(2pi*rand(rng)) for _ in bp] for _ in 1:7]
 vertices = [vertex(bp, starts); vertex.(points)]
 result = solve_monodromy(compiled, vertices; max_roots=d, posteriori_options=(; max_depth=16))
 
