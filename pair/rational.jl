@@ -57,4 +57,4 @@ function measure(n,d)
         end
     end
 end
-eachcase(measure)
+abspath(PROGRAM_FILE)==(@__FILE__) && eachcase(measure)

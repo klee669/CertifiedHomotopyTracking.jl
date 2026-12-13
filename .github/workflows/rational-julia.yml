@@ -18,10 +18,7 @@ jobs:
       max-parallel: 4
       matrix:
         include:
-          - {id: rat13, kind: rational, ns: '1 2 3'}
-          - {id: rat45, kind: rational, ns: '4 5'}
-          - {id: poly13, kind: poly, ns: '1 2 3'}
-          - {id: poly45, kind: poly, ns: '4 5'}
+          - {id: check, kind: check, ns: '1 2 3 4 5'}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -54,12 +51,8 @@ jobs:
         shell: bash
         run: |
           taskset -c "$CORE" julia --project=. --startup-file=no --heap-size-hint=6G -t1 pair/${{ matrix.kind }}.jl ${{ matrix.ns }} 2>&1 | tee out/log
-          test -s out/times.tsv
+          test -s out/endpoint.tsv
           test ! -s out/failure.txt
-      - name: Test circuit entry point
-        if: always() && matrix.id == 'rat13'
-        shell: bash
-        run: julia --project=. -e 'using CertifiedHomotopyTracking,Test; include("test/rational_circuit.jl")' 2>&1 | tee out/test
       - uses: actions/upload-artifact@v4
         if: always()
         with:
