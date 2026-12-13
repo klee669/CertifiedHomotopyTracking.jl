@@ -1,8 +1,10 @@
 # A partial chain is useful for diagnostics, but has no certified endpoint.
-function _tube_path_result(plan, trace, nodes, history, status, node_policy)
+function _tube_path_result(plan, trace, nodes, history, status, node_policy;
+                           projective=false)
     attempts = history.attempts
     tubes = filter(e -> e.ok, attempts)
-    links = [tubes[i].b === tubes[i+1].a for i in 1:length(tubes)-1]
+    links = [projective ? _projective_link(tubes[i], tubes[i+1]) :
+             tubes[i].b === tubes[i+1].a for i in 1:length(tubes)-1]
     if status === :success
         connected = !isempty(tubes) && first(tubes).a === first(nodes) &&
                     last(tubes).b === last(nodes) && first(nodes).t == 0 &&
@@ -17,11 +19,12 @@ function _tube_path_result(plan, trace, nodes, history, status, node_policy)
               splits=history.splits, trials=length(attempts))
     failed_segments = ok ? NamedTuple[] : [(; status)]
     certified_hc_nodes = isnothing(nodes) ? 0 : count(!isnothing, nodes)
-    return PosterioriPathResult((; ok, success=ok, status, method=:rouche, endpoint,
+    data = (; ok, success=ok, status, method=:rouche, endpoint,
         node_policy, certified_hc_nodes,
         endpoint_region, tubes, links, attempts, counts, failed_segments,
         original_segments=max(0,length(trace.trace)-1), total_boxes=length(tubes),
-        max_depth=history.depth, hc_trace=trace))
+        max_depth=history.depth, hc_trace=trace)
+    return PosterioriPathResult(projective ? _projective_result(data) : data)
 end
 
 function _check_node_policy(policy)

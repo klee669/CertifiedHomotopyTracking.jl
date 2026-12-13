@@ -1,7 +1,7 @@
 # Read-only after construction. No caches here depend on a particular pair of
 # nodes: a plan can be shared by separate candidates for the same input.
-struct TubePlan{N}
-    input::PolynomialInput{N}
+struct TubePlan{N,I}
+    input::I
     node_system::SpecializedHomotopy
     ring::Nemo.AcbPolyRing
     v::Nemo.AcbPolyRingElem
@@ -36,6 +36,11 @@ end
 _tube_binomial(n, k) = n <= 66 ? binomial(n, k) : binomial(big(n), k)
 
 function TubePlan(input::PolynomialInput{N}; optimize_nodes=true) where N
+    nodes = optimize_nodes ? _tube_node_system(input.system) : input.system
+    return _tube_plan(input, nodes, Val(N))
+end
+
+function _tube_plan(input, node_system, ::Val{N}) where N
     C = input.system.CC
     P, v = Nemo.polynomial_ring(C, "v"; cached=false)
     d = input.degree
@@ -53,8 +58,7 @@ function TubePlan(input::PolynomialInput{N}; optimize_nodes=true) where N
     # the exponential series enters each truncated product.
     fact = C.([factorial(big(i)) for i in 0:(3d+4)])
     invfact = inv.(fact)
-    node_system = optimize_nodes ? _tube_node_system(input.system) : input.system
-    return TubePlan(input, node_system, P, v, betas, linear, findall(==(2),orders),
+    return TubePlan{N,typeof(input)}(input, node_system, P, v, betas, linear, findall(==(2),orders),
                     findall(>(2),orders), findall(>=(2),orders),
                     first_shift, fact, invfact, P(invfact))
 end

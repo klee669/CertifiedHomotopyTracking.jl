@@ -1,0 +1,69 @@
+--- a/src/traits/track/extend.rs
++++ b/src/traits/track/extend.rs
+@@ -34,6 +34,10 @@
+     marker::PhantomData,
+     ops::{Add, AddAssign, Div, Mul, Neg, Sub},
+ };
++
++use std::sync::atomic::{AtomicUsize,Ordering};
++pub static BUILDS: AtomicUsize = AtomicUsize::new(0);
++pub static TRIALS: AtomicUsize = AtomicUsize::new(0);
+ 
+ pub trait Extend {
+     type Sys;
+@@ -149,6 +153,7 @@
+             point_tm.coord.set_domain(&domain);
+             let param = Tm::affine(&ct, &C::one(), &domain); // t + η
+ 
++            BUILDS.fetch_add(1, Ordering::Relaxed);
+             // Compute Krawczyk's operator with Tms
+             let f = sys.f(&param, &point_tm);
+ 
+@@ -168,6 +173,7 @@
+ 
+             // Extension certification
+             for (domain, target_t, step_size) in izip!(&domains, &target_ts, step_sizes) {
++                TRIALS.fetch_add(1, Ordering::Relaxed);
+                 if krawczyk.enclosure(domain).mag() <= 0.875 {
+                     let mut target_pt = point_tm.coord.enclosure(&(target_t - &t));
+                     while target_pt.diam() * 8.0 >= mbox.rad {
+--- a/src/traits/track_from_config.rs
++++ b/src/traits/track_from_config.rs
+@@ -159,6 +159,7 @@
+ where
+     Self: Options,
+     RT: Zero,
++    CT: 'static,
+     MatCT: Debug,
+     VecCT: From<Vec<CT>> + Vector<T = CT> + Debug + Display + Interval,
+     for<'l, 'r> &'l VecCT: Add<&'r VecCT, Output = VecCT>,
+@@ -271,6 +272,29 @@
+ 
+         let elapsed = after_compilation.elapsed();
+         let elapsed_with_overhead = before_compilation.elapsed();
++        // Emit diagnostics only after both timers stopped.
++        fn dump(x: &flint::Arb) -> String {
++            unsafe {
++                let ptr = flint3_sys::arb_dump_str(&x.0);
++                let out = std::ffi::CStr::from_ptr(ptr).to_str().unwrap().to_owned();
++                flint3_sys::flint_free(ptr.cast());
++                out
++            }
++        }
++        if let Ok((first, Ok((last, _, _)))) = &allresults[0] {
++            for mb in [first, last] {
++                let mut coords = Vec::new();
++                for i in 0..mb.pt.coord.len() {
++                    let scalar = &mb.pt.coord[i] as &dyn std::any::Any;
++                    let z = scalar.downcast_ref::<Acb>().unwrap();
++                    coords.push([dump(z.re()),dump(z.im())]);
++                }
++                println!("BOX {}",serde_json::json!({"j":mb.pt.chart,"r":mb.rad,"x":coords}));
++            }
++        }
++        use crate::traits::track::extend::{BUILDS, TRIALS};
++        println!("AUDIT {} {}", BUILDS.load(std::sync::atomic::Ordering::Relaxed),
++                 TRIALS.load(std::sync::atomic::Ordering::Relaxed));
+         let mut iter_list: Vec<i64> = Vec::new();
+         let mut max_prec_list: Vec<i64> = Vec::new();
+         let mut mean_prec_list: Vec<f64> = Vec::new();

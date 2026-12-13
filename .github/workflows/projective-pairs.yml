@@ -1,0 +1,79 @@
+name: Missing projective and pure Arb six-row measurements
+on:
+  push:
+    branches: [codex/rouche-proj-six-dec13]
+permissions:
+  contents: read
+env:
+  JULIA_PKG_PRECOMPILE_AUTO: '0'
+  JULIA_NUM_PRECOMPILE_TASKS: '2'
+  JULIA_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  RESULT_DIR: compare
+jobs:
+  sample:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare measurements
+        run: |
+          mkdir -p compare
+          lscpu > compare/cpu.txt
+          git rev-parse HEAD > compare/revision
+          python3 -c 'import os; print("CORE="+str(min(os.sched_getaffinity(0))))' >> "$GITHUB_ENV"
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12.6'
+      - uses: julia-actions/cache@v2
+        with:
+          delete-old-caches: 'false'
+      - name: Instantiate locked Julia project
+        shell: bash
+        run: |
+          for attempt in 1 2 3; do
+            if [ "$attempt" = 2 ]; then export JULIA_PKG_SERVER=https://us-east.pkg.julialang.org; fi
+            if julia --project=. -e 'using Pkg; Pkg.instantiate(;allow_autoprecomp=false); import CertifiedHomotopyTracking as CH; @assert isdefined(CH,:certify_projective_posteriori)' 2>&1 | tee -a compare/preparation.log; then
+              exit 0
+            fi
+            sleep 8
+          done
+          exit 1
+      - name: Projective on previously certified samples only
+        shell: bash
+        run: |
+          taskset -c "$CORE" julia --startup-file=no --project=. -t1 --heap-size-hint=6G pairs/run.jl gl24:50 dense5d3:237 dense5d4:541,688,894 2>&1 | tee compare/projective.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: projective
+          path: compare/
+          retention-days: 14
+      - name: Build pure Arb counter and endpoint exporter
+        if: always() && !cancelled()
+        shell: bash
+        run: |
+          sudo apt-get -o Acquire::Retries=3 update -qq
+          sudo apt-get -qy install libgmp-dev libmpfr-dev libclang-dev automake autoconf libtool
+          for attempt in 1 2 3; do
+            if git clone -q https://gitlab.inria.fr/numag/algpath.git /tmp/alg; then break; fi
+            sleep 10
+          done
+          cd /tmp/alg
+          git checkout -q af0f7d891710f9ac097fefc7138b34198f4365a9
+          git apply "$GITHUB_WORKSPACE/pairs/audit.patch"
+          cp "$GITHUB_WORKSPACE/pairs/Cargo.lock" .
+          CARGO_NET_RETRY=8 RUSTFLAGS="-Ctarget-cpu=x86-64-v3" cargo build --release --locked --jobs 2 2>&1 | tee "$GITHUB_WORKSPACE/compare/build.log"
+      - name: Only starts missing Rust timings and counts
+        if: always() && !cancelled()
+        shell: bash
+        run: |
+          taskset -c "$CORE" python3 -u pairs/rust.py /tmp/alg/target/release/algpath 2>&1 | tee compare/rust.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: audited-roots
+          path: compare/
+          retention-days: 14
