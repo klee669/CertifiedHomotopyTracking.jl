@@ -95,8 +95,7 @@ PAPER_BASIS = [m1, m2, m5, m3, m9, m4, m13, m6,
 
 # 3. The coefficient-parametrized 8-equation system
 
-@variables coeff[1:120]
-COEFFS = collect(coeff)
+COEFFS = [Symbolics.variable(Symbol("c", j)) for j in 1:120]
 
 G_param = [
     sum(COEFFS[(i - 1)*15 + j] * PAPER_BASIS[j] for j in 1:15)

@@ -1,16 +1,26 @@
+# Optional integration tests. Run all examples, or pass individual .jl paths.
+# julia --project=. test/examples.jl examples/tracking/first_path.jl
 using CertifiedHomotopyTracking
 using LinearAlgebra
 BLAS.set_num_threads(1)
 
-function exercise(file)
-    println("START ",file)
+function exercise(file; degree=nothing)
+    println("START ", file, isnothing(degree) ? "" : " degree=$degree")
     sandbox = Module(gensym(:Example))
     Core.eval(sandbox, :(include(path) = Base.include(@__MODULE__, path)))
-    elapsed = @elapsed Base.include(sandbox, file)
-    Base.invokelatest(inspect_outputs,sandbox,file)
-    println("PASS ",file," ",elapsed)
+    if isnothing(degree)
+        Base.include(sandbox, file)
+    else
+        code = replace(read(file,String), r"^d = [0-9]+$"m => "d = $degree")
+        Base.include_string(sandbox, code, file)
+    end
+    # Julia 1.12: the variables introduced by include belong to a newer world.
+    Base.invokelatest(inspect_outputs, sandbox, file, degree)
+    println("PASS ",file)
 end
-function inspect_outputs(sandbox,file)
+
+function inspect_outputs(sandbox, file, degree)
+    isnothing(degree) || @assert sandbox.d == degree
     count = 0
     for name in names(sandbox; all=true, imported=false)
         isdefined(sandbox,name) || continue
@@ -21,11 +31,17 @@ function inspect_outputs(sandbox,file)
         if val isa MonodromyResult
             println("GRAPH ",file," ",val.status," ",val.diagnostics)
             @assert val.success
+            @assert all(v -> length(v.solutions) == val.max_roots, val.vertices)
             @assert all(e -> length(e.correspondence12) == val.max_roots, val.edges)
             P = get_permutations(val.max_roots, val)
             @assert !isempty(P) && all(isperm,P)
             group = build_gap_group(val.max_roots,val)
-            println("GROUP ",file," ",GAP.Globals.Size(group)," ",P)
+            println("GROUP ", file, " ", GAP.Globals.Size(group))
+            if basename(file) == "surface_optimization.jl"
+                @assert GAP.Globals.Size(group) == 1152
+            elseif basename(file) == "symmetric.jl"
+                @assert GAP.Globals.Size(group) == 4
+            end
         elseif val isa Union{TrackResult, PosterioriPathResult}
             println("PATH ",file," ",name," ",val.status," ",val.statistics.accepted)
             @assert success(val)
@@ -36,31 +52,30 @@ function inspect_outputs(sandbox,file)
     end
     @assert count > 0
 end
-function run()
+
+function run_examples(paths)
     failures = String[]
-    for file in ARGS
-        try
-            if occursin("/univariate/",file)
-                for degree in (endswith(file,"generic.jl") ? (3:8) : (4:2:8))
-                    println("DEGREE ",degree)
-                    input = replace(read(file,String),r"^d = [0-9]+$"m => "d = $degree")
-                    sandbox = Module(gensym(:Degree))
-                    elapsed = @elapsed Base.include_string(sandbox,input,abspath(file))
-                    Base.invokelatest(inspect_outputs,sandbox,file)
-                    println("PASS ",file," d=",degree," ",elapsed)
-                end
-            else
-                exercise(abspath(file))
+    for file in paths
+        degrees = basename(dirname(file)) == "univariate" ?
+            (basename(file) == "generic.jl" ? (3:8) : (4:2:8)) : (nothing,)
+        for degree in degrees
+            try
+                exercise(file; degree)
+            catch err
+                err isa InterruptException && rethrow()
+                push!(failures, file)
+                println("FAIL ", file)
+                showerror(stdout, err, catch_backtrace())
+                println()
             end
-        catch err
-            println("FAIL ",file)
-            showerror(stdout,err,catch_backtrace())
-            println()
-            push!(failures,file)
+            flush(stdout)
+            GC.gc()
         end
-        flush(stdout)
-        GC.gc()
     end
-    isempty(failures) || error("Failed examples: ",failures)
+    isempty(failures) || error("Failed examples: ", failures)
 end
-run()
+
+root = joinpath(@__DIR__, "..", "examples")
+files = [joinpath(dir, f) for (dir, _, fs) in walkdir(root) if basename(dir) != "data"
+         for f in fs if endswith(f, ".jl")]
+run_examples(isempty(ARGS) ? sort!(files) : abspath.(ARGS))
