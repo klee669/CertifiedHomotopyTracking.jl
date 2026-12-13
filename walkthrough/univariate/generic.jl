@@ -1,0 +1,31 @@
+using CertifiedHomotopyTracking
+using Random
+import HomotopyContinuation as HC
+
+# General polynomial of degree 3 through 8. Change d and run the rest again.
+d = 5
+bp = [1//2, 9//7, 9//7, 45//7, 45//56, -2//3, 1//3, 3//4, 3//7][1:d+1]
+@variables x
+c = [Symbolics.variable(Symbol("c", j)) for j in eachindex(bp)]
+F = [sum(c[j+1]*x^j for j in 0:d)]
+compiled = compile_edge_homotopy(F, [x], c)
+
+# Get approximate starting roots at the chosen coefficients. CHT isolates them.
+fiber = posteriori_hc_system(prepare_posteriori_tracker(compiled))
+numerical = HC.solve(fiber; target_parameters=ComplexF64.(bp), start_system=:total_degree, seed=42, show_progress=false)
+starts = HC.solutions(numerical)
+length(starts)
+first(starts)
+
+rng = MersenneTwister(1)
+points = [[cis(2pi*rand(rng)) for _ in bp] for _ in 1:4]
+vertices = [vertex(bp, starts); vertex.(points)]
+result = solve_monodromy(compiled, vertices; max_roots=d, posteriori_options=(; max_depth=16))
+
+result.success
+[length(v.solutions) for v in vertices]
+perms = get_permutations(d, result)
+G = build_gap_group(d, result)
+GAP.Globals.Size(G)
+GAP.Globals.StructureDescription(G)
+galois_width(G)

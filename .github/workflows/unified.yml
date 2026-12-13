@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [lines, dolgachev, groups]
+        suite: [p3p, five, alt, uni]
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     steps:
@@ -46,9 +46,10 @@ jobs:
         shell: bash
         run: |
           case "${{ matrix.suite }}" in
-            lines) files=(walkthrough/lines/symmetric.jl) ;;
-            dolgachev) files=(walkthrough/lines/dolgachev*.jl) ;;
-            groups) files=(walkthrough/monodromy/*.jl walkthrough/irreducible*/*.jl walkthrough/tracking/*.jl) ;;
+            p3p) files=(walkthrough/vision/p3p.jl) ;;
+            five) files=(walkthrough/vision/five_point.jl) ;;
+            alt) files=(walkthrough/mechanisms/alt.jl) ;;
+            uni) files=(walkthrough/univariate/*.jl walkthrough/varieties/*.jl) ;;
           esac
           timeout -s TERM -k 30 28m taskset -c "$CORE" julia --project=. --startup-file=no -t1 pair/walk.jl "${files[@]}" 2>&1 | tee out/log
       - uses: actions/upload-artifact@v4
