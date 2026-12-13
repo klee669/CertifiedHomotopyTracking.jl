@@ -59,7 +59,9 @@ function _tube_hc_trace(plan, start)
 end
 
 """
-    certify_posteriori(input::PolynomialInput, start; trace=nothing, max_depth=8, node_policy=:eager)
+    certify_posteriori(input::PolynomialInput, start; trace=nothing, max_depth=8,
+                       node_policy=:eager, certification_chart=:affine)
+    certify_posteriori(plan::TubePlan, start; kwargs...)
 
 Certify the path on [0,1] by coarsening certified nodes into polynomial
 tubes. Use the output of `collect_hc_trace` in its original HC time
@@ -72,6 +74,11 @@ counts distinct refined HC nodes, excluding inserted midpoints.
 Only a failed adjacent pair triggers bisection; `max_depth=0`
 disables bisection. This method does not retrack on failure.
 
+Use `certification_chart=:projective` to certify in automatically selected
+charts while still requiring a finite affine path. This returns a projective
+result, which cannot be saved in the affine v1 format. For a fixed chart or
+to permit paths through infinity, use [`certify_projective_posteriori`](@ref).
+
 Check `result.success` before using the endpoint. `result.tubes` and
 `result.links` describe the accepted chain, while `result.attempts` also
 includes rejections. `result.counts` records accepted and rejected
@@ -82,7 +89,13 @@ certify_posteriori(input::PolynomialInput, start; kwargs...) =
     certify_posteriori(TubePlan(input), start; kwargs...)
 
 function certify_posteriori(plan::TubePlan{N}, start; trace=nothing, max_depth::Integer=8,
-                            node_policy::Symbol=:eager) where N
+                            node_policy::Symbol=:eager, certification_chart::Symbol=:affine) where N
+    if certification_chart === :projective
+        return certify_projective_posteriori(plan, start; trace, max_depth, node_policy,
+                                             require_affine=true)
+    end
+    certification_chart === :affine ||
+        throw(ArgumentError("polynomial certification_chart must be :affine or :projective"))
     _check_node_policy(node_policy)
     max_depth >= 0 || throw(ArgumentError("max_depth must be nonnegative"))
     length(start) == N || throw(DimensionMismatch("wrong start dimension"))

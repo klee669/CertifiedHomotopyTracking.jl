@@ -1,6 +1,7 @@
 using Test
 using CertifiedHomotopyTracking
 import HomotopyContinuation
+include("polynomial_projective.jl")
 
 @testset "CertifiedHomotopyTracking" begin
     @test true

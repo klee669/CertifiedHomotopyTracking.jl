@@ -1,0 +1,76 @@
+name: Strict projective posteriori on affine controls
+on:
+  push:
+    branches: [codex/rouche-proj-affine-wins-dec13]
+permissions:
+  contents: read
+  actions: read
+env:
+  JULIA_PKG_PRECOMPILE_AUTO: '0'
+  JULIA_NUM_PRECOMPILE_TASKS: '2'
+  JULIA_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+jobs:
+  sample:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 85
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - {id: ed, tags: 'seed1-m3 seed1-m5 seed1-m7 seed4-m3'}
+          - {id: d54a, tags: 'dense5d4'}
+          - {id: lines, tags: 'lines27-green-1 lines27-green-2 gl37 gl24'}
+          - {id: gl25, tags: 'gl25'}
+          - {id: d54b, tags: 'dense5d4'}
+          - {id: d54c, tags: 'dense5d4'}
+          - {id: d54d, tags: 'dense5d4'}
+          - {id: d44, tags: 'dense4d4'}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify previous archive and extract missing inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GROUP: ${{ matrix.id }}
+        run: |
+          mkdir -p results
+          lscpu > results/cpu.txt
+          git rev-parse HEAD > results/revision
+          python3 -c 'import os; print("CORE="+str(min(os.sched_getaffinity(0))))' >> "$GITHUB_ENV"
+          num=$(python3 -c 'import controls.unpack as u, os; print(u.archives[os.environ["GROUP"]][0])')
+          curl -fsSL --retry 3 -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/$num/zip" -o "$num.zip"
+          python3 controls/unpack.py "$GROUP" cases .
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12.6'
+      - uses: julia-actions/cache@v2
+        with:
+          delete-old-caches: 'false'
+      - name: Load package
+        shell: bash
+        run: |
+          for attempt in 1 2 3; do
+            if [ "$attempt" = 2 ]; then export JULIA_PKG_SERVER=https://us-east.pkg.julialang.org; fi
+            if julia --project=. -e 'using Pkg; Pkg.instantiate(;allow_autoprecomp=false); import CertifiedHomotopyTracking as CH; @assert isdefined(CH,:TubePlan)' 2>&1 | tee -a results/load.log; then
+              exit 0
+            fi
+            sleep 6
+          done
+          exit 1
+      - name: Projective only, on archived inputs
+        shell: bash
+        run: taskset -c "$CORE" julia --startup-file=no --project=. -t1 --heap-size-hint=6G controls/projective.jl ${{ matrix.tags }} 2>&1 | tee results/projective.log
+      - name: Public projective tests
+        if: matrix.id == 'ed'
+        shell: bash
+        run: julia --project=. -t1 -e 'using Test, CertifiedHomotopyTracking; include("test/polynomial_projective.jl")' 2>&1 | tee results/regression.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ctrl-${{ matrix.id }}
+          path: results/
+          retention-days: 14
+          if-no-files-found: error

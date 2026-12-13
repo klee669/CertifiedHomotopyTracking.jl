@@ -1,5 +1,13 @@
-# Read-only after construction. No caches here depend on a particular pair of
-# nodes: a plan can be shared by separate candidates for the same input.
+export TubePlan
+
+"""
+    TubePlan(input::PolynomialInput; optimize_nodes=true)
+
+Prepare the polynomial coefficients, shift indices and node evaluators once
+for multiple starts of the same system. Pass the plan instead of the input
+to `certify_posteriori` or `certify_projective_posteriori`. Treat the plan
+as read-only. Construct a new one if the input or precision changes.
+"""
 struct TubePlan{N,I}
     input::I
     node_system::SpecializedHomotopy

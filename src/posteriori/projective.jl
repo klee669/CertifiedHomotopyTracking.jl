@@ -187,12 +187,15 @@ end
     certify_projective_posteriori(input::PolynomialInput, start;
         trace=nothing, projective_chart=:auto, require_affine=false,
         max_depth=8, node_policy=:eager)
+    certify_projective_posteriori(plan::TubePlan, start; kwargs...)
 
 Certify a projective path with polynomial tubes. Supply the original affine
 input and finite affine HC samples, or omit the trace to run affine HC.
 The projective stage is certification only. Chart 1 fixes X0=1; chart j+1
 fixes Xj=1. Use a fixed index or let :auto change charts at HC nodes.
 Each accepted tube uses local coordinates with the fixed slot omitted.
+For several starts of one system, reuse a `TubePlan(input)` across calls.
+The chart schedule, chart-specific plans and certified nodes are path-local.
 
 Success proves a connected projective path. Check result.affine_certified
 before claiming an affine path throughout. With require_affine=true, reject
