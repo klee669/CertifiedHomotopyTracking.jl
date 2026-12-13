@@ -20,6 +20,12 @@
     @test full.total_boxes >= full.original_segments
     @test CH._node_contains(last(post.tubes).b, 1, get_mid_vec(certified_region(post)))
     @test !CH._node_contains(last(post.tubes).b, 1, [plan.input.system.CC(0),plan.input.system.CC(0)])
+    incoming = last(post.tubes)
+    box = certified_region(post)
+    sys = plan.input.system
+    pool = [get_mid_vec(box)] # exercise the strict containment branch with a point enclosure
+    @test CH._match_vertex!(sys, pool, box, 1, incoming) == 1
+    @test CH._match_vertex!(sys, pool, -box, 1, incoming) === nothing
     @test length(path_boxes(full)) == full.total_boxes
     @test all(Nemo.overlaps.(certified_region(post), certified_region(d)))
     @test !isdefined(CH,:tracking_without_predictor)

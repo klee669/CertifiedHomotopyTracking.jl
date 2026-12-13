@@ -68,14 +68,20 @@ function _transport(plan, start, options)
     isempty(region) && return (; status=:non_affine, box=nothing)
     terminal = result isa PosterioriPathResult ? last(result.tubes) : nothing
     box = _vertex_root(sys, region, 1; terminal)
-    return (; status=isnothing(box) ? :endpoint_link_failed : :success, box)
+    return (; status=isnothing(box) ? :endpoint_link_failed : :success, box, terminal)
 end
 
-function _match_vertex!(sys, pool, box, limit)
+function _match_vertex!(sys, pool, box, limit, terminal)
     for (j, y) in pairs(pool)
         # Disjoint enclosures cannot be the same root. For overlapping
         # enclosures a failed uniqueness proof is not proof of distinctness.
         all(Nemo.overlaps.(box,y)) || continue
+        # The incoming box has already been linked to this terminal node.
+        # A stored root strictly inside the same uniqueness box is identical,
+        # even when an affine hull test is ill-conditioned in this chart.
+        if !isnothing(terminal) && _node_contains(terminal.b,get(terminal,:chart,1),y)
+            return j
+        end
         return first(same_root_krawczyk(sys,box,y; min_radius=2.0^-60)) === :same ? j : nothing
     end
     length(pool) < limit || return nothing
@@ -151,7 +157,7 @@ function solve_monodromy(cp::CompiledHomotopy, vertices::Vector{Vertex}, edges::
                     failed[(k,forward,i)] = answer.status
                     continue
                 end
-                j = _match_vertex!(plan.input.system,dst.solutions,answer.box,max_roots)
+                j = _match_vertex!(plan.input.system,dst.solutions,answer.box,max_roots,answer.terminal)
                 if isnothing(j) || any(pair -> last(pair)==j,f)
                     failed[(k,forward,i)] = :ambiguous_root
                     continue

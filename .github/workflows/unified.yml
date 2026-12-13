@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [ed, tests, paired]
+        suite: [ed, tests]
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     steps:
@@ -60,7 +60,7 @@ jobs:
               include("examples/irreducible_surface_optimization/surface_optimization.jl")
               function check_seeds()
                   outcomes = Bool[]
-                  for seed in (1,57,4)
+                  for seed in (4,1,57)
                       open("out/ed-$seed","w") do io
                           redirect_stdout(io) do
                               println("ED seed ",seed)

@@ -30,6 +30,12 @@ function surface_monodromy(; seed=1, show_progress=true)
     @assert length(perms) == 6 && all(isperm,perms)
     G = build_gap_group(8, result)
     gap = GAP.Globals
+    # For generic u, set w=(x^2+y^2)/z and h=(1-3*lambda*w^8)*w^2.
+    # Then z=w^3, (x,y)=w^2*(u1,u2)/h and h^2=u1^2+u2^2.
+    # The z equation becomes 3w^4 + 2w^2 - 3u3*w - 2h = 0.
+    # Thus there are at most four sheets for each of the two signs of h.
+    # Continuation preserves or exchanges these blocks, so the full group
+    # is contained in S4 wr S2. The certified loops attain its order.
     W = gap.WreathProduct(gap.SymmetricGroup(4),gap.SymmetricGroup(2))
     println("Order = ", gap.Size(G), ", generators = ", perms)
     @assert gap.Size(G) == 1152 && gap.IsTransitive(G)
