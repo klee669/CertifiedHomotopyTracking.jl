@@ -1,0 +1,25 @@
+diff --git a/src/cli.rs b/src/cli.rs
+--- a/src/cli.rs
++++ b/src/cli.rs
+@@ -329,6 +329,21 @@
+             }
+         }
+ 
++        if let Ok(dir) = std::env::var("EXPORT_CHARTS") {
++            for (name, programs) in [("f",&f),("j",&df),("dt",&fdot)] {
++                for (chart,p) in programs.iter().enumerate() {
++                    let mut s = format!("V {:?}\nO {:?}\n", p.vars, p.outnodes);
++                    for c in p.get_scalars().iter() {
++                        s.push_str(&format!("C {} {}\n", c.re,c.im));
++                    }
++                    for i in &p.instructions {
++                        s.push_str(&format!("I {:?}\n", i));
++                    }
++                    std::fs::write(format!("{dir}/{name}-{chart}.slp"),s)?;
++                }
++            }
++            std::process::exit(0);
++        }
+         Ok(ParametricSystem {
+             nparams,
+             dim,
