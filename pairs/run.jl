@@ -90,11 +90,12 @@ function check_boundaries(input,s,r)
 end
 runpath(input,s)=CH.certify_projective_posteriori(input,s.start;trace=s.tr,
        projective_chart=:auto,require_affine=true,node_policy=:eager,max_depth=8)
-function measure(input,s,reps,warm)
+function measure(base,s,reps,warm)
+    input=base.input
     filename=joinpath(out,s.stem*".tsv")
     isfile(filename) && return
     if warm
-        w=runpath(input,s)
+        w=runpath(base,s)
         println("WARM ",s.stem," ",w.status," ",w.counts)
         flush(stdout)
     end
@@ -103,7 +104,7 @@ function measure(input,s,reps,warm)
         println(f,"name\tround\tstatus\tB\tR\tW\tD\tdepth\tlinks\tswitches\tcharts\tstart\tfinish\tseconds\tbytes\tgc\tjit")
         for k in 1:reps
             GC.gc()
-            z=@timed runpath(input,s)
+            z=@timed runpath(base,s)
             r=z.value
             c=r.counts
             println((s.stem,k,r.status,c,r.switches,z.time,z.compile_time))
@@ -124,11 +125,13 @@ function batch(tag,ids)
     isempty(todo) && return
     input=compact ? light_input(tag,tag=="gl24" ? 4 : 5) :
         CH.PolynomialInput(Base.include(Main,joinpath(data,tag*".jl")))
+    prep=@timed CH.TubePlan(input)
+    println("PLAN ",tag," ",prep.time," jit ",prep.compile_time)
     for (k,i) in enumerate(todo)
         s=sample(input,tag,i)
         println("BEGIN ",s.stem," ",length(s.tr.trace)," ",length(input.terms))
         flush(stdout)
-        Base.invokelatest(measure,input,s,parse(Int,get(ENV,"REPS","3")),k==1 && get(ENV,"WARM","1")=="1")
+        Base.invokelatest(measure,prep.value,s,parse(Int,get(ENV,"REPS","3")),k==1 && get(ENV,"WARM","1")=="1")
     end
 end
 for arg in ARGS

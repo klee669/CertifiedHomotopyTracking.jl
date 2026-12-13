@@ -205,13 +205,20 @@ The affine v1 certificate format does not support projective paths.
 function certify_projective_posteriori(input::PolynomialInput{N}, start; trace=nothing,
         projective_chart=:auto, require_affine::Bool=false,
         max_depth::Integer=8, node_policy::Symbol=:eager) where N
+    return certify_projective_posteriori(TubePlan(input), start; trace, projective_chart,
+                                          require_affine, max_depth, node_policy)
+end
+
+function certify_projective_posteriori(base::TubePlan{N,<:PolynomialInput}, start; trace=nothing,
+        projective_chart=:auto, require_affine::Bool=false,
+        max_depth::Integer=8, node_policy::Symbol=:eager) where N
+    input = base.input
     _check_node_policy(node_policy)
     max_depth >= 0 || throw(ArgumentError("max_depth must be nonnegative"))
     length(start) == N || throw(DimensionMismatch("wrong start dimension"))
     projective_chart === :auto ||
         (projective_chart isa Integer && !(projective_chart isa Bool) && 1 <= projective_chart <= N+1) ||
         throw(ArgumentError("projective_chart must be :auto or a chart index in 1:$(N+1)"))
-    base = TubePlan(input)
     x = [_coefficient_value(input.system.CC, z) for z in start]
     tr = isnothing(trace) ? _tube_hc_trace(base, x) : trace
     history = _TubeHistory()
