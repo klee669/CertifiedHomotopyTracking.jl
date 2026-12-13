@@ -141,7 +141,7 @@ function _replay_columns(equations, curve, P, ::Val{N}) where N
     return columns
 end
 
-function _replay_score(sys, curve, r, P, equations, bound)
+function _replay_score(sys, curve, r, P, equations)
     C, R = sys.CC, sys.RR
     n = length(r)
     columns = _replay_columns(equations, curve, P, Val(n))
@@ -151,7 +151,7 @@ function _replay_score(sys, curve, r, P, equations, bound)
         for i in 1:n
             identity_term = Int(beta[i] == 1 && sum(beta) == 1)
             f = P(identity_term) - sum(curve.A[i,j]*raw[j] for j in 1:n)
-            total[i] += bound(f, C, R)*weight
+            total[i] += _replay_bound(f, C, R)*weight
         end
     end
     return maximum(Float64(total[i]/r[i], RoundUp) for i in 1:n)
@@ -185,10 +185,6 @@ function _replay_result(status, tubes=0, nodes=0, max_q=0.0, failed_tube=0;
 end
 
 function verify_certificate(input::PolynomialInput{N}, start, witness::_PathWitness) where N
-    return _verify_witness(input, start, witness, _replay_bound)
-end
-
-function _verify_witness(input::PolynomialInput{N}, start, witness::_PathWitness, bound::F) where {N,F}
     sys = input.system
     length(start) == N || throw(DimensionMismatch("wrong start dimension"))
     C, R = sys.CC, sys.RR
@@ -223,7 +219,7 @@ function _verify_witness(input::PolynomialInput{N}, start, witness::_PathWitness
             _replay_contains(sys, curve.p, a, b, node, r) || return fail(:containment_failed)
             previous = node.t
         end
-        q = _replay_score(sys, curve, r, P, equations, bound)
+        q = _replay_score(sys, curve, r, P, equations)
         worst = max(worst, q)
         isfinite(q) && q < 1 || return fail(:bound_failed)
         a = b
