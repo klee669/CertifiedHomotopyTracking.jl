@@ -8,6 +8,7 @@ struct TrackResult <: AbstractPathResult
     root::Vector{AcbFieldElem}
     projective_root::Vector{AcbFieldElem}
     input_start::Vector{AcbFieldElem}
+    start_region::Vector{AcbFieldElem}
     refined_start::Vector{AcbFieldElem}
     success::Bool
     status::Symbol

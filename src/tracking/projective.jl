@@ -3,7 +3,7 @@
 function rechart(x,old,new,cc)
     old==new && return copy(x)
     v=copy(x);insert!(v,old,cc(1))
-    den=v[new];Nemo.contains_zero(den) && return nothing
+    den=v[new];Nemo.contains(den,0) && return nothing
     [v[i]/den for i in eachindex(v) if i!=new]
 end
 

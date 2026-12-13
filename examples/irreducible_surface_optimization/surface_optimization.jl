@@ -18,6 +18,7 @@ function surface_monodromy(; seed=4, show_progress=true)
     result = solve_monodromy(compiled, vertices; max_roots=8, show_progress,
                               posteriori_options=(; max_depth=20))
     println(result, " ", result.diagnostics)
+    println("Fiber counts: ", length.(getproperty.(vertices,:solutions)))
     @assert result.success
     @assert all(v -> length(v.solutions) == 8, vertices)
     for e in result.edges
@@ -38,5 +39,5 @@ function surface_monodromy(; seed=4, show_progress=true)
 end
 
 if abspath(PROGRAM_FILE) == @__FILE__
-    surface_monodromy()
+    surface_monodromy(;seed=parse(Int,get(ENV,"CHT_ED_SEED","4")))
 end

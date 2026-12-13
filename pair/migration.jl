@@ -42,3 +42,31 @@ end
 run_case(2,3,false)
 run_case(4,4,false)
 run_case(2,3,true)
+
+function ed_comparison()
+    sys = Reuse.arb_surface(256)
+    z = [1,0,1,0.25]
+    src = sys.source
+    compiled = Old.compile_edge_homotopy(src.equations,src.variables,src.parameters)
+    base = Old.make_edge_system(compiled, collect(sys.p_start),collect(sys.p_end))
+    old = Old.TubePlan(Old.CircuitInput(base))
+    new = prepare_certifier(sys)
+    paired("post-ED4m5", ()->Old.certify_posteriori(old,z), ()->certify_posteriori(new,z),
+           (u,v)->begin
+        @show u.status v.status u.counts v.counts
+        @assert u.success && v.success && u.counts == v.counts && u.links == v.links
+        @assert all(isequal.(u.endpoint_region,v.endpoint_region))
+        println("post matched ED ",u.counts)
+    end)
+    input = CircuitInput(Reuse.arb_surface(53))
+    tracker = prepare_tracker(input)
+    x = input.system.CC.(z)
+    before() = (r=direct_path(input,x); (;success=r.ok,r.steps,r.box,r.bits))
+    paired("direct-ED4m5",before,()->track_path(tracker,z),(u,v)->begin
+        @show u.steps v.accepted_steps u.bits v.final_precision
+        @assert u.success && v.success && u.steps==v.accepted_steps && u.bits==v.final_precision
+        @assert all(isequal.(u.box,v.root))
+        println("direct matched ED ",u.steps)
+    end; rounds=4)
+end
+ed_comparison()

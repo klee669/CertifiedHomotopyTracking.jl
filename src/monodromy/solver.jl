@@ -4,7 +4,7 @@ function _vertex_root(sys, point, time; seed=false)
     C = sys.CC
     x = get_mid_vec(C.(point))
     t = C(time)
-    for _ in 1:6
+    for _ in 1:10
         A = _tube_inverse(evaluate_Jac(sys,x,t), C)
         isnothing(A) && return nothing
         correction = A*evaluate_H(sys,x,t)
@@ -18,7 +18,7 @@ function _vertex_root(sys, point, time; seed=false)
         r = 2.0^k
         ok, bound = krawczyk_test(sys,x,t,r,A;rho=0.25)
         ok || continue
-        box = x .+ unit*C(r*bound)
+        box = x .+ unit*(C(r)*C(bound))
         if seed || norm_inf(C.(point)-x) < r ||
            first(same_root_krawczyk(sys,box,C.(point); t)) === :same
             return box
@@ -27,11 +27,24 @@ function _vertex_root(sys, point, time; seed=false)
     return nothing
 end
 
+# The path must remain the same oriented edge. Only the HC proposal
+# changes. Never splice correspondences produced on different detours.
+function _edge_certificate(plan, center, options)
+    result = certify_posteriori(plan, center; options...)
+    haskey(options,:trace) && return result
+    for step in (1/32, 1/128)
+        result.status in (:node_refinement_failed, :midpoint_failed, :max_depth, :hc_failed) || break
+        trace = _tube_hc_trace(plan,center; max_step_size=step)
+        result = certify_posteriori(plan,center; trace, options...)
+    end
+    return result
+end
+
 function _transport(plan, start, options)
     sys = plan.input.system
     result = plan isa DirectTracker ?
         track_path(plan,get_mid_vec(start); options...) :
-        certify_posteriori(plan,get_mid_vec(start); options...)
+        _edge_certificate(plan,get_mid_vec(start),options)
     success(result) || return (; status=result.status, box=nothing)
     if result isa PosterioriPathResult
         first_edge = first(result.tubes)
@@ -41,6 +54,8 @@ function _transport(plan, start, options)
         if isnothing(source) || !(norm_inf(source-first_edge.a.x) < first_edge.a.radius)
             return (; status=:start_link_failed, box=nothing)
         end
+    elseif first(same_root_krawczyk(sys, start, sys.CC.(result.start_region); t=0.0)) !== :same
+        return (; status=:start_link_failed, box=nothing)
     end
     region = certified_region(result)
     isempty(region) && return (; status=:non_affine, box=nothing)
@@ -87,6 +102,7 @@ function solve_monodromy(cp::CompiledHomotopy, vertices::Vector{Vertex}, edges::
     isnothing(posteriori) || (method = posteriori ? :posteriori : :direct)
     method in (:direct,:posteriori) || throw(ArgumentError("unknown monodromy method"))
     root_match === :certified || throw(ArgumentError("monodromy requires certified root matching"))
+    max_attempts >= 1 || throw(ArgumentError("max_attempts must be positive"))
     max_roots > 0 && !isempty(edges) || throw(ArgumentError("need edges and a positive fiber size"))
     workers = _thread_count(threading,ntasks)
     options = method === :posteriori ? posteriori_options : track_options
@@ -117,9 +133,10 @@ function solve_monodromy(cp::CompiledHomotopy, vertices::Vector{Vertex}, edges::
             isempty(ids) && continue
             plan = get!(plans,(k,forward)) do
                 sys = make_edge_system(cp,src.base_point,dst.base_point)
-                method === :posteriori ? prepare_certifier(sys) : prepare_tracker(sys)
+                method === :posteriori ? prepare_certifier(sys) : prepare_tracker(sys; chart=get(options,:chart,:auto))
             end
-            batch = _transport_batch(plan,src.solutions[ids],options,workers)
+            path_options = method === :direct ? Base.structdiff(options,(; chart=nothing)) : options
+            batch = _transport_batch(plan,src.solutions[ids],path_options,workers)
             for (i,answer) in zip(ids,batch)
                 attempts += 1
                 if isnothing(answer.box)

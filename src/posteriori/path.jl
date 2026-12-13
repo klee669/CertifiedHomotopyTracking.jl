@@ -54,13 +54,13 @@ function certify_from_trace(plan::_AbstractTubePlan, start, trace; max_depth=8, 
     return affine
 end
 
-function _tube_hc_trace(plan, start)
+function _tube_hc_trace(plan, start; max_step_size=Inf)
     sys = plan.input.system
     point = _refine_tube_point(sys, start, sys.CC(0); compact=false)
     seed = isnothing(point) ? start : point.y
     return collect_hc_trace(posteriori_hc_homotopy(plan.input), ComplexF64.(seed);
         t_start=_posteriori_default_t_start(sys.source),
-        t_target=_posteriori_default_t_target(sys.source))
+        t_target=_posteriori_default_t_target(sys.source), max_step_size)
 end
 
 """

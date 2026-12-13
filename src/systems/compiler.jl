@@ -70,8 +70,8 @@ Compile an explicitly given symbolic homotopy `H_eqs(x, t)`.
 
 Use this when you have already written the homotopy equations yourself. The
 returned [`CompiledHomotopy`](@ref) can be passed directly to
-[`track_path`](@ref) or [`certify_posteriori`](@ref). The tracking precision is inferred from the ACB field of
-the starting point.
+[`track_path`](@ref) or [`certify_posteriori`](@ref). Start vectors may contain ordinary Julia numbers. Use
+`precision=bits` to request fixed-precision tracking.
 
 Complex numeric coefficients in `H_eqs` are internally parameterized and stored
 as fixed constants, so expressions such as `(1 + im) * (x^3 - 1)` work.
@@ -130,7 +130,7 @@ function _compile_direct_homotopy(H_param, x_vars, t_var, coeff_vars, coeff_valu
 
     if projective
         chart_H, chart_Jx, chart_dt = _compile_projective_charts(H_sub, target_vars, t_var, p_consts)
-        println("Compilation Done.")
+
         return CompiledHomotopy(chart_H[1], chart_Jx[1], chart_dt[1], chart_H, chart_Jx, chart_dt, true, length(target_vars), true, ComplexF64[], source, coeff_values)
     end
     
@@ -141,7 +141,6 @@ function _compile_direct_homotopy(H_param, x_vars, t_var, coeff_vars, coeff_valu
     func_Jx_raw = build_function(Jx_sub, compile_args...; expression=Val{false})[1]
     func_dt_raw = build_function(dt_sub, compile_args...; expression=Val{false})[1]
 
-    println("Compilation Done.")
     return CompiledHomotopy(func_H_raw, func_Jx_raw, func_dt_raw, Function[], Function[], Function[], use_projective_coords, length(target_vars), false, ComplexF64[], source, coeff_values)
 end
 
@@ -198,7 +197,7 @@ function compile_system(F_eqs, x_vars; projective=false, patch_vector=nothing, p
 
     if projective
         chart_H, chart_Jx, chart_dt = _compile_projective_charts(F_sub, target_vars, t_var, p_consts)
-        println("Compilation Done.")
+
         return CompiledHomotopy(chart_H[1], chart_Jx[1], chart_dt[1], chart_H, chart_Jx, chart_dt, true, length(target_vars), true, ComplexF64[], source)
     end
 
@@ -209,7 +208,6 @@ function compile_system(F_eqs, x_vars; projective=false, patch_vector=nothing, p
     func_Jx_raw = build_function(Jx_sub, compile_args...; expression=Val{false})[1]
     func_dt_raw = build_function(dt_sub, compile_args...; expression=Val{false})[1]
 
-    println("Compilation Done.")
     return CompiledHomotopy(func_H_raw, func_Jx_raw, func_dt_raw, Function[], Function[], Function[], use_projective_coords, length(target_vars), false, ComplexF64[], source)
 end
 
@@ -283,7 +281,7 @@ function compile_edge_homotopy(F_eqs, x_vars, p_vars; projective=false, patch_ve
 
     if projective
         chart_H, chart_Jx, chart_dt = _compile_projective_charts(H_sub, target_vars, t_var, [p_starts..., p_ends..., p_consts...])
-        println("Compilation Done.")
+
         return CompiledHomotopy(chart_H[1], chart_Jx[1], chart_dt[1], chart_H, chart_Jx, chart_dt, true, length(target_vars), true, ComplexF64[], source, coeff_values)
     end
 
@@ -294,6 +292,5 @@ function compile_edge_homotopy(F_eqs, x_vars, p_vars; projective=false, patch_ve
     func_Jx_raw = build_function(Jx_sub, compile_args...; expression=Val{false})[1]
     func_dt_raw = build_function(dt_sub, compile_args...; expression=Val{false})[1]
 
-    println("Compilation Done.")
     return CompiledHomotopy(func_H_raw, func_Jx_raw, func_dt_raw, Function[], Function[], Function[], use_projective_coords, length(target_vars), false, ComplexF64[], source, coeff_values)
 end

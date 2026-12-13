@@ -195,3 +195,41 @@ end
     @test_throws ArgumentError lift_to_patch([1.0], [-1.0, 1.0])
     @test_throws ArgumentError repatch([1.0, 2.0], [2.0, -1.0])
 end
+
+@testset "Direct compiled homotopy tracking" begin
+    @variables x t
+    CC = AcbField(128)
+
+    compiled = compile_homotopy([(1 - t) * (x^2 - 1) + t * (x^2 - 4)], [x], t)
+    res = track_path(compiled, [CC(1)])
+
+    @test success(res)
+    @test Nemo.contains(real(only(certified_region(res))),2)
+
+    @variables y
+    constant_path = compile_homotopy(
+        [
+            (1 - t) * (x^2 - 1) + t * (x^2 + y - 2),
+            (1 - t) * (y^2 - 1) + t * (y^2 + x - 2),
+        ],
+        [x, y],
+        t,
+    )
+    constant_res = track_path(constant_path, [CC(1), CC(1)])
+
+    @test success(constant_res)
+    @test all(abs.(solution(constant_res) .- [1, 1]) .< 1e-8)
+
+    gamma_path = compile_homotopy(
+        [
+            (1 - t) * (1 + im) * (x^3 - 1) + t * (x^3 + 2y - 3),
+            (1 - t) * (y^2 - 1) + t * (y^2 + x - 2),
+        ],
+        [x, y],
+        t,
+    )
+    gamma_res = track_path(gamma_path, [CC(1), CC(1)])
+
+    @test success(gamma_res)
+    @test all(abs.(solution(gamma_res) .- [1, 1]) .< 1e-8)
+end

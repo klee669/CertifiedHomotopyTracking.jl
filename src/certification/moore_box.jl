@@ -7,7 +7,7 @@ export refine_moore_box
 Refine a Moore box until the corresponding Krawczyk test succeeds, or report
 failure.
 
-The `SpecializedHomotopy` method is used internally by [`track_path`](@ref). The
+The `SpecializedHomotopy` method refines a fixed-time point. The
 `AlgebraicVarietySystem` method returns a [`VarietyBox`](@ref) for
 certifying local boxes on varieties.
 
@@ -20,36 +20,9 @@ Common variety options:
 - `growth_factor=2.0`, `radius_shrink_factor=0.5`: radius adjustment factors.
 - `max_iter=20`: maximum radius/refinement attempts.
 """
-function refine_moore_box(
-    system::Union{Matrix,AbstractAlgebra.Generic.MatSpaceElem}, 
-    point::Vector{AcbFieldElem}, 
-    r::Number,
-    A::AcbMatrix,
-    ρ::Number
-)
-    y = point;
-    CR = parent(point[1]);
-    n = size(A)[1];
-    while krawczyk_test(system, y, r, A, ρ) == false
-        d = A * transpose(evaluate_matrix(system, y));
-        if max_norm(d) <= (1/64)*ρ*r
-            r = (1/2)*r;
-        else
-            y = midpoint_complex_box(y-d[:,1]);
-        end
-        A = jacobian_inverse(system, y);
-    end
-    while 2*r <= 1 && krawczyk_test(system, point, 2*r, A, ρ)
-        r = 2*r;
-    end
-
-    [y, r, A]
-end
-
-
 function refine_moore_box(sys::SpecializedHomotopy, x::AbstractVector{AcbFieldElem}, t, r_init, A_init; tau=0.125, max_radius=1.0)
     y = copy(x)
-    state = (y=y, A=compute_preconditioner(sys, x, t), t=t, Hy=evaluate_H(sys, y, t))
+    state = (y=y, A=A_init, t=t, Hy=evaluate_H(sys, y, t))
     return _refine_moore_box(sys, state, sys.RR(r_init); rho=tau, max_radius)
 end
 

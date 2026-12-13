@@ -29,9 +29,12 @@ function _chart_system(C, terms::Vector{_TubeTerm{N}}) where N
         end
     end
     function values(table, x, t, dims...)
-        y = [C() for _ in CartesianIndices(dims)]
+        # The direct tracker evaluates chart polynomials on time jets.
+        jet = t isa Tail4
+        y = jet ? [zero(t) for _ in CartesianIndices(dims)] : [C() for _ in CartesianIndices(dims)]
         for (i, k, beta, c) in table
-            z = k == 0 ? c : c*t
+            coeff = jet ? _tail_scalar(t,c) : C(c)
+            z = k == 0 ? coeff : coeff*t
             for j in 1:N
                 beta[j] == 0 && continue
                 z *= beta[j] == 1 ? x[j] : x[j]^beta[j]

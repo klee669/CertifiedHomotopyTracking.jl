@@ -6,7 +6,7 @@
     @test success(d) && d.final_precision == 128
     @test d.accepted_steps == length(path_boxes(d))
     @test d.statistics.trials >= d.accepted_steps
-    @test all(Nemo.contains_zero, evaluate_H(CircuitInput(cp;precision=128).system,
+    @test all(z -> Nemo.contains(z,0), evaluate_H(CircuitInput(cp;precision=128).system,
                                                certified_region(d), AcbField(128)(1)))
     @test isempty(certified_region(track_path(cp,[1,-1];max_steps=0)))
     @test !success(track_path(cp,[3,-1];precision=128))
@@ -25,8 +25,8 @@
     edge = make_edge_system(compile_edge_homotopy([x-p],[x],[p]),[1//3],[1//7])
     @test Nemo.contains(real(first(edge.p_start)),1//3)
     @test success(track_path(compile_homotopy([(x-1)/(x+1)-t/4],[x],t),[1]))
-    projected = track_path(compile_homotopy([x-1-8t],[x],t),[1];chart=:projective)
-    @test success(projected)
+    projected = track_path(compile_homotopy([x-4-5t],[x],t),[4];chart=:projective)
+    @test success(projected) && projected.statistics.switches > 0
     @test Nemo.contains(real(only(certified_region(projected))),9)
 end
 

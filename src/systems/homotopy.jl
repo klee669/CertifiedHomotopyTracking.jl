@@ -1,4 +1,4 @@
-export straight_line_homotopy, linear_path, max_degree
+export straight_line_homotopy
 
 # ------------------------------------------------------------------------------
 # Straight Line Homotopy
@@ -7,7 +7,7 @@ export straight_line_homotopy, linear_path, max_degree
 _straight_line_field_value(CC, value) = value isa Complex ? CC(real(value), imag(value)) : CC(value)
 
 """
-    straight_line_homotopy(F, G, x_vars; CCRing=AcbField(256), projective=false, gamma=nothing)
+    straight_line_homotopy(F, G, x_vars; precision=256, gamma=nothing)
     straight_line_homotopy(F, G, t; gamma=nothing)
 
 Construct the straight-line homotopy
@@ -22,20 +22,19 @@ and the variable vector `x_vars`. It compiles the homotopy and returns an
 
 # Options
 
-- `CCRing=AcbField(256)`: complex ball field used for parameter values and tracking.
-- `projective=false`: homogenize and compile chart-based projective tracking.
+- `precision=256`: working field for input coefficients. `CCRing` may override it.
+- Use `chart=:projective` when tracking the resulting affine system.
 - `gamma=nothing`: gamma-trick scalar. If omitted, a random complex scalar is used.
 
 # Example
 
 ```julia
 @variables x y;
-CC = AcbField(256);
 F = [x^2 + 3y - 4, y^2 + 3];
 G = [x^2 - 1, y^2 - 1];
 
-H = straight_line_homotopy(F, G, [x, y]; CCRing=CC, gamma=CC(0.5, 0.5));
-res = track_path(H, [CC(1), CC(-1)]);
+H = straight_line_homotopy(F, G, [x, y]; gamma=0.5+0.5im);
+res = track_path(H, [1, -1]);
 solution(res)
 ```
 """
@@ -98,74 +97,4 @@ function straight_line_homotopy(F_exprs::AbstractVector{<:Union{Num, Complex{Num
     sys = make_edge_system(compiled_H, [gamma_val], [gamma_val], coeff_vals; source=direct_source)
     
     return sys
-end
-# ------------------------------------------------------------------------------
-# Max Degree Calculation
-# ------------------------------------------------------------------------------
-"""
-    max_degree(H::Matrix)
-
-Return the degree of each equation in a legacy polynomial-ring homotopy matrix.
-
-This helper is mainly used by the older `track` implementation.
-"""
-function max_degree(H::Matrix)
-    HR = parent(H[1])       # R[t]
-    R  = base_ring(HR)      # R
-    CC = base_ring(R)       # CC (AcbField)
-    
-    rand_t = CC(rand(ComplexF64))
-    generic_F = evaluate_matrix(H, rand_t)
-
-    return map(i -> maximum(map(j -> sum(degrees(j)), AbstractAlgebra.monomials(generic_F[i]))), 1:length(generic_F))
-end
-
-# ------------------------------------------------------------------------------
-# Linear Path Construction
-# ------------------------------------------------------------------------------
-"""
-    linear_path(p0, p1, t)
-
-Return the coordinatewise linear path `(1 - t) * p0 + t * p1`.
-
-This is a low-level helper for the legacy polynomial-ring monodromy interface.
-For Symbolics-based monodromy use [`compile_edge_homotopy`](@ref) and
-[`make_edge_system`](@ref).
-"""
-function linear_path(p0, p1, t)
-    n = length(p0)
-    HR = parent(t)
-    p = zeros(HR, n)
-    for i = 1:n
-        p[i] = p0[i] * (1 - t) + p1[i] * t
-    end
-    p
-end
-
-# ------------------------------------------------------------------------------
-# Specified System Construction
-# ------------------------------------------------------------------------------
-"""
-    specified_system(p0, p1, F)
-
-Specialize a legacy parameterized polynomial system along the linear parameter
-path from `p0` to `p1`.
-
-This function supports the old polynomial-ring monodromy path and is not needed
-for the current Symbolics-based workflow.
-"""
-function specified_system(p0, p1, F)
-    
-    HR = base_ring(F[1]) 
-    
-    n = length(F)
-    t = gens(HR)[1] 
-    
-    p = linear_path(p0, p1, t)
-
-    Fp = zeros(HR, n)
-    for i in 1:n
-        Fp[i] = AbstractAlgebra.evaluate(F[i], p)
-    end
-    hcat(Fp)
 end

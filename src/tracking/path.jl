@@ -77,9 +77,9 @@ function _advance_direct(plan, sys, start, goal, scale, max_steps, cap, boxes)
     raises = Tuple{Float64,Int}[]
     unit = sys.CC(sys.RR("0 +/- 1"), sys.RR("0 +/- 1"))
     endpoint = _start_face(sys, x, unit)
+    start_face = endpoint
     first_center = AcbFieldElem[]
     last_k = NaN
-    # A macro-free return snapshot, built only when the loop terminates.
     status = :step_limit
     while tick < goal && accepted < max_steps
         t = sys.RR(tick/scale)
@@ -105,6 +105,7 @@ function _advance_direct(plan, sys, start, goal, scale, max_steps, cap, boxes)
             x = cc.(x)
             if isnothing(endpoint)
                 endpoint = _start_face(sys,x,unit)
+                start_face = endpoint
             else
                 face, rad, box = endpoint
                 endpoint = (cc.(face),rad,cc.(box))
@@ -145,7 +146,7 @@ function _advance_direct(plan, sys, start, goal, scale, max_steps, cap, boxes)
         status === :grid_exhausted && break
     end
     tick == goal && (status = :success)
-    return (; status, accepted, rejected, builds, switches, raises, active, endpoint,
+    return (; status, start_face, accepted, rejected, builds, switches, raises, active, endpoint,
              first_center, t=tick/scale, hprev, last_k, bits=precision(sys.CC))
 end
 
@@ -157,8 +158,9 @@ function _direct_result(p, start, bits, boxes)
         affine = something(_change_tube_chart(box,p.active,1), AcbFieldElem[])
         proj = insert!(copy(box), p.active, one(first(box)))
     end
+    initial_region = isnothing(p.start_face) ? AcbFieldElem[] : p.start_face[3]
     stats = (; p.accepted, p.rejected, trials=p.accepted+p.rejected, p.builds, p.switches, p.raises)
-    return TrackResult(affine, proj, start, p.first_center, ok, p.status, p.accepted,
+    return TrackResult(affine, proj, start, initial_region, p.first_center, ok, p.status, p.accepted,
         p.rejected, p.t, p.accepted == 0 ? 0.0 : p.hprev, isnothing(p.endpoint) ? NaN : p.endpoint[2],
         p.last_k, p.active, bits, p.bits, stats, boxes)
 end
