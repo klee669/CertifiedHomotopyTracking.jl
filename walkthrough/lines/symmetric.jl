@@ -45,7 +45,7 @@ compiled = compile_edge_homotopy(f, x_vars, [a2100, a1110])
 
 # The two loops use the same 27 starting lines.
 bp = [-500, 0]
-starts = include(joinpath(@__DIR__, "data", "symmetric_starts.jl"))
+starts = include(joinpath(@__DIR__, "data", "symmetric_starts.jl"));
 length(starts)
 first(starts)
 points = [[-500, 3200-500im], [-500, 3200+500im], [-500, -800-500im], [-500, -800+500im]]

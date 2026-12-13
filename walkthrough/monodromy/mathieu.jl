@@ -17,7 +17,7 @@ g0 = g0 - (g0^4 + g0^3 + 9g0^2 - 10g0 + 8)/(4g0^3 + 3g0^2 + 18g0 - 10)
 tau = 2^38 * (3^17 * (47323g0^3 - 1084897g0^2 + 7751g0 - 711002) / 23^3)
 
 bp = [0.5, g0, tau]
-starts = include(joinpath(@__DIR__, "data", "mathieu_starts.jl"))
+starts = include(joinpath(@__DIR__, "data", "mathieu_starts.jl"));
 length(starts)
 points = [[t, g0, tau] for t in [2+im, 2-im, -1+im, -1-im]]
 # Each pair of outer vertices defines a triangle with the base vertex.

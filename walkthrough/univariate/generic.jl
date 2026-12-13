@@ -11,16 +11,16 @@ F = [sum(c[j+1]*x^j for j in 0:d)]
 compiled = compile_edge_homotopy(F, [x], c)
 
 # Get approximate starting roots at the chosen coefficients. CHT isolates them.
-fiber = posteriori_hc_system(prepare_posteriori_tracker(compiled))
+fiber = posteriori_hc_system(prepare_posteriori_tracker(compiled));
 numerical = HC.solve(fiber; target_parameters=ComplexF64.(bp),
                      start_system=:total_degree, seed=UInt32(42), show_progress=false)
-starts = HC.solutions(numerical)
+starts = HC.solutions(numerical);
 length(starts)
 first(starts)
 
 rng = MersenneTwister(1)
 # More vertices provide more loops. Inspect the generated subgroup below.
-points = [[cis(2pi*rand(rng)) for _ in bp] for _ in 1:7]
+points = [[cis(2pi*rand(rng)) for _ in bp] for _ in 1:7];
 vertices = [vertex(bp, starts); vertex.(points)]
 result = solve_monodromy(compiled, vertices; max_roots=d, posteriori_options=(; max_depth=16))
 

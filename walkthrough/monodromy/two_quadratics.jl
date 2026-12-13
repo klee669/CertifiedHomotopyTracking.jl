@@ -9,7 +9,7 @@ compiled = compile_edge_homotopy(F, [x, y], [p, q])
 bp = [1, -1]
 x0 = [1, 1]
 rng = MersenneTwister(7)
-points = [[cis(2pi*rand(rng)) for _ in 1:2] for _ in 1:5]
+points = [[cis(2pi*rand(rng)) for _ in 1:2] for _ in 1:5];
 vertices = [vertex(bp, x0); vertex.(points)]
 edges = build_edges(vertices, [(1,2), (2,3), (3,1), (3,4), (4,5), (5,3), (5,6), (6,1)])
 result = solve_monodromy(compiled, vertices, edges; max_roots=4)

@@ -13,11 +13,11 @@ G = [x[1]-1; x[2:end].^2 .- 1]
 H = straight_line_homotopy(F, G, x; gamma=0.5+0.5im)
 
 # Each of the last n-1 coordinates is a sign. Inspect one start first.
-starts = [Int[1, signs...] for signs in Iterators.product(fill((-1,1), n-1)...)]
+starts = [Int[1, signs...] for signs in Iterators.product(fill((-1,1), n-1)...)];
 pt = first(starts)
-input = CircuitInput(H)
-tracker = prepare_tracker(input)
-certifier = prepare_certifier(input)
+input = CircuitInput(H);
+tracker = prepare_tracker(input);
+certifier = prepare_certifier(input);
 
 direct = track_path(tracker, pt)
 direct.statistics

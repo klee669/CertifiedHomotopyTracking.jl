@@ -27,7 +27,7 @@ bp = [
 ]
 x0 = [1.87511+1.49219im, 2.80363+2.17955im, 2.50678+1.50539im]
 rng = MersenneTwister(1)
-points = [[cis(2pi*rand(rng)) for _ in bp] for _ in 1:3]
+points = [[cis(2pi*rand(rng)) for _ in bp] for _ in 1:3];
 vertices = [vertex(bp, x0); vertex.(points)]
 result = solve_monodromy(compiled, vertices; max_roots=8, posteriori_options=(; max_depth=16))
 

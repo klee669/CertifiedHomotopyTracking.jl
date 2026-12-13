@@ -18,7 +18,7 @@ x0 = [1.23836-0.422501im, 1.19574-1.0474im, 2.08916+1.85256im, -0.0126777+0.0505
 
 # Change the seed here. Recreate the vertices before each solve.
 rng = MersenneTwister(1)
-points = [[cis(2pi*rand(rng)) for _ in 1:3] for _ in 1:4]
+points = [[cis(2pi*rand(rng)) for _ in 1:3] for _ in 1:4];
 vertices = [vertex(bp, x0); vertex.(points)]
 result = solve_monodromy(compiled, vertices; max_roots=8, posteriori_options=(; max_depth=20))
 

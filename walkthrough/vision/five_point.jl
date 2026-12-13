@@ -33,10 +33,10 @@ bp = [
     0.296842-0.954927im, 0.525122-0.851027im, -0.999761-0.021852im, -0.679705-0.733486im,
     -0.583596+0.812044im, 0.875249+0.483673im, 0.43059-0.902548im, 0.438152+0.898901im
 ]
-starts = include(joinpath(@__DIR__, "data", "five_point_starts.jl"))
+starts = include(joinpath(@__DIR__, "data", "five_point_starts.jl"));
 first(starts)
 rng = MersenneTwister(1)
-points = [[cis(2pi*rand(rng)) for _ in bp] for _ in 1:3]
+points = [[cis(2pi*rand(rng)) for _ in bp] for _ in 1:3];
 vertices = [vertex(bp, starts); vertex.(points)]
 result = solve_monodromy(compiled, vertices; max_roots=20, posteriori_options=(; max_depth=16))
 

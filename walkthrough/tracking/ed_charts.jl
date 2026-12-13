@@ -18,7 +18,7 @@ pt = [1, 0, 1, 1//4]
 rng = MersenneTwister(1)
 target = [cis(2pi*rand(rng)) for _ in bp]
 H = make_edge_system(compiled, bp, target)
-input = CircuitInput(H)
+input = CircuitInput(H);
 
 # Compare the same parameter segment with and without chart changes.
 affine = track_path(input, pt; chart=:affine)

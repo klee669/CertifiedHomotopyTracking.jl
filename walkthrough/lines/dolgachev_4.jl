@@ -19,15 +19,15 @@ compiled = compile_edge_homotopy(f, x_vars, [alpha])
 
 # Obtain the starting lines from the same equations in the same variable order.
 bp = [0]
-fiber = posteriori_hc_system(prepare_posteriori_tracker(compiled))
+fiber = posteriori_hc_system(prepare_posteriori_tracker(compiled));
 numerical = HC.solve(fiber; target_parameters=ComplexF64.(bp),
                      start_system=:total_degree, seed=UInt32(42), show_progress=false)
-starts = HC.solutions(numerical; only_nonsingular=true)
+starts = HC.solutions(numerical; only_nonsingular=true);
 length(starts)
 first(starts)
 
-points = [[-2+5im], [-2-5im], [10]]
-# Each pair of outer vertices defines a triangle with the base vertex.
+# Keep the return edge to zero off the positive real axis.
+points = [[-2+5im], [-2-5im], [10+2im]]
 vertices = [vertex(bp, starts); vertex.(points)]
 edges = build_edges(vertices, [(1,2), (2,3), (3,1), (2,4), (4,1), (3,4)])
 result = solve_monodromy(compiled, vertices, edges; max_roots=27, posteriori_options=(; max_depth=16))

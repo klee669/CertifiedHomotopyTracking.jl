@@ -135,8 +135,8 @@ pt, p = HC.find_start_pair(hc_system; max_tries=100, atol=0.0, rtol=1e-12)
 H = make_edge_system(compiled, p, target_coefficients)
 
 # This certifies one path, not a complete enumeration of mechanisms.
-plan = prepare_certifier(H)
-trace = collect_hc_trace(plan, pt)
+plan = prepare_certifier(H);
+trace = collect_hc_trace(plan, pt);
 trace.status
 post = certify_posteriori(plan, pt; trace, max_depth=12)
 post.status

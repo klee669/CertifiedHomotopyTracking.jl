@@ -19,7 +19,7 @@ box.success
 box.center
 box.normal_radius
 
-arc = certified_variety_approximation(curve, pt; tangent_radius=1e-3, normal_radius=1e-3, max_boxes=5)
+arc = certified_variety_approximation(curve, pt; tangent_radius=1e-3, normal_radius=1e-3, max_boxes=5);
 length(arc.boxes)
 first(arc.boxes)
 
@@ -27,7 +27,7 @@ first(arc.boxes)
 sphere = variety_system([x^2 + y^2 + z^2 - 1], [x, y, z])
 p = [1, 0, 0]
 jacobian_system(sphere, p)
-patch = certified_variety_approximation(sphere, p; tangent_radius=1e-3, normal_radius=1e-3, max_boxes=7)
+patch = certified_variety_approximation(sphere, p; tangent_radius=1e-3, normal_radius=1e-3, max_boxes=7);
 length(patch.boxes)
 patch.rejected
 

@@ -3,9 +3,9 @@ using CertifiedHomotopyTracking
 @variables x y t
 H = compile_homotopy([x^2 - 1 - t, y + x], [x, y], t)
 pt = [1, -1]
-plan = prepare_certifier(H; precision=128)
+plan = prepare_certifier(H; precision=128);
 
-trace = collect_hc_trace(plan, pt)
+trace = collect_hc_trace(plan, pt);
 trace.success
 length(trace.trace)
 first(trace.trace)
