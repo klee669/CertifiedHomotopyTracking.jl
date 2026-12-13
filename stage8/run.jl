@@ -75,9 +75,23 @@ function runroot(plan,tag,id,x,warm)
             flush(stdout)
         end
     end
-    open(stem*".partial","w") do f
+    # The interrupted GL6 batch has one complete pair and only half of round 2.
+    # Keep the first pair verbatim. Round 2 needs a shared fresh HC trace.
+    resume = tag == "gl6" && id == 30 && haskey(ENV, "GL6_PREFIX")
+    prior = resume ? readlines(ENV["GL6_PREFIX"]) : String[]
+    if resume
+        @assert rounds == 2 && length(prior) == 4 && prior[1] == replace(header," "=>"\t")
+        @assert startswith(prior[2],"gl6\t30\t1\t1\tpackage\tlazy\t")
+        @assert startswith(prior[3],"gl6\t30\t1\t2\tpackage\teager\t")
+    end
+    pending = stem * (resume ? ".resuming" : ".partial")
+    open(pending,"w") do f
         println(f,replace(header," "=>"\t"))
-        for rep=1:rounds
+        if resume
+            println(f,prior[2])
+            println(f,prior[3])
+        end
+        for rep=(resume ? 2 : 1):rounds
             GC.gc()
             h=makehc(plan,x,tag,id)
             tr=h.value
@@ -92,6 +106,9 @@ function runroot(plan,tag,id,x,warm)
                 isnothing(endpoint) || @assert all(isequal.(r.endpoint_region,endpoint))
                 endpoint=r.endpoint_region
                 digest=bytes2hex(sha256(w.value))
+                if resume
+                    @assert digest == last(split(prior[p === :lazy ? 2 : 3],'\t'))
+                end
                 file=stem*"-$p-$digest.wit"
                 if !isfile(file)
                     write(file,w.value)
@@ -110,7 +127,7 @@ function runroot(plan,tag,id,x,warm)
             end
         end
     end
-    mv(stem*".partial",stem*".tsv")
+    mv(pending,stem*".tsv")
 end
 function run_system(spec)
     fields=split(spec,':')

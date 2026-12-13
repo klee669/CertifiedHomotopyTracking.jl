@@ -1,0 +1,75 @@
+name: Stage 8 remaining posteriori start pairs
+on:
+  push:
+    branches: [codex/rouche-stage8-resume-post-dec13]
+permissions:
+  contents: read
+  actions: read
+env:
+  JULIA_PKG_PRECOMPILE_AUTO: '0'
+  JULIA_NUM_PRECOMPILE_TASKS: '2'
+  ROUNDS: '2'
+  JULIA_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 335
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - {id: g6last, spec: 'gl6:30:100'}
+          - {id: g11last, spec: 'gl11:301:400'}
+          - {id: g26a, spec: 'gl26:1:25'}
+          - {id: g26b, spec: 'gl26:26:50'}
+          - {id: g26c, spec: 'gl26:51:75'}
+          - {id: g26d, spec: 'gl26:76:100'}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        if: matrix.id == 'g6last'
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49019345018
+          name: tubes-gl100
+          path: saved
+      - name: Check archived GL6 pair
+        if: matrix.id == 'g6last'
+        run: |
+          echo '5b19ce76c6b4e401e8c8dcc331a7aa6138f902fa83164fe906a46a854b67b09f  saved/gl6-30.partial' | sha256sum --check
+          echo "GL6_PREFIX=$PWD/saved/gl6-30.partial" >> "$GITHUB_ENV"
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12.6'
+      - uses: julia-actions/cache@v2
+        with:
+          delete-old-caches: 'false'
+      - name: Prepare environment
+        shell: bash
+        run: |
+          mkdir -p stage8/raw/linux
+          git rev-parse HEAD > stage8/raw/linux/revision
+          lscpu > stage8/raw/linux/cpu.txt
+          for attempt in 1 2 3; do
+            if [ "$attempt" = 2 ]; then export JULIA_PKG_SERVER=https://us-east.pkg.julialang.org; fi
+            if [ "$attempt" = 3 ]; then export JULIA_PKG_SERVER=https://us-west.pkg.julialang.org; fi
+            if julia --project=. -e 'using Pkg; Pkg.instantiate(;allow_autoprecomp=false); import CertifiedHomotopyTracking as CH; @assert isdefined(CH,:TubePlan)' 2>&1 | tee -a stage8/raw/linux/preparation.log; then
+              exit 0
+            fi
+            sleep $((attempt*10))
+          done
+          exit 1
+      - name: Generate only missing pairs and verify archived-format proofs
+        timeout-minutes: 305
+        run: python3 -u stage8/batch.py "${{ matrix.spec }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tubes-${{ matrix.id }}
+          path: stage8/raw/linux/
+          retention-days: 14
+          if-no-files-found: error
