@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [p3p, five, alt]
+        suite: [paths, counts]
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     steps:
@@ -35,7 +35,9 @@ jobs:
           lscpu > out/cpu
           python3 -c 'import os; print("CORE="+str(min(os.sched_getaffinity(0))))' >> "$GITHUB_ENV"
           echo "PRIOR_DIRECT=$GITHUB_WORKSPACE/prior_direct" >> "$GITHUB_ENV"
-          for i in 1 2; do
+          # GAP 0.17.2 uses a moving "latest" URL. Fetch the same tarball from its exact tag.
+          julia --project=. -e 'using Pkg; Pkg.Artifacts.download_artifact(Base.SHA1("85ac41f54aedd09fb370d977dd6ee3309684056d"), "https://github.com/bh11/crisp/releases/download/CrISP-1.4.8/crisp-1.4.8.tar.bz2", "3360e17c1611a2ab1654d982aade5566a1c048c795675e321cbf15d06248d569")'
+          for i in 1 2 3; do
             if [ "$i" = 2 ]; then export JULIA_PKG_SERVER=https://us-east.pkg.julialang.org; fi
             if [ "$i" = 3 ]; then export JULIA_PKG_SERVER=https://us-west.pkg.julialang.org; fi
             if julia --project=. -e 'using Pkg; Pkg.instantiate(;allow_autoprecomp=false); using CertifiedHomotopyTracking; @assert isdefined(Main,:CircuitInput)' 2>&1 | tee -a out/setup.log; then exit 0; fi
@@ -46,9 +48,8 @@ jobs:
         shell: bash
         run: |
           case "${{ matrix.suite }}" in
-            p3p) files=(walkthrough/vision/p3p.jl) ;;
-            five) files=(walkthrough/vision/five_point.jl) ;;
-            alt) files=(walkthrough/mechanisms/alt.jl) ;;
+            paths) files=(walkthrough/tracking/*.jl walkthrough/varieties/*.jl) ;;
+            counts) files=(walkthrough/complexity/*.jl) ;;
           esac
           timeout -s TERM -k 30 28m taskset -c "$CORE" julia --project=. --startup-file=no -t1 pair/walk.jl "${files[@]}" 2>&1 | tee out/log
       - uses: actions/upload-artifact@v4

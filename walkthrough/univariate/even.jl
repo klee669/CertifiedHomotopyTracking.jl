@@ -13,7 +13,8 @@ compiled = compile_edge_homotopy(F, [x], c)
 
 # Get approximate starting roots at the chosen coefficients. CHT isolates them.
 fiber = posteriori_hc_system(prepare_posteriori_tracker(compiled))
-numerical = HC.solve(fiber; target_parameters=ComplexF64.(bp), start_system=:total_degree, seed=UInt32(42), show_progress=false)
+numerical = HC.solve(fiber; target_parameters=ComplexF64.(bp),
+                     start_system=:total_degree, seed=UInt32(42), show_progress=false)
 starts = HC.solutions(numerical)
 length(starts)
 first(starts)

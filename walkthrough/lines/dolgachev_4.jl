@@ -5,7 +5,8 @@ import HomotopyContinuation as HC
 @variables a_1 a_2 b_1 b_2 c_1 c_2 d_1 d_2 alpha
 f = [a_1^3+b_1^3+c_1^3+6*alpha*b_1*c_1*d_1+d_1^3,
     3*a_1^2*a_2+3*b_1^2*b_2+3*c_1^2*c_2+6*alpha*b_2*c_1*d_1+6*alpha*b_1*c_2*d_1+6*alpha*b_1*c_1*d_2+3*d_1^2*d_2,
-     3*a_1*a_2^2+3*b_1*b_2^2+3*c_1*c_2^2+6*alpha*b_2*c_2*d_1+6*alpha*b_2*c_1*d_2+6*alpha*b_1*c_2*d_2+3*d_1*d_2^2,
+     3*a_1*a_2^2 + 3*b_1*b_2^2 + 3*c_1*c_2^2 + 6*alpha*b_2*c_2*d_1 + 6*alpha*b_2*c_1*d_2 +
+     6*alpha*b_1*c_2*d_2 + 3*d_1*d_2^2,
      a_2^3+b_2^3+c_2^3+6*alpha*b_2*c_2*d_2+d_2^3,
 
     .111589*a_1+1.48565*a_2+2.523357*b_1-1.646118*b_2+.30993*c_1+.36067*c_2+.0452546*d_1+.429238*d_2+.0146597,
@@ -19,7 +20,8 @@ compiled = compile_edge_homotopy(f, x_vars, [alpha])
 # Obtain the starting lines from the same equations in the same variable order.
 bp = [0]
 fiber = posteriori_hc_system(prepare_posteriori_tracker(compiled))
-numerical = HC.solve(fiber; target_parameters=ComplexF64.(bp), start_system=:total_degree, seed=UInt32(42), show_progress=false)
+numerical = HC.solve(fiber; target_parameters=ComplexF64.(bp),
+                     start_system=:total_degree, seed=UInt32(42), show_progress=false)
 starts = HC.solutions(numerical; only_nonsingular=true)
 length(starts)
 first(starts)
