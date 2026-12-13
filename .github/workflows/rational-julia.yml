@@ -1,0 +1,69 @@
+name: Julia rational paths and matched polynomial control
+on:
+  push:
+    branches: [codex/cht-rational-pair-dec13]
+permissions:
+  contents: read
+env:
+  JULIA_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  JULIA_PKG_PRECOMPILE_AUTO: '0'
+  JULIA_NUM_PRECOMPILE_TASKS: '2'
+jobs:
+  paired:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - {id: rat13, kind: rational, ns: '1 2 3'}
+          - {id: rat45, kind: rational, ns: '4 5'}
+          - {id: poly13, kind: poly, ns: '1 2 3'}
+          - {id: poly45, kind: poly, ns: '4 5'}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12.6'
+      - uses: julia-actions/cache@v2
+        with:
+          delete-old-caches: 'false'
+      - name: Prepare single-core run
+        shell: bash
+        run: |
+          mkdir out
+          git rev-parse HEAD > out/revision
+          lscpu > out/cpu
+          python3 -c 'import os; print("CORE="+str(min(os.sched_getaffinity(0))))' >> "$GITHUB_ENV"
+          mkdir "$RUNNER_TEMP/prior"
+          cp -R src "$RUNNER_TEMP/prior/"
+          (cd "$RUNNER_TEMP/prior" && git apply -R "$GITHUB_WORKSPACE/pair/circuit.patch")
+          echo "BEFORE=$RUNNER_TEMP/prior" >> "$GITHUB_ENV"
+          for i in 1 2 3; do
+            if [ "$i" = 2 ]; then export JULIA_PKG_SERVER=https://us-east.pkg.julialang.org; fi
+            if [ "$i" = 3 ]; then export JULIA_PKG_SERVER=https://us-west.pkg.julialang.org; fi
+            if julia --project=. -e 'using Pkg; Pkg.instantiate(;allow_autoprecomp=false); using CertifiedHomotopyTracking; @assert isdefined(Main,:CircuitInput)' 2>&1 | tee -a out/setup.log; then exit 0; fi
+            sleep 5
+          done
+          exit 1
+      - name: Paired timings
+        shell: bash
+        run: |
+          taskset -c "$CORE" julia --project=. --startup-file=no --heap-size-hint=6G -t1 pair/${{ matrix.kind }}.jl ${{ matrix.ns }} 2>&1 | tee out/log
+          test -s out/times.tsv
+          test ! -s out/failure.txt
+      - name: Test circuit entry point
+        if: always() && matrix.id == 'rat13'
+        shell: bash
+        run: julia --project=. -e 'using CertifiedHomotopyTracking,Test; include("test/rational_circuit.jl")' 2>&1 | tee out/test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pair-${{ matrix.id }}
+          path: out/
+          retention-days: 14
+          if-no-files-found: error

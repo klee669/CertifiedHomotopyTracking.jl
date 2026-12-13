@@ -1,0 +1,363 @@
+--- a/src/CertifiedHomotopyTracking.jl
++++ b/src/CertifiedHomotopyTracking.jl
+@@ -62,6 +62,8 @@
+ include("posteriori/projective.jl")
+ include("posteriori/certificates/format.jl")
+ include("posteriori/certificates/verify.jl")
++include("posteriori/circuits/jet.jl")
++include("posteriori/circuits/path.jl")
+ include("precompile.jl")
+ 
+ end # module
+--- a/src/polynomial/input.jl
++++ b/src/polynomial/input.jl
+@@ -104,7 +104,9 @@
+     return PolynomialInput(SpecializedHomotopy(compiled, CC))
+ end
+ 
+-function _polynomial_constants(source, CC)
++_polynomial_constants(source, CC) = _expression_constants(source, CC, Val(:polynomial))
++
++function _expression_constants(source, CC, ::Val{kind}) where kind
+     substitutions = Dict{Num,Num}()
+     function check(expr)
+         x = Symbolics.unwrap(expr)
+@@ -125,14 +127,14 @@
+         args = Symbolics.arguments(x)
+         if op === (^)
+             exponent = _symbolic_const_value(Num(args[2]))
+-            exponent isa Integer && exponent >= 0 ||
+-                throw(ArgumentError("expected a nonnegative integer exponent"))
++            exponent isa Integer && (kind === :circuit || exponent >= 0) ||
++                throw(ArgumentError("invalid exponent for $kind input"))
+         elseif op === (/)
+             divisor = _symbolic_const_value(Num(args[2]))
+-            divisor !== nothing && !iszero(divisor) ||
++            (isnothing(divisor) ? kind === :circuit : !iszero(divisor)) ||
+                 throw(ArgumentError("expected division by a nonzero scalar"))
+-        elseif !(op in (+, -, *))
+-            throw(ArgumentError("unsupported polynomial operation: $op"))
++        elseif !(op in (+, -, *)) && !(kind === :circuit && op === inv)
++            throw(ArgumentError("unsupported $kind operation: $op"))
+         end
+         foreach(check, args)
+     end
+--- a/src/posteriori/tubes/plan.jl
++++ b/src/posteriori/tubes/plan.jl
+@@ -1,5 +1,7 @@
+ export TubePlan
+ 
++abstract type _AbstractTubePlan{N} end
++
+ """
+     TubePlan(input::PolynomialInput; optimize_nodes=true)
+ 
+@@ -8,7 +10,7 @@
+ to `certify_posteriori` or `certify_projective_posteriori`. Treat the plan
+ as read-only. Construct a new one if the input or precision changes.
+ """
+-struct TubePlan{N,I}
++struct TubePlan{N,I} <: _AbstractTubePlan{N}
+     input::I
+     node_system::SpecializedHomotopy
+     ring::Nemo.AcbPolyRing
+--- a/src/posteriori/tubes/candidate.jl
++++ b/src/posteriori/tubes/candidate.jl
+@@ -24,7 +24,7 @@
+     return _tube_inverse(J, sys.CC)
+ end
+ 
+-function _quadratic_inverse(plan::TubePlan{N}, p, T, a, b) where N
++function _quadratic_inverse(plan::_AbstractTubePlan{N}, p, T, a, b) where N
+     v, P = plan.v, plan.ring
+     mid = plan.input.system.CC(1//2)
+     M = _tube_inverse_sample(plan, p, T, mid)
+@@ -126,7 +126,7 @@
+     return (;ok=false, g=3, k=length(work.columns), a, b, inside, p, fl, r=Float64[])
+ end
+ 
+-function _check_tube_nodes(plan::TubePlan{N}, a, b, inside) where N
++function _check_tube_nodes(plan::_AbstractTubePlan{N}, a, b, inside) where N
+     a.t < b.t || throw(ArgumentError("expected increasing endpoint times"))
+     for node in (a,b)
+         length(node.v) == N || throw(ArgumentError("missing endpoint tangent"))
+--- a/src/posteriori/tubes/validation.jl
++++ b/src/posteriori/tubes/validation.jl
+@@ -28,7 +28,7 @@
+     return all(i -> isfinite(z[i]) && _tube_up(z[i]/rr[i]) < 1, 1:N)
+ end
+ 
+-function _tube_floors(plan::TubePlan{N}, p, a, b, inside) where N
++function _tube_floors(plan::_AbstractTubePlan{N}, p, a, b, inside) where N
+     C, R = plan.input.system.CC, plan.input.system.RR
+     floors = zeros(N)
+     for node in Iterators.flatten(((a,), inside, (b,)))
+--- a/src/posteriori/nodes.jl
++++ b/src/posteriori/nodes.jl
+@@ -21,7 +21,7 @@
+     return ok ? (; y, r, inverse) : nothing
+ end
+ 
+-function _tube_node(plan::TubePlan{N}, time::Rational{BigInt}, x) where N
++function _tube_node(plan::_AbstractTubePlan{N}, time::Rational{BigInt}, x) where N
+     sys = plan.node_system
+     t = _tube_time(sys.CC, time)
+     point = _refine_tube_point(sys, x, t)
+@@ -37,7 +37,7 @@
+     return CertifiedTraceNode{typeof(time)}(time, point.y, Float64(point.r), point.inverse, v)
+ end
+ 
+-function _tube_mesh(plan::TubePlan{N}, trace) where N
++function _tube_mesh(plan::_AbstractTubePlan{N}, trace) where N
+     sys = plan.input.system
+     time_map = _posteriori_default_time_map(sys.source)
+     points = _prepare_trace_points(sys, trace.trace; time_map)
+--- a/src/posteriori/coarsen.jl
++++ b/src/posteriori/coarsen.jl
+@@ -41,7 +41,7 @@
+     return k > i+1 && target-times[k-1] <= times[k]-target ? k-1 : k
+ end
+ 
+-function coarsen_nodes(plan::TubePlan, start, mesh, history; max_depth, include_interior)
++function coarsen_nodes(plan::_AbstractTubePlan, start, mesh, history; max_depth, include_interior)
+     times = mesh.times
+     first(times) == 0 && last(times) == 1 || return :incomplete_trace
+     a = _boundary_node!(plan, mesh, 1)
+--- a/src/posteriori/path.jl
++++ b/src/posteriori/path.jl
+@@ -31,7 +31,7 @@
+     policy in (:eager, :lazy) || throw(ArgumentError("node_policy must be :eager or :lazy"))
+ end
+ 
+-function certify_from_trace(plan::TubePlan, start, trace; max_depth=8, node_policy::Symbol=:eager,
++function certify_from_trace(plan::_AbstractTubePlan, start, trace; max_depth=8, node_policy::Symbol=:eager,
+                             retry_projective=false)
+     _check_node_policy(node_policy)
+     history = _TubeHistory()
+--- /dev/null
++++ b/src/posteriori/circuits/jet.jl
+@@ -0,0 +1,90 @@
++# z = 2v-1 in [-1,1], w_j = r_j*u_j, |u_j| <= 1. Retain signed
++# f0(z) + sum f_j(z) * u_j, and bound all discarded coefficients in
++# the absolute coefficient-sum norm. No variable division is exact.
++const _CIRCUIT_ORDER = 10
++const _CircuitPoly = Nemo.AcbPolyRingElem
++struct _CircuitJet
++    center::_CircuitPoly
++    linear::Vector{_CircuitPoly}
++    error::ArbFieldElem
++end
++
++# Only a failed proof of nonvanishing is caught by the tube search.
++struct _UnresolvedInverse <: Exception end
++
++function _circuit_norm(f::_CircuitPoly, first=0)
++    s = zero(real(Nemo.coeff(f, 0)))
++    for i in first:Nemo.degree(f)
++        s += abs(Nemo.coeff(f, i))
++    end
++    return s
++end
++
++_circuit_linear(a) = sum(_circuit_norm, a.linear)
++_circuit_norm(a::_CircuitJet) = _circuit_norm(a.center) + _circuit_linear(a) + a.error
++_circuit_trunc(f) = Nemo.truncate(f, _CIRCUIT_ORDER+1)
++
++function _circuit_constant(a, c)
++    P = parent(a.center)
++    C = Nemo.base_ring(P)
++    k = c isa AcbFieldElem ? c : _coefficient_value(C, c)
++    return _CircuitJet(P(k), [P() for _ in a.linear], zero(a.error))
++end
++
++Base.one(a::_CircuitJet) = _circuit_constant(a, 1)
++Base.zero(a::_CircuitJet) = _circuit_constant(a, 0)
++Base.:-(a::_CircuitJet) = _CircuitJet(-a.center, -a.linear, a.error)
++Base.:+(a::_CircuitJet, b::_CircuitJet) =
++    _CircuitJet(a.center+b.center, a.linear+b.linear, a.error+b.error)
++Base.:-(a::_CircuitJet, b::_CircuitJet) = a + (-b)
++
++function Base.:*(a::_CircuitJet, b::_CircuitJet)
++    c = a.center*b.center
++    l = [a.center*b.linear[i] + b.center*a.linear[i] for i in eachindex(a.linear)]
++    la, lb = _circuit_linear(a), _circuit_linear(b)
++    # Quadratic products, both input errors (cross term once), then
++    # every discarded time coefficient, including the linear columns.
++    e = la*lb + a.error*(_circuit_norm(b.center)+lb+b.error) +
++        b.error*(_circuit_norm(a.center)+la)
++    e += _circuit_norm(c, _CIRCUIT_ORDER+1)
++    for f in l
++        e += _circuit_norm(f, _CIRCUIT_ORDER+1)
++    end
++    return _CircuitJet(_circuit_trunc(c), _circuit_trunc.(l), e)
++end
++
++function Base.inv(b::_CircuitJet)
++    c = Nemo.coeff(b.center, 0)
++    isfinite(c) && !Nemo.contains(c, 0) || throw(_UnresolvedInverse())
++    # Newton's formal reciprocal is just a proposal. Its full residual
++    # below pays for truncations, including any input remainder.
++    s = parent(b.center)(inv(c))
++    for _ in 1:ceil(Int, log2(_CIRCUIT_ORDER+1))
++        s = _circuit_trunc(s*(2-b.center*s))
++    end
++    ss = -(s*s)
++    q = _CircuitJet(s, [_circuit_trunc(ss*f) for f in b.linear], zero(b.error))
++    delta = _circuit_norm(one(b) - b*q)
++    isfinite(delta) && delta < 1 || throw(_UnresolvedInverse())
++    # b^(-1) = q * sum_{k>=0} (1-b*q)^k in the same norm.
++    return _CircuitJet(q.center, q.linear, _circuit_norm(q)*delta/(1-delta))
++end
++
++Base.:/(a::_CircuitJet, b::_CircuitJet) = a * inv(b)
++for op in (:+, :-, :*, :/)
++    @eval begin
++        Base.$op(a::_CircuitJet, b::Union{Number,AcbFieldElem}) =
++            Base.$op(a, _circuit_constant(a,b))
++        Base.$op(a::Union{Number,AcbFieldElem}, b::_CircuitJet) =
++            Base.$op(_circuit_constant(b,a), b)
++    end
++end
++
++function Base.:^(a::_CircuitJet, n::Integer)
++    n < 0 && return inv(a)^(-big(n))
++    iszero(n) && return one(a)
++    n == 1 && return a
++    half = a^(n >> 1)
++    return isodd(n) ? half*half*a : half*half
++end
++Base.literal_pow(::typeof(^), a::_CircuitJet, ::Val{n}) where n = a^n
+--- /dev/null
++++ b/src/posteriori/circuits/path.jl
+@@ -0,0 +1,131 @@
++export CircuitInput
++
++"""
++    CircuitInput(sys::SpecializedHomotopy)
++    CircuitInput(compiled::CompiledHomotopy, CC::AcbField)
++
++Opt in to affine rational circuit certification. The domain is that of
++the compiled circuit: a pole removed before compilation cannot be detected.
++Use PolynomialInput for polynomial tubes and v1 certificate export.
++"""
++struct CircuitInput{N}
++    system::SpecializedHomotopy
++    function CircuitInput(sys::SpecializedHomotopy)
++        src = sys.source
++        !isnothing(src) && src.kind in (:direct, :edge) ||
++            throw(ArgumentError("expected direct or edge homotopy metadata"))
++        (sys.projective_coordinates || src.projective) &&
++            throw(ArgumentError("rational circuits require affine coordinates"))
++        n = sys.compiled.n_vars
++        n > 0 && length(src.variables) == n == length(src.equations) ||
++            throw(DimensionMismatch("a nonempty square system is required"))
++        _check_polynomial_specialization(sys, src)
++        constants = _expression_constants(src, sys.CC, Val(:circuit))
++        new{n}(_polynomial_specialization(sys, constants))
++    end
++end
++
++function CircuitInput(cp::CompiledHomotopy, C::AcbField)
++    !isnothing(cp.source) && cp.source.kind === :direct ||
++        throw(ArgumentError("specialize parameter homotopies with make_edge_system first"))
++    return CircuitInput(SpecializedHomotopy(cp, C))
++end
++
++posteriori_hc_homotopy(input::CircuitInput) =
++    posteriori_hc_homotopy(prepare_posteriori_tracker(input.system))
++
++struct _CircuitPlan{N} <: _AbstractTubePlan{N}
++    input::CircuitInput{N}
++    node_system::SpecializedHomotopy
++    ring::Nemo.AcbPolyRing
++    v::_CircuitPoly
++end
++
++# The original p, T and A use v in [0,1]. Change basis to z in [-1,1]
++# before taking absolute coefficient sums, not before building the curve.
++function _circuit_basis(f, half)
++    value = zero(parent(f))
++    for i in Nemo.degree(f):-1:0
++        value = value*half + Nemo.coeff(f, i)
++    end
++    return value
++end
++
++function _circuit_image(sys, p, T, A, r)
++    n = length(p)
++    P, C, R = parent(T), sys.CC, sys.RR
++    u = [_CircuitJet(P(), [P(i == j ? C(r[i]) : C(0)) for j in 1:n], R(0))
++         for i in 1:n]
++    lift(q) = _CircuitJet(q, [P() for _ in 1:n], R(0))
++    x = [lift(p[i])+u[i] for i in 1:n]
++    try
++        H = evaluate_H(sys, x, lift(T))
++        length(H) == n || throw(DimensionMismatch("wrong equation count"))
++        return [_circuit_norm(u[i] - sum(lift(A[i,j])*H[j] for j in 1:n)) for i in 1:n]
++    catch err
++        err isa _UnresolvedInverse || rethrow()
++        return nothing
++    end
++end
++
++# Only strict Arb comparisons can accept. Rounded Float64 updates merely
++# propose the next polydisk; every change rechecks every division gate.
++function _circuit_radius(sys, p, T, A, floors)
++    r = 1.0001 .* floors
++    for _ in 1:32
++        all(i -> 0 <= floors[i] < r[i] < Inf, eachindex(r)) || return nothing
++        bounds = _circuit_image(sys, p, T, A, r)
++        isnothing(bounds) && return nothing
++        all(isfinite, bounds) || return nothing
++        if all(i -> bounds[i] < sys.RR(r[i]), eachindex(r))
++            return (; r, bounds)
++        end
++        r = max.(r, _tube_up.(bounds) ./ 0.999)
++    end
++    return nothing
++end
++
++function tube_candidate(plan::_CircuitPlan, a, b, inside=())
++    _check_tube_nodes(plan, a, b, inside)
++    p, T = _tube_curve(plan, a, b)
++    fl = _tube_floors(plan, p, a, b, inside)
++    half = (1 + plan.v)*plan.input.system.CC(1//2)
++    centered(q) = _circuit_basis(q, half)
++    curve, time = centered.(p), centered(T)
++    Q = _quadratic_inverse(plan, p, T, a, b)
++    g = 2
++    if !isnothing(Q)
++        for degree in 2:3
++            g = degree
++            A = g == 2 ? Q : _cubic_inverse(plan, p, T, Q)
++            isnothing(A) && break
++            proof = _circuit_radius(plan.input.system, curve, time, centered.(A), fl)
++            if !isnothing(proof)
++                return (; ok=true, a, b, inside, p, fl, g, proof.r, proof.bounds)
++            end
++        end
++    end
++    return (; ok=false, a, b, inside, p, fl, g, r=Float64[])
++end
++
++"""
++    certify_posteriori(input::CircuitInput, start; trace=nothing,
++                       max_depth=8, node_policy=:eager)
++
++Use the original affine circuit on each Hermite tube, with signed constant
++and linear transverse terms and an absolute series-tail bound. Retain the
++same starting-box, link and subdivision tests as polynomial certification.
++"""
++function certify_posteriori(input::CircuitInput{N}, start; trace=nothing, max_depth::Integer=8,
++                            node_policy::Symbol=:eager) where N
++    _check_node_policy(node_policy)
++    max_depth >= 0 || throw(ArgumentError("max_depth must be nonnegative"))
++    length(start) == N || throw(DimensionMismatch("wrong start dimension"))
++    C = input.system.CC
++    P, v = Nemo.polynomial_ring(C, "v"; cached=false)
++    plan = _CircuitPlan(input, input.system, P, v)
++    x = [_coefficient_value(C, z) for z in start]
++    tr = isnothing(trace) ? _tube_hc_trace(plan, x) : trace
++    result = certify_from_trace(plan, x, tr; max_depth, node_policy)
++    return PosterioriPathResult(merge(result.data, (; method=:rouche_circuit)))
++end

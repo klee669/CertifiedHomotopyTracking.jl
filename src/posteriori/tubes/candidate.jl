@@ -24,7 +24,7 @@ function _tube_inverse_sample(plan, p, T, v)
     return _tube_inverse(J, sys.CC)
 end
 
-function _quadratic_inverse(plan::TubePlan{N}, p, T, a, b) where N
+function _quadratic_inverse(plan::_AbstractTubePlan{N}, p, T, a, b) where N
     v, P = plan.v, plan.ring
     mid = plan.input.system.CC(1//2)
     M = _tube_inverse_sample(plan, p, T, mid)
@@ -126,7 +126,7 @@ function tube_candidate(plan::TubePlan{N}, a, b, inside=()) where N
     return (;ok=false, g=3, k=length(work.columns), a, b, inside, p, fl, r=Float64[])
 end
 
-function _check_tube_nodes(plan::TubePlan{N}, a, b, inside) where N
+function _check_tube_nodes(plan::_AbstractTubePlan{N}, a, b, inside) where N
     a.t < b.t || throw(ArgumentError("expected increasing endpoint times"))
     for node in (a,b)
         length(node.v) == N || throw(ArgumentError("missing endpoint tangent"))

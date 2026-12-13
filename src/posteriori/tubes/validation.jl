@@ -28,7 +28,7 @@ function validate_radius(bound::_FullTubeBound{N}, floors, r) where N
     return all(i -> isfinite(z[i]) && _tube_up(z[i]/rr[i]) < 1, 1:N)
 end
 
-function _tube_floors(plan::TubePlan{N}, p, a, b, inside) where N
+function _tube_floors(plan::_AbstractTubePlan{N}, p, a, b, inside) where N
     C, R = plan.input.system.CC, plan.input.system.RR
     floors = zeros(N)
     for node in Iterators.flatten(((a,), inside, (b,)))

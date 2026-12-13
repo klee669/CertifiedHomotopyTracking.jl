@@ -21,7 +21,7 @@ function _refine_tube_point(sys, x, t; compact=true)
     return ok ? (; y, r, inverse) : nothing
 end
 
-function _tube_node(plan::TubePlan{N}, time::Rational{BigInt}, x) where N
+function _tube_node(plan::_AbstractTubePlan{N}, time::Rational{BigInt}, x) where N
     sys = plan.node_system
     t = _tube_time(sys.CC, time)
     point = _refine_tube_point(sys, x, t)
@@ -37,7 +37,7 @@ function _tube_node(plan::TubePlan{N}, time::Rational{BigInt}, x) where N
     return CertifiedTraceNode{typeof(time)}(time, point.y, Float64(point.r), point.inverse, v)
 end
 
-function _tube_mesh(plan::TubePlan{N}, trace) where N
+function _tube_mesh(plan::_AbstractTubePlan{N}, trace) where N
     sys = plan.input.system
     time_map = _posteriori_default_time_map(sys.source)
     points = _prepare_trace_points(sys, trace.trace; time_map)

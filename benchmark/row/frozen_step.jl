@@ -59,8 +59,9 @@ function Base.:*(a::Tail4,b::Tail4)
     end
     Tail4(out,a.d)
 end
+include("rational.jl")
 function binary_power(a::Tail4,n::Integer)
-    n < 0 && throw(DomainError(n,"negative exponent"))
+    n < 0 && return binary_power(inv(a),-big(n))
     n == 0 && return one(a)
     n == 1 && return a
     # Preserve the interval tail at every product. A shorter multiplication

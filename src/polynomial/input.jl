@@ -104,7 +104,9 @@ function PolynomialInput(compiled::CompiledHomotopy, CC::AcbField)
     return PolynomialInput(SpecializedHomotopy(compiled, CC))
 end
 
-function _polynomial_constants(source, CC)
+_polynomial_constants(source, CC) = _expression_constants(source, CC, Val(:polynomial))
+
+function _expression_constants(source, CC, ::Val{kind}) where kind
     substitutions = Dict{Num,Num}()
     function check(expr)
         x = Symbolics.unwrap(expr)
@@ -125,14 +127,14 @@ function _polynomial_constants(source, CC)
         args = Symbolics.arguments(x)
         if op === (^)
             exponent = _symbolic_const_value(Num(args[2]))
-            exponent isa Integer && exponent >= 0 ||
-                throw(ArgumentError("expected a nonnegative integer exponent"))
+            exponent isa Integer && (kind === :circuit || exponent >= 0) ||
+                throw(ArgumentError("invalid exponent for $kind input"))
         elseif op === (/)
             divisor = _symbolic_const_value(Num(args[2]))
-            divisor !== nothing && !iszero(divisor) ||
+            (isnothing(divisor) ? kind === :circuit : !iszero(divisor)) ||
                 throw(ArgumentError("expected division by a nonzero scalar"))
-        elseif !(op in (+, -, *))
-            throw(ArgumentError("unsupported polynomial operation: $op"))
+        elseif !(op in (+, -, *)) && !(kind === :circuit && op === inv)
+            throw(ArgumentError("unsupported $kind operation: $op"))
         end
         foreach(check, args)
     end

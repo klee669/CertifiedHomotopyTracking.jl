@@ -59,8 +59,11 @@ include("posteriori/nodes.jl")
 include("posteriori/tubes/candidate.jl")
 include("posteriori/coarsen.jl")
 include("posteriori/path.jl")
+include("posteriori/projective.jl")
 include("posteriori/certificates/format.jl")
 include("posteriori/certificates/verify.jl")
+include("posteriori/circuits/jet.jl")
+include("posteriori/circuits/path.jl")
 include("precompile.jl")
 
 end # module

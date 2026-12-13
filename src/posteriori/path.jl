@@ -1,8 +1,10 @@
 # A partial chain is useful for diagnostics, but has no certified endpoint.
-function _tube_path_result(plan, trace, nodes, history, status, node_policy)
+function _tube_path_result(plan, trace, nodes, history, status, node_policy;
+                           projective=false)
     attempts = history.attempts
     tubes = filter(e -> e.ok, attempts)
-    links = [tubes[i].b === tubes[i+1].a for i in 1:length(tubes)-1]
+    links = [projective ? _projective_link(tubes[i], tubes[i+1]) :
+             tubes[i].b === tubes[i+1].a for i in 1:length(tubes)-1]
     if status === :success
         connected = !isempty(tubes) && first(tubes).a === first(nodes) &&
                     last(tubes).b === last(nodes) && first(nodes).t == 0 &&
@@ -17,18 +19,20 @@ function _tube_path_result(plan, trace, nodes, history, status, node_policy)
               splits=history.splits, trials=length(attempts))
     failed_segments = ok ? NamedTuple[] : [(; status)]
     certified_hc_nodes = isnothing(nodes) ? 0 : count(!isnothing, nodes)
-    return PosterioriPathResult((; ok, success=ok, status, method=:rouche, endpoint,
+    data = (; ok, success=ok, status, method=:rouche, certification_chart=:affine, endpoint,
         node_policy, certified_hc_nodes,
         endpoint_region, tubes, links, attempts, counts, failed_segments,
         original_segments=max(0,length(trace.trace)-1), total_boxes=length(tubes),
-        max_depth=history.depth, hc_trace=trace))
+        max_depth=history.depth, hc_trace=trace)
+    return PosterioriPathResult(projective ? _projective_result(data) : data)
 end
 
 function _check_node_policy(policy)
     policy in (:eager, :lazy) || throw(ArgumentError("node_policy must be :eager or :lazy"))
 end
 
-function certify_from_trace(plan::TubePlan, start, trace; max_depth=8, node_policy::Symbol=:eager)
+function certify_from_trace(plan::_AbstractTubePlan, start, trace; max_depth=8, node_policy::Symbol=:eager,
+                            retry_projective=false)
     _check_node_policy(node_policy)
     history = _TubeHistory()
     nodes = nothing
@@ -43,7 +47,11 @@ function certify_from_trace(plan::TubePlan, start, trace; max_depth=8, node_poli
         status = eager && !_certify_all_nodes!(plan, mesh) ? :node_refinement_failed :
                  coarsen_nodes(plan, start, mesh, history; max_depth, include_interior=eager)
     end
-    return _tube_path_result(plan, trace, nodes, history, status, node_policy)
+    affine = _tube_path_result(plan, trace, nodes, history, status, node_policy)
+    if retry_projective && status in (:max_depth, :midpoint_failed, :node_refinement_failed)
+        return _retry_projective(plan, start, trace, mesh, affine, max_depth, node_policy)
+    end
+    return affine
 end
 
 function _tube_hc_trace(plan, start)
@@ -56,7 +64,9 @@ function _tube_hc_trace(plan, start)
 end
 
 """
-    certify_posteriori(input::PolynomialInput, start; trace=nothing, max_depth=8, node_policy=:eager)
+    certify_posteriori(input::PolynomialInput, start; trace=nothing, max_depth=8,
+                       node_policy=:eager, certification_chart=:auto)
+    certify_posteriori(plan::TubePlan, start; kwargs...)
 
 Certify the path on [0,1] by coarsening certified nodes into polynomial
 tubes. Use the output of `collect_hc_trace` in its original HC time
@@ -69,6 +79,15 @@ counts distinct refined HC nodes, excluding inserted midpoints.
 Only a failed adjacent pair triggers bisection; `max_depth=0`
 disables bisection. This method does not retrack on failure.
 
+The default `certification_chart=:auto` tries affine tubes first. If node
+refinement or subdivision fails and a different chart is available, retry
+once on the same trace, still requiring a finite affine path. The returned
+`certification_chart` identifies the final attempt. After a retry, its
+`counts` exclude the first attempt; see `affine_cert.counts` for that work.
+Use `:affine` for affine v1 certificates or `:projective` to start directly
+in automatically selected charts. For a fixed chart or to permit paths
+through infinity, use [`certify_projective_posteriori`](@ref).
+
 Check `result.success` before using the endpoint. `result.tubes` and
 `result.links` describe the accepted chain, while `result.attempts` also
 includes rejections. `result.counts` records accepted and rejected
@@ -79,11 +98,18 @@ certify_posteriori(input::PolynomialInput, start; kwargs...) =
     certify_posteriori(TubePlan(input), start; kwargs...)
 
 function certify_posteriori(plan::TubePlan{N}, start; trace=nothing, max_depth::Integer=8,
-                            node_policy::Symbol=:eager) where N
+                            node_policy::Symbol=:eager, certification_chart::Symbol=:auto) where N
+    if certification_chart === :projective
+        return certify_projective_posteriori(plan, start; trace, max_depth, node_policy,
+                                             require_affine=true)
+    end
+    certification_chart in (:auto, :affine) ||
+        throw(ArgumentError("polynomial certification_chart must be :auto, :affine or :projective"))
     _check_node_policy(node_policy)
     max_depth >= 0 || throw(ArgumentError("max_depth must be nonnegative"))
     length(start) == N || throw(DimensionMismatch("wrong start dimension"))
     x = [_coefficient_value(plan.input.system.CC, z) for z in start]
     tr = isnothing(trace) ? _tube_hc_trace(plan, x) : trace
-    return certify_from_trace(plan, x, tr; max_depth, node_policy)
+    return certify_from_trace(plan, x, tr; max_depth, node_policy,
+                              retry_projective=certification_chart === :auto)
 end

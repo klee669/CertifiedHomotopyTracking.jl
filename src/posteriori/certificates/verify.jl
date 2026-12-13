@@ -58,52 +58,127 @@ function _replay_contains(sys, p, a, b, node, r)
                eachindex(p))
 end
 
-# Direct power-to-Bernstein transformation (no factorial convolution).
-function _replay_bound(f, C, R)
+# Owned by a single verification. No polynomial or scalar here escapes as a bound.
+struct _ReplayScratch
+    reversed::Nemo.AcbPolyRingElem
+    shifted::Nemo.AcbPolyRingElem
+    coefficient::AcbFieldElem
+    quotient::AcbFieldElem
+    magnitude::ArbFieldElem
+    one::AcbFieldElem
+    divisors::Dict{Int,Vector{AcbFieldElem}}
+end
+_ReplayScratch(P, C, R) = _ReplayScratch(P(), P(), C(), C(), R(), C(1),
+                                        Dict{Int,Vector{AcbFieldElem}}())
+
+function _replay_read!(x, f, k)
+    ccall((:acb_poly_get_coeff_acb, Nemo.libflint), Cvoid,
+          (Ref{AcbFieldElem}, Ref{Nemo.AcbPolyRingElem}, Int), x, f, k)
+end
+
+# With f(v) = sum a_k v^k, the coefficient of z^(n-j) in
+# sum a_k (1+z)^(n-k) is binomial(n,j) times the j-th Bernstein
+# coefficient. Reverse at the actual degree and translate by one.
+function _replay_bound(f, C, R, work=_ReplayScratch(parent(f), C, R))
     n = Nemo.degree(f)
     n < 0 && return R(0)
-    coeffs = [Nemo.coeff(f,k) for k in 0:n]
+    divisors = get!(work.divisors, n) do
+        [C(binomial(big(n), j)) for j in 0:n]
+    end
+    # Degree can decrease between successive columns; clear stale powers.
+    Nemo.zero!(work.reversed)
+    for j in 0:n
+        _replay_read!(work.coefficient, f, n-j)
+        Nemo.setcoeff!(work.reversed, j, work.coefficient)
+    end
+    ccall((:acb_poly_taylor_shift, Nemo.libflint), Cvoid,
+          (Ref{Nemo.AcbPolyRingElem}, Ref{Nemo.AcbPolyRingElem}, Ref{AcbFieldElem}, Int),
+          work.shifted, work.reversed, work.one, precision(C))
     upper = 0.0
     for j in 0:n
-        b = coeffs[1]
-        weight = C(1)
-        for k in 1:j
-            weight *= C(j-k+1)/C(n-k+1)
-            b += coeffs[k+1]*weight
-        end
-        upper = max(upper, Float64(abs(b), RoundUp))
+        _replay_read!(work.coefficient, work.shifted, n-j)
+        Nemo.div!(work.quotient, work.coefficient, divisors[j+1])
+        ccall((:acb_abs, Nemo.libflint), Cvoid,
+              (Ref{ArbFieldElem}, Ref{AcbFieldElem}, Int),
+              work.magnitude, work.quotient, precision(C))
+        upper = max(upper, Float64(work.magnitude, RoundUp))
     end
     return R(upper)
 end
 
-# Form H(p(v)+w,T(v)) in a single multivariate ring. Group by the
-# transverse powers w^beta, with the coefficient still a polynomial in v.
-# This deliberately does not read the producer's terms or selected columns.
-function _replay_score(sys, curve, r, P, ring, vars)
-    C, R = sys.CC, sys.RR
-    n = length(r)
-    v = first(vars)
-    lift(q) = sum((Nemo.coeff(q,k)*v^k for k in 0:Nemo.degree(q)); init=zero(ring))
-    x = [lift(curve.p[j])+vars[j+1] for j in 1:n]
-    H = evaluate_H(sys, x, lift(curve.T))
-    columns = Dict{NTuple{n,Int},Vector{Nemo.AcbPolyRingElem}}()
-    column(beta) = get!(() -> [P() for _ in 1:n], columns, beta)
-    # The identity term is present even if H has no matching monomial.
-    for i in 1:n
-        column(ntuple(j -> Int(i == j), n))
-        f = ring(H[i])
-        for (powers, c) in zip(Nemo.exponent_vectors(f), Nemo.coefficients(f))
-            beta = ntuple(j -> powers[j+1], n)
-            Nemo.setcoeff!(column(beta)[i], powers[1], c)
+# Use only the caller's own circuit. The first variable is time; leave the
+# spatial variables unshifted until we know the curve on the current tube.
+function _replay_equations(sys, ::Val{N}) where N
+    ring, vars = Nemo.polynomial_ring(sys.CC, ["v"; ["w$j" for j in 1:N]]; cached=false)
+    H = evaluate_H(sys, vars[2:end], vars[1])
+    return [ring(f) for f in H]
+end
+
+# For each fixed set of other exponents, substitute w + p by repeated
+# synthetic division. Successive remainders give every coefficient in w.
+function _translate_axis(coeffs::Dict{NTuple{N,Int},Nemo.AcbPolyRingElem},
+                         axis, p, P) where N
+    groups = Dict{NTuple{N,Int},Vector{Nemo.AcbPolyRingElem}}()
+    for (beta, c) in coeffs
+        key = Base.setindex(beta, 0, axis)
+        line = get!(() -> Nemo.AcbPolyRingElem[], groups, key)
+        while length(line) <= beta[axis]
+            push!(line, P())
+        end
+        line[beta[axis]+1] = c
+    end
+    translated = empty(coeffs)
+    tmp = P()
+    for (key, line) in groups
+        for start in 1:length(line)-1
+            for k in length(line)-1:-1:start
+                Nemo.mul!(tmp, p, line[k+1])
+                Nemo.add!(line[k], line[k], tmp)
+            end
+        end
+        for k in eachindex(line)
+            translated[Base.setindex(key, k-1, axis)] = line[k]
         end
     end
+    return translated
+end
+
+function _replay_columns(equations, curve, P, ::Val{N}) where N
+    columns = Dict{NTuple{N,Int},Vector{Nemo.AcbPolyRingElem}}()
+    column(beta) = get!(() -> [P() for _ in 1:N], columns, beta)
+    for i in 1:N
+        # The identity term must also be included if its H column is absent.
+        column(ntuple(j -> Int(i == j), Val(N)))
+        # All coefficients are private to this row and tube.
+        coeffs = Dict{NTuple{N,Int},Nemo.AcbPolyRingElem}()
+        f = equations[i]
+        for (powers, c) in zip(Nemo.exponent_vectors(f), Nemo.coefficients(f))
+            beta = ntuple(j -> powers[j+1], Val(N))
+            value = get!(() -> P(), coeffs, beta)
+            term = powers[1] == 0 ? P(c) : P(c) * curve.T^powers[1]
+            Nemo.add!(value, value, term)
+        end
+        for axis in 1:N
+            coeffs = _translate_axis(coeffs, axis, curve.p[axis], P)
+        end
+        for (beta, c) in coeffs
+            column(beta)[i] = c
+        end
+    end
+    return columns
+end
+
+function _replay_score(sys, curve, r, P, equations, work)
+    C, R = sys.CC, sys.RR
+    n = length(r)
+    columns = _replay_columns(equations, curve, P, Val(n))
     total = [R(0) for _ in 1:n]
     for (beta, raw) in columns
         weight = prod(r[j]^beta[j] for j in 1:n)
         for i in 1:n
             identity_term = Int(beta[i] == 1 && sum(beta) == 1)
             f = P(identity_term) - sum(curve.A[i,j]*raw[j] for j in 1:n)
-            total[i] += _replay_bound(f, C, R)*weight
+            total[i] += _replay_bound(f, C, R, work)*weight
         end
     end
     return maximum(Float64(total[i]/r[i], RoundUp) for i in 1:n)
@@ -146,7 +221,8 @@ function verify_certificate(input::PolynomialInput{N}, start, witness::_PathWitn
     anchor = [_coefficient_value(C, z) for z in start]
     all(abs.(a.x - anchor) .< R(a.radius)) || return _replay_result(:start_mismatch)
     P, v = Nemo.polynomial_ring(C, "v"; cached=false)
-    ring, vars = Nemo.polynomial_ring(C, ["v"; ["w$j" for j in 1:N]]; cached=false)
+    equations = _replay_equations(sys, Val(N))
+    work = _ReplayScratch(P, C, R)
     nodes, worst = 1, 0.0
     for (k, edge) in enumerate(witness.tubes)
         fail(status) = _replay_result(status, k-1, nodes, worst, k)
@@ -171,7 +247,7 @@ function verify_certificate(input::PolynomialInput{N}, start, witness::_PathWitn
             _replay_contains(sys, curve.p, a, b, node, r) || return fail(:containment_failed)
             previous = node.t
         end
-        q = _replay_score(sys, curve, r, P, ring, vars)
+        q = _replay_score(sys, curve, r, P, equations, work)
         worst = max(worst, q)
         isfinite(q) && q < 1 || return fail(:bound_failed)
         a = b
