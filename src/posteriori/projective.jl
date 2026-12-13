@@ -138,7 +138,7 @@ function _projective_result(data)
 end
 
 function _projective_chain!(base, start, mesh, history, chart, eager, max_depth, require_affine;
-                            charts=nothing)
+                            charts=nothing, coarsen=true)
     first(mesh.times) == 0 && last(mesh.times) == 1 || return :incomplete_trace
     all(p -> all(isfinite, p.x), mesh.points) || return :nonfinite_trace
     isnothing(charts) && (charts = _interval_charts(mesh.points, chart))
@@ -173,7 +173,7 @@ function _projective_chain!(base, start, mesh, history, chart, eager, max_depth,
         end
         eager && !_certify_all_nodes!(plan, span) && return :node_refinement_failed
         check = candidate -> _check_chart_attempt(candidate, j, require_affine)
-        status = _coarsen_span!(plan, span, history, a; max_depth, include_interior=eager, check)
+        status = _coarsen_span!(plan, span, history, a; max_depth, include_interior=eager, coarsen, check)
         status === :success || return status
         i = stop
     end
@@ -184,7 +184,7 @@ function _projective_chain!(base, start, mesh, history, chart, eager, max_depth,
     return :success
 end
 
-function _retry_projective(plan, start, trace, mesh, affine, max_depth, node_policy)
+function _retry_projective(plan, start, trace, mesh, affine, max_depth, node_policy, coarsen)
     first(mesh.times) == 0 && last(mesh.times) == 1 || return affine
     all(p -> all(isfinite, p.x), mesh.points) || return affine
     charts = _interval_charts(mesh.points, :auto)
@@ -196,7 +196,7 @@ function _retry_projective(plan, start, trace, mesh, affine, max_depth, node_pol
     retry = merge(mesh, (; nodes))
     history = _TubeHistory()
     status = _projective_chain!(plan, start, retry, history, :auto,
-                                node_policy === :eager, max_depth, true; charts)
+                                node_policy === :eager, max_depth, true; charts, coarsen)
     result = _tube_path_result(plan, trace, nodes, history, status, node_policy; projective=true)
     return PosterioriPathResult(merge(result.data, (; affine_cert=affine)))
 end
@@ -225,14 +225,14 @@ The affine v1 certificate format does not support projective paths.
 """
 function certify_projective_posteriori(input::PolynomialInput{N}, start; trace=nothing,
         projective_chart=:auto, require_affine::Bool=false,
-        max_depth::Integer=8, node_policy::Symbol=:eager) where N
+        max_depth::Integer=8, node_policy::Symbol=:eager, coarsen::Bool=true) where N
     return certify_projective_posteriori(TubePlan(input), start; trace, projective_chart,
-                                          require_affine, max_depth, node_policy)
+                                          require_affine, max_depth, node_policy, coarsen)
 end
 
 function certify_projective_posteriori(base::TubePlan{N,<:PolynomialInput}, start; trace=nothing,
         projective_chart=:auto, require_affine::Bool=false,
-        max_depth::Integer=8, node_policy::Symbol=:eager) where N
+        max_depth::Integer=8, node_policy::Symbol=:eager, coarsen::Bool=true) where N
     input = base.input
     _check_node_policy(node_policy)
     max_depth >= 0 || throw(ArgumentError("max_depth must be nonnegative"))
@@ -252,7 +252,7 @@ function certify_projective_posteriori(base::TubePlan{N,<:PolynomialInput}, star
         mesh = _tube_mesh(base, tr)
         nodes = mesh.nodes
         status = _projective_chain!(base, x, mesh, history, projective_chart,
-                                      node_policy === :eager, max_depth, require_affine)
+                                      node_policy === :eager, max_depth, require_affine; coarsen)
     end
     return _tube_path_result(base, tr, nodes, history, status, node_policy; projective=true)
 end

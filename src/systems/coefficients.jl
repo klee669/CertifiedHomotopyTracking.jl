@@ -149,4 +149,3 @@ function _coefficient_value(CCRing, coeff)
                                       _coefficient_part(CCRing, imag(coeff)))
     return CCRing(_coefficient_part(CCRing, coeff))
 end
-

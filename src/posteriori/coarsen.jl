@@ -41,21 +41,21 @@ function _nearest_future_node(times, i, h)
     return k > i+1 && target-times[k-1] <= times[k]-target ? k-1 : k
 end
 
-function coarsen_nodes(plan::_AbstractTubePlan, start, mesh, history; max_depth, include_interior)
+function coarsen_nodes(plan::_AbstractTubePlan, start, mesh, history; max_depth, include_interior, coarsen=true)
     times = mesh.times
     first(times) == 0 && last(times) == 1 || return :incomplete_trace
     a = _boundary_node!(plan, mesh, 1)
     isnothing(a) && return :node_refinement_failed
     all(abs.(a.x-start) .< plan.input.system.RR(a.radius)) || return :start_mismatch
-    return _coarsen_span!(plan, mesh, history, a; max_depth, include_interior)
+    return _coarsen_span!(plan, mesh, history, a; max_depth, include_interior, coarsen)
 end
 
 # A chart can cover only a subinterval. Keep the original path times.
-function _coarsen_span!(plan, mesh, history, a; max_depth, include_interior, check=identity)
+function _coarsen_span!(plan, mesh, history, a; max_depth, include_interior, coarsen=true, check=identity)
     times = mesh.times
     i, h = 1, Rational{BigInt}(0.1)
     while i < length(times)
-        j = _nearest_future_node(times, i, h)
+        j = coarsen ? _nearest_future_node(times, i, h) : i+1
         step = times[j]-times[i]
         b = _boundary_node!(plan, mesh, j)
         isnothing(b) && return :node_refinement_failed

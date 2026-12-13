@@ -1,0 +1,65 @@
+name: CHT path migration
+on:
+  push:
+    branches: [codex/cht-unified-dec14]
+permissions:
+  contents: read
+env:
+  JULIA_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  JULIA_PKG_PRECOMPILE_AUTO: '0'
+  JULIA_NUM_PRECOMPILE_TASKS: '2'
+jobs:
+  unified:
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [ed, tests, paired]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: a838f8a64560bb5fadd1dfb23770c997a7a3051f
+          path: prior_direct
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12.6'
+      - uses: julia-actions/cache@v2
+        with:
+          delete-old-caches: 'false'
+      - name: Prepare single-core run
+        shell: bash
+        run: |
+          mkdir out
+          git rev-parse HEAD > out/revision
+          lscpu > out/cpu
+          python3 -c 'import os; print("CORE="+str(min(os.sched_getaffinity(0))))' >> "$GITHUB_ENV"
+          echo "PRIOR_DIRECT=$GITHUB_WORKSPACE/prior_direct" >> "$GITHUB_ENV"
+          for i in 1 2; do
+            if [ "$i" = 2 ]; then export JULIA_PKG_SERVER=https://us-east.pkg.julialang.org; fi
+            if [ "$i" = 3 ]; then export JULIA_PKG_SERVER=https://us-west.pkg.julialang.org; fi
+            if julia --project=. -e 'using Pkg; Pkg.instantiate(;allow_autoprecomp=false); using CertifiedHomotopyTracking; @assert isdefined(Main,:CircuitInput)' 2>&1 | tee -a out/setup.log; then exit 0; fi
+            sleep 5
+          done
+          exit 1
+      - name: Test migration
+        shell: bash
+        run: |
+          case "${{ matrix.suite }}" in
+            ed) file=examples/irreducible_surface_optimization/surface_optimization.jl ;;
+            tests) file=test/runtests.jl ;;
+            paired) file=pair/migration.jl ;;
+          esac
+          taskset -c "$CORE" julia --project=. --startup-file=no -t1 "$file" 2>&1 | tee out/log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pair-${{ matrix.suite }}
+          path: out/
+          retention-days: 14
+          if-no-files-found: error

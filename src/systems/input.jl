@@ -197,3 +197,6 @@ end
 
 posteriori_hc_homotopy(input::CircuitInput) =
     posteriori_hc_homotopy(prepare_posteriori_tracker(input.system))
+
+CircuitInput(cp::CompiledHomotopy; precision::Integer=256) = CircuitInput(cp, AcbField(precision))
+PolynomialInput(cp::CompiledHomotopy; precision::Integer=256) = PolynomialInput(cp, AcbField(precision))

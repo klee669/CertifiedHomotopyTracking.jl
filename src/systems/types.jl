@@ -272,7 +272,7 @@ function system_with_precision(sys::SpecializedHomotopy, precision_bits::Integer
 
     CC = AcbField(precision_bits)
     patch_vector = _convert_acb_vector(CC, sys.patch_vector)
-    rebuilt = if isempty(sys.p_start)
+    rebuilt = if isempty(sys.p_start) && isempty(sys.p_const)
         SpecializedHomotopy(sys.compiled, CC; patch_vector=patch_vector, source=sys.source)
     else
         SpecializedHomotopy(

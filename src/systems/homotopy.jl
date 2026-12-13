@@ -57,7 +57,8 @@ end
 function straight_line_homotopy(F_exprs::AbstractVector{<:Union{Num, Complex{Num}}}, 
     G_exprs::AbstractVector{<:Union{Num, Complex{Num}}}, 
     x_vars::AbstractVector{Num}; 
-    CCRing=AcbField(256),
+    precision::Integer=256,
+    CCRing::AcbField=AcbField(precision),
     projective=false,
     patch_vector=nothing,
     patch_rng=nothing,

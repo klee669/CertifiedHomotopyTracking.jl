@@ -106,16 +106,21 @@ same starting-box, link and subdivision tests as polynomial certification.
 When HC stalls at an all-zero start, retry once in translated coordinates;
 an explicitly supplied trace is never changed.
 """
-function certify_posteriori(input::_GeneralCircuitInput{N}, start; trace=nothing, max_depth::Integer=8,
-                            node_policy::Symbol=:eager) where N
+certify_posteriori(input::_GeneralCircuitInput, start; kwargs...) =
+    certify_posteriori(prepare_certifier(input), start; kwargs...)
+
+function certify_posteriori(plan::_CircuitPlan{N}, start; trace=nothing, max_depth::Integer=8,
+                            node_policy::Symbol=:eager, chart::Symbol=:auto,
+                            certification_chart::Symbol=chart, coarsen::Bool=true,
+                            visualize=false, visualize_options=(;), store_boxes=false) where N
+    certification_chart in (:auto, :affine) || throw(ArgumentError("circuit paths require affine coordinates"))
     _check_node_policy(node_policy)
     max_depth >= 0 || throw(ArgumentError("max_depth must be nonnegative"))
     length(start) == N || throw(DimensionMismatch("wrong start dimension"))
-    C = input.system.CC
-    P, v = Nemo.polynomial_ring(C, "v"; cached=false)
-    plan = _CircuitPlan(input, input.system, P, v)
+    C = plan.input.system.CC
     x = [_coefficient_value(C, z) for z in start]
     tr = isnothing(trace) ? _circuit_hc_trace(plan, x) : trace
-    result = certify_from_trace(plan, x, tr; max_depth, node_policy)
-    return PosterioriPathResult(merge(result.data, (; method=:rouche_circuit)))
+    result = certify_from_trace(plan, x, tr; max_depth, node_policy, coarsen)
+    cert = PosterioriPathResult(merge(result.data, (; method=:rouche_circuit)))
+    return _post_output(plan, cert, visualize, visualize_options, store_boxes)
 end
