@@ -1,0 +1,57 @@
+name: Stage 8 independent expansion A-B
+on:
+  push:
+    branches: [codex/rouche-stage8-expansion-dec13]
+permissions:
+  contents: read
+env:
+  JULIA_PKG_PRECOMPILE_AUTO: '0'
+  JULIA_NUM_PRECOMPILE_TASKS: '2'
+  JULIA_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 80
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - {tag: gl11, args: '101 4'}
+          - {tag: gl6, args: '1 2'}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12.6'
+      - uses: julia-actions/cache@v2
+        with:
+          delete-old-caches: 'false'
+      - name: Prepare environment
+        shell: bash
+        run: |
+          mkdir -p replay
+          for attempt in 1 2 3; do
+            if julia --project=. -e 'using Pkg; Pkg.instantiate(;allow_autoprecomp=false); import CertifiedHomotopyTracking as CH; @assert isdefined(CH,:TubePlan)' 2>&1 | tee -a replay/preparation.log; then
+              exit 0
+            fi
+            sleep $((attempt*10))
+          done
+          exit 1
+      - name: Diagnose expansion, then compare complete verification
+        run: |
+          git show 654d43d:src/posteriori/certificates/verify.jl > stage8/flat_reference.jl
+          core=$(python3 -c 'import os; print(min(os.sched_getaffinity(0)))')
+          taskset -c "$core" julia --startup-file=no --project=. -t1 --heap-size-hint=6G stage8/expand.jl ${{ matrix.tag }} ${{ matrix.args }} 2>&1 | tee replay/${{ matrix.tag }}.log
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: verify-expand-${{ matrix.tag }}
+          path: replay/
+          retention-days: 14
+          if-no-files-found: error
