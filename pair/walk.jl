@@ -51,6 +51,10 @@ function inspect_outputs(sandbox, file, degree)
         end
     end
     @assert count > 0
+    if basename(file) == "trace.jl"
+        @assert sandbox.post.total_boxes < sandbox.unmerged.total_boxes
+        @assert all(CertifiedHomotopyTracking.Nemo.overlaps.(certified_region(sandbox.post), certified_region(sandbox.unmerged)))
+    end
 end
 
 function run_examples(paths)
