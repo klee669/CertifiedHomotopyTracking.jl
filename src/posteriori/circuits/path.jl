@@ -108,6 +108,29 @@ function tube_candidate(plan::_CircuitPlan, a, b, inside=())
     return (; ok=false, a, b, inside, p, fl, g, r=Float64[])
 end
 
+# At the origin HC's fallback trust radius can vanish even for x(t)=t.
+# Only the numerical proposal uses y=x+1; the original system certifies x.
+function _circuit_hc_trace(plan, start)
+    tr = _tube_hc_trace(plan, start)
+    if tr.success || !all(iszero, start) ||
+       tr.status != HomotopyContinuation.TrackerCode.terminated_step_size_too_small
+        return tr
+    end
+    tracker = prepare_posteriori_tracker(plan.input.system)
+    variable_map = _make_hc_variable_map(tracker.source)
+    mapping, vars = variable_map
+    for (src, dst) in zip(tracker.source.variables, vars)
+        mapping[src] = mapping[Symbolics.unwrap(src)] = dst - 1
+    end
+    _build_posteriori_hc_system!(tracker, variable_map)
+    shifted = collect_hc_trace(posteriori_hc_homotopy(tracker), ones(ComplexF64, length(start));
+        t_start=_posteriori_default_t_start(tracker.source),
+        t_target=_posteriori_default_t_target(tracker.source))
+    shifted.success || return tr
+    trace = [(; p.t, x=p.x .- 1) for p in shifted.trace]
+    return merge(shifted, (; trace, origin_retry=tr))
+end
+
 """
     certify_posteriori(input::CircuitInput, start; trace=nothing,
                        max_depth=8, node_policy=:eager)
@@ -115,6 +138,8 @@ end
 Use the original affine circuit on each Hermite tube, with signed constant
 and linear transverse terms and an absolute series-tail bound. Retain the
 same starting-box, link and subdivision tests as polynomial certification.
+When HC stalls at an all-zero start, retry once in translated coordinates;
+an explicitly supplied trace is never changed.
 """
 function certify_posteriori(input::CircuitInput{N}, start; trace=nothing, max_depth::Integer=8,
                             node_policy::Symbol=:eager) where N
@@ -125,7 +150,7 @@ function certify_posteriori(input::CircuitInput{N}, start; trace=nothing, max_de
     P, v = Nemo.polynomial_ring(C, "v"; cached=false)
     plan = _CircuitPlan(input, input.system, P, v)
     x = [_coefficient_value(C, z) for z in start]
-    tr = isnothing(trace) ? _tube_hc_trace(plan, x) : trace
+    tr = isnothing(trace) ? _circuit_hc_trace(plan, x) : trace
     result = certify_from_trace(plan, x, tr; max_depth, node_policy)
     return PosterioriPathResult(merge(result.data, (; method=:rouche_circuit)))
 end

@@ -59,5 +59,12 @@ end
     check_rational_paths(CH, finite, pole, coupled, curved, hit)
     check_circuit_tail(CH, C)
     @test_throws ArgumentError CircuitInput(compile_homotopy([x+sin(t)], [x], t), C)
-    @test certify_posteriori(finite, [0]).success
+    auto = certify_posteriori(finite, [0])
+    @test auto.success
+    @test first(auto.hc_trace.trace).x == ComplexF64[0]
+    @test all(auto.links) && length(auto.links) == auto.counts.accepted - 1
+    @test Nemo.contains(real(only(CH.certified_region(auto))), 1)
+    @test !certify_posteriori(pole, [0]; max_depth=1).success
+    failed = (; success=false, trace=NamedTuple[])
+    @test certify_posteriori(finite, [0]; trace=failed).status === :hc_failed
 end

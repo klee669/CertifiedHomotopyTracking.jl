@@ -219,12 +219,12 @@ function _symbolics_to_hc_expr(expr, mapping::Dict{Any,Any})
     throw(ArgumentError("cannot convert symbolic expression to HomotopyContinuation.jl expression: $expr"))
 end
 
-function _build_posteriori_hc_system!(tracker::PosterioriTracker)
+function _build_posteriori_hc_system!(tracker::PosterioriTracker, variable_map=_make_hc_variable_map(tracker.source))
     source = tracker.source
     source.projective &&
         throw(ArgumentError("posteriori HC.jl source reconstruction for projective compiled homotopies is not implemented yet."))
 
-    mapping, vars, params, consts, t_var = _make_hc_variable_map(source)
+    mapping, vars, params, consts, t_var = variable_map
     equations = [_symbolics_to_hc_expr(eq, mapping) for eq in source.equations]
 
     tracker.hc_variables_cache = vars

@@ -13,16 +13,15 @@ jobs:
   paired:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
-    strategy:
-      fail-fast: false
-      max-parallel: 4
-      matrix:
-        include:
-          - {id: check, kind: check, ns: '1 2 3 4 5'}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: 29c2e795128783ef734ec108724fc02f35de3e88
+          path: prior_direct
       - uses: julia-actions/setup-julia@v2
         with:
           version: '1.12.6'
@@ -36,10 +35,7 @@ jobs:
           git rev-parse HEAD > out/revision
           lscpu > out/cpu
           python3 -c 'import os; print("CORE="+str(min(os.sched_getaffinity(0))))' >> "$GITHUB_ENV"
-          mkdir "$RUNNER_TEMP/prior"
-          cp -R src "$RUNNER_TEMP/prior/"
-          (cd "$RUNNER_TEMP/prior" && git apply -R "$GITHUB_WORKSPACE/pair/circuit.patch")
-          echo "BEFORE=$RUNNER_TEMP/prior" >> "$GITHUB_ENV"
+          echo "PRIOR_DIRECT=$GITHUB_WORKSPACE/prior_direct" >> "$GITHUB_ENV"
           for i in 1 2 3; do
             if [ "$i" = 2 ]; then export JULIA_PKG_SERVER=https://us-east.pkg.julialang.org; fi
             if [ "$i" = 3 ]; then export JULIA_PKG_SERVER=https://us-west.pkg.julialang.org; fi
@@ -47,16 +43,21 @@ jobs:
             sleep 5
           done
           exit 1
-      - name: Paired timings
+      - name: Check automatic HC origin retry and pole rejection
         shell: bash
         run: |
-          taskset -c "$CORE" julia --project=. --startup-file=no --heap-size-hint=6G -t1 pair/${{ matrix.kind }}.jl ${{ matrix.ns }} 2>&1 | tee out/log
-          test -s out/endpoint.tsv
-          test ! -s out/failure.txt
+          taskset -c "$CORE" julia --project=. --startup-file=no -t1 -e 'using CertifiedHomotopyTracking, Test; include("test/rational_circuit.jl")' 2>&1 | tee out/test
+      - name: Polynomial direct tracking control
+        if: always() && env.CORE != ''
+        shell: bash
+        run: |
+          taskset -c "$CORE" julia --project=. --startup-file=no --heap-size-hint=6G -t1 pair/poly_direct.jl 1 2 3 4 5 2>&1 | tee out/log
+          test "$(wc -l < out/times.tsv)" -eq 541
+          test ! -e out/failure.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: pair-${{ matrix.id }}
+          name: pair-directpoly
           path: out/
           retention-days: 14
           if-no-files-found: error
