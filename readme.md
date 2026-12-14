@@ -1,6 +1,7 @@
 ![alt text](logo/transparent.png "Logo Title Text 1")
 
-[![Documentation](https://img.shields.io/badge/docs-dev-blue.svg)](https://klee669.github.io/CertifiedHomotopyTracking.jl/dev/)
+[![Stable documentation](https://img.shields.io/badge/docs-stable-blue.svg)](https://klee669.github.io/CertifiedHomotopyTracking.jl/stable/)
+[![Development documentation](https://img.shields.io/badge/docs-dev-orange.svg)](https://klee669.github.io/CertifiedHomotopyTracking.jl/dev/)
 
 **CertifiedHomotopyTracking.jl** provides interval-certified tools for tracking
 polynomial homotopy paths, certifying numerical traces a posteriori, exploring
