@@ -16,17 +16,41 @@ function _shift_prefix(plan::TubePlan{N}, p, T) where N
         end
     end
 
-    if N == 1
+    if plan.input.time_degree > 1
+        # Share T(v)^k across equations. Only cache exponents present in H;
+        # the common affine-time case below needs no dictionary.
+        if N == 1
+            times = Dict(0 => powers[1][1], 1 => T)
+            for (row,t,e,c) in plan.input.terms
+                factor = get!(times, t) do
+                    T^t
+                end
+                Nemo.setcoeff!(scalar, 0, c)
+                accumulate!(prefix, (row,e), factor, scalar)
+            end
+            return prefix, powers[1]
+        end
+        products = Dict(0 => powers[1])
+        for (row,e,t,j,c) in plan.first_shift
+            factors = get!(products, t) do
+                factor = T^t
+                [factor*q for q in powers[1]]
+            end
+            Nemo.setcoeff!(scalar, 0, c)
+            accumulate!(prefix, (row,e), factors[j+1], scalar)
+        end
+    elseif N == 1
         for (row,t,e,c) in plan.input.terms
             Nemo.setcoeff!(scalar, 0, c)
             accumulate!(prefix, (row,e), t == 0 ? powers[1][1] : T, scalar)
         end
         return prefix, powers[1]
-    end
-    timed = [T*q for q in powers[1]]
-    for (row,e,t,j,c) in plan.first_shift
-        Nemo.setcoeff!(scalar, 0, c)
-        accumulate!(prefix, (row,e), (t == 0 ? powers[1] : timed)[j+1], scalar)
+    else
+        timed = [T*q for q in powers[1]]
+        for (row,e,t,j,c) in plan.first_shift
+            Nemo.setcoeff!(scalar, 0, c)
+            accumulate!(prefix, (row,e), (t == 0 ? powers[1] : timed)[j+1], scalar)
+        end
     end
     for axis in 2:N-1
         next = empty(prefix)

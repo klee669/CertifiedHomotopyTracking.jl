@@ -21,7 +21,7 @@ end
 function _chart_system(C, terms::Vector{_TubeTerm{N}}) where N
     jac, dt = _TubeTerm{N}[], _TubeTerm{N}[]
     for (i, k, beta, c) in terms
-        k == 1 && push!(dt, (i, 0, beta, c))
+        k > 0 && push!(dt, (i, k-1, beta, k == 1 ? c : c*k))
         for j in 1:N
             beta[j] == 0 && continue
             e = Base.setindex(beta, beta[j]-1, j)
@@ -34,7 +34,7 @@ function _chart_system(C, terms::Vector{_TubeTerm{N}}) where N
         y = jet ? [zero(t) for _ in CartesianIndices(dims)] : [C() for _ in CartesianIndices(dims)]
         for (i, k, beta, c) in table
             coeff = jet ? _tail_scalar(t,c) : C(c)
-            z = k == 0 ? coeff : coeff*t
+            z = k == 0 ? coeff : k == 1 ? coeff*t : coeff*t^k
             for j in 1:N
                 beta[j] == 0 && continue
                 z *= beta[j] == 1 ? x[j] : x[j]^beta[j]
@@ -52,7 +52,8 @@ end
 function _chart_plan(input::PolynomialInput{N}, j) where N
     terms = _chart_terms(input, j)
     system = _chart_system(input.system.CC, terms)
-    return _tube_plan((; system, terms, degree=input.degree), system, Val(N))
+    local_input = (; system, terms, degree=input.degree, time_degree=input.time_degree)
+    return _tube_plan(local_input, system, Val(N))
 end
 
 function _change_tube_chart(x, from, to)

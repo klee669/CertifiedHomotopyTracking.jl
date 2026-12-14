@@ -64,9 +64,10 @@ function _tube_plan(input, node_system, ::Val{N}) where N
             push!(first_shift, (row, Base.setindex(e,k,1), t, e[1]-k, c*_tube_binomial(e[1],k)))
         end
     end
-    # deg_v(A H(p+w,T)) <= 3 + 3d + 1. Only the requested prefix of
-    # the exponential series enters each truncated product.
-    fact = C.([factorial(big(i)) for i in 0:(3d+4)])
+    # Each x contributes at most three powers of v, T contributes one
+    # per time exponent, and the moving inverse has degree at most three.
+    bound = 3d + input.time_degree + 3
+    fact = C.([factorial(big(i)) for i in 0:bound])
     invfact = inv.(fact)
     return TubePlan{N,typeof(input)}(input, node_system, P, v, betas, linear, findall(==(2),orders),
                     findall(>(2),orders), findall(>=(2),orders),

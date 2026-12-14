@@ -2,11 +2,11 @@ export CircuitInput, PolynomialInput
 
 """
     CircuitInput(sys::SpecializedHomotopy)
-    CircuitInput(compiled::CompiledHomotopy, CC::AcbField)
+    CircuitInput(compiled::CompiledHomotopy; precision=256)
 
-Prepare a square affine arithmetic circuit. Select the polynomial verifier
-for polynomials of time degree at most one, otherwise use the circuit
-verifier. No denominators are cleared. Only poles still present in the
+Prepare a square affine arithmetic circuit. Polynomials in space and time
+use the polynomial verifier. Variable denominators use the circuit verifier
+without clearing denominators. Only poles still present in the
 compiled expression can be detected. Use `PolynomialInput` to require the
 polynomial backend explicitly.
 """
@@ -18,17 +18,17 @@ const _TubeTerm{N} = Tuple{Int,Int,NTuple{N,Int},AcbFieldElem}
 
 """
     PolynomialInput(sys::SpecializedHomotopy)
-    PolynomialInput(compiled::CompiledHomotopy, CC::AcbField)
+    PolynomialInput(compiled::CompiledHomotopy; precision=256)
 
 Prepare a square affine-coordinate polynomial homotopy for the polynomial
-tube verifier. Time is CHT time and must have degree at most one after
-parameter specialization. Use the normal CHT constructors; specialize
+tube verifier. `degree` is the maximum total spatial degree and `time_degree`
+is the maximum exponent of CHT time after specialization. Specialize
 edges with `make_edge_system` first.
 
 The node system is the source of truth. Its compiled H is evaluated once
 on polynomial generators to make `terms`, leaving the factored evaluator
 intact for nodes. The numerical HC adapter uses the same specialization.
-For an external rational parameter use `CC(Nemo.QQ(q))`. Values already
+For a rational parameter pass `p//q` to `make_edge_system`. Values already
 supplied as Acb balls are taken as given, not rationally reconstructed.
 Treat the prepared data as read-only; prepare again to change parameters
 or precision. This does not select a different tracking algorithm.
@@ -37,12 +37,13 @@ struct PolynomialInput{N} <: CircuitInput{N}
     system::SpecializedHomotopy
     terms::Vector{_TubeTerm{N}}
     degree::Int
+    time_degree::Int
 
-    function PolynomialInput(system::SpecializedHomotopy, ::Val{N}, mode::Val{kind}) where {N,kind}
-        terms = _tube_terms(system, Val(N); allow_fallback=kind === :circuit)
-        isnothing(terms) && return _GeneralCircuitInput{N}(system)
+    function PolynomialInput(system::SpecializedHomotopy, ::Val{N}) where N
+        terms = _tube_terms(system, Val(N))
         degree = maximum(term -> sum(term[3]), terms; init=0)
-        new{N}(system, terms, degree)
+        time_degree = maximum(term -> term[2], terms; init=0)
+        new{N}(system, terms, degree, time_degree)
     end
 end
 
@@ -63,7 +64,7 @@ function _prepare_input(sys, mode::Val{kind}) where kind
     substitutions, division = _expression_constants(source, sys.CC, mode)
     system = _polynomial_specialization(sys, substitutions)
     division && return _GeneralCircuitInput{n}(system)
-    return PolynomialInput(system, Val(n), mode)
+    return PolynomialInput(system, Val(n))
 end
 
 PolynomialInput(sys::SpecializedHomotopy) = _prepare_input(sys, Val(:polynomial))
@@ -176,7 +177,7 @@ function _expression_constants(source, CC, ::Val{kind}) where kind
     return substitutions, division[]
 end
 
-function _tube_terms(sys, ::Val{N}; allow_fallback=false) where N
+function _tube_terms(sys, ::Val{N}) where N
     ring, generators = Nemo.polynomial_ring(sys.CC, ["x$i" for i in 1:N+1]; cached=false)
     equations = evaluate_H(sys, generators[1:N], generators[end])
     length(equations) == N || throw(DimensionMismatch("wrong number of compiled equations"))
@@ -184,10 +185,6 @@ function _tube_terms(sys, ::Val{N}; allow_fallback=false) where N
     for (row, equation) in enumerate(equations)
         poly = ring(equation)
         for (powers, coefficient) in zip(Nemo.exponent_vectors(poly), Nemo.coefficients(poly))
-            if powers[end] > 1
-                allow_fallback && return nothing
-                throw(ArgumentError("equation $row has time degree $(powers[end]); expected at most one"))
-            end
             isfinite(coefficient) || throw(ArgumentError("nonfinite coefficient in equation $row"))
             push!(terms, (row, powers[end], ntuple(i -> powers[i], Val(N)), coefficient))
         end
