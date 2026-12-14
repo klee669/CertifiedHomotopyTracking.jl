@@ -19,3 +19,36 @@ jobs:
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           ssh: ${{ secrets.DOCUMENTER_KEY }}
+
+  release-docs:
+    needs: TagBot
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      # Tags created with GITHUB_TOKEN do not trigger push workflows.
+      # Dispatch at the release tag, never at main (which builds dev).
+      - name: Publish missing stable documentation
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          tag=$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name)
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+
+          published=$(gh api "repos/$GH_REPO/contents?ref=gh-pages" --jq '.[].name')
+          if grep -Fxq "$tag" <<< "$published"; then
+            echo "Documentation already published for $tag"
+            exit 0
+          fi
+
+          # A push with the SSH deploy key may already have started the build.
+          active=$(gh api "repos/$GH_REPO/actions/workflows/docs.yml/runs?branch=$tag" \
+            --jq '[.workflow_runs[] | select(.status != "completed")] | length')
+          if [[ "$active" != 0 ]]; then
+            echo "Documentation already running for $tag"
+            exit 0
+          fi
+          gh workflow run docs.yml --ref "$tag"
