@@ -1,0 +1,100 @@
+export straight_line_homotopy
+
+# ------------------------------------------------------------------------------
+# Straight Line Homotopy
+# ------------------------------------------------------------------------------
+
+_straight_line_field_value(CC, value) = value isa Complex ? CC(real(value), imag(value)) : CC(value)
+
+"""
+    straight_line_homotopy(F, G, x_vars; precision=256, gamma=nothing)
+    straight_line_homotopy(F, G, t; gamma=nothing)
+
+Construct the straight-line homotopy
+
+```math
+H(x,t) = (1 - t) \\gamma G(x) + t F(x).
+```
+
+It accepts vectors of symbolic expressions `F` and `G`
+and the variable vector `x_vars`. It compiles the homotopy and returns an
+[`SpecializedHomotopy`](@ref) for [`track_path`](@ref).
+
+# Options
+
+- `precision=256`: working field for input coefficients. `CCRing` may override it.
+- Use `chart=:projective` when tracking the resulting affine system.
+- `gamma=nothing`: gamma-trick scalar. If omitted, a random complex scalar is used.
+
+# Example
+
+```julia
+@variables x y;
+F = [x^2 + 3y - 4, y^2 + 3];
+G = [x^2 - 1, y^2 - 1];
+
+H = straight_line_homotopy(F, G, [x, y]; gamma=0.5+0.5im);
+res = track_path(H, [1, -1]);
+solution(res)
+```
+"""
+function straight_line_homotopy(F, G, t; gamma=nothing)
+    n = length(F)
+    
+    R = parent(F[1])
+    CC = base_ring(R) 
+    
+    gamma_val = gamma === nothing ? CC(rand(Float64), rand(Float64)) : _straight_line_field_value(CC, gamma)
+    
+    HR = parent(t)
+    H = zeros(HR, 0)
+    for i in 1:n
+        H = push!(H, (1 - t) * gamma_val * G[i] + t * F[i])
+    end
+    H
+end
+function straight_line_homotopy(F_exprs::AbstractVector{<:Union{Num, Complex{Num}}}, 
+    G_exprs::AbstractVector{<:Union{Num, Complex{Num}}}, 
+    x_vars::AbstractVector{Num}; 
+    precision::Integer=256,
+    CCRing::AcbField=AcbField(precision),
+    projective=false,
+    patch_vector=nothing,
+    patch_rng=nothing,
+    gamma=nothing,
+)
+    @variables __gamma_trick_internal_param__
+    @variables t_var
+
+    coeff_vars = Num[]
+    coeff_values = Any[]
+    coeff_map = Dict{Any, Num}()
+    F_param = _parameterize_complex_coefficients!(F_exprs, x_vars, coeff_vars, coeff_values, coeff_map)
+    G_param = _parameterize_complex_coefficients!(G_exprs, x_vars, coeff_vars, coeff_values, coeff_map)
+    
+    H = [(1 - t_var) * __gamma_trick_internal_param__ * G_param[i] + t_var * F_param[i] for i in 1:length(F_param)]
+    compiled_H = compile_edge_homotopy(
+        H,
+        x_vars,
+        [__gamma_trick_internal_param__];
+        projective=projective,
+        patch_vector=patch_vector,
+        patch_rng=patch_rng,
+        const_vars=coeff_vars,
+    )
+    direct_source = HomotopySourceData(
+        :direct,
+        collect(H),
+        collect(x_vars),
+        Num[__gamma_trick_internal_param__; coeff_vars],
+        t_var,
+        Num[],
+        projective,
+    )
+    
+    gamma_val = gamma === nothing ? CCRing(complex(randn(), randn())) : _coefficient_value(CCRing, gamma)
+    coeff_vals = _convert_fixed_const_values(CCRing, coeff_values)
+    sys = make_edge_system(compiled_H, [gamma_val], [gamma_val], coeff_vals; source=direct_source)
+    
+    return sys
+end

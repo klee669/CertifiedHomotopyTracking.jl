@@ -1,0 +1,84 @@
+# Certificates and Replay
+
+Use a saved witness to check **one connected affine polynomial path**
+without regenerating the numerical trace. A file is not a proof by itself:
+give the verifier the intended equations, specialization and starting
+approximation independently. A direct tracking result, projective chain
+or rational circuit result cannot be saved in this format.
+
+## Generate and verify
+
+For a `PolynomialInput`, `degree` counts only the spatial variables.
+`time_degree` is the highest time exponent after parameter specialization.
+For example, an edge with `a(t)` and `b(t)` linear in time can have
+`time_degree == 6` when an equation contains `a^3*b^3`. The shift retains
+the full powers of `T(v)`; no high-order terms in time are discarded.
+
+Choose `certification_chart=:affine` to keep the result exportable.
+
+```@example polynomial_replay
+using CertifiedHomotopyTracking
+@variables x t
+problem = CircuitInput(compile_homotopy([x^2-1-t], [x], t); precision=128)
+@assert problem isa PolynomialInput
+start = [1]
+path = certify_posteriori(problem, start; certification_chart=:affine)
+@assert path.success
+save_certificate(path, "path.wit")
+
+# A separate process needs just the problem, start and file.
+check = verify_certificate(problem, start, "path.wit")
+@assert check.success
+check.tubes, check.links, check.max_q, check.endpoint_region
+```
+
+The caller supplies the trusted system and start approximation, not a function
+loaded from the file. Use the same precision or higher. The first isolated
+box must contain the specified start. The default format includes all saved
+interior nodes; `include_interior=false` stores only the shared boundaries.
+Both verify the connected path from time zero to one. Only the former also
+checks the listed interior boxes. Neither authenticates an external HC trace.
+
+## Which nodes are checked?
+
+With the default `node_policy=:eager`, all refined HC nodes must belong to
+the certified chain. To use the trace only to select candidate boundaries:
+
+```@example polynomial_replay
+lazy = certify_posteriori(problem, start; trace=path.hc_trace, node_policy=:lazy,
+                          certification_chart=:affine)
+@assert lazy.success
+save_certificate(lazy, "boundaries.wit")
+@assert verify_certificate(problem, start, "boundaries.wit").success
+lazy.certified_hc_nodes, lazy.counts.splits
+```
+
+Lazy mode still certifies the start, each boundary and the entire path.
+An intermediate HC point on a different branch can go unnoticed if it is
+skipped. Only candidate endpoints are refined, once per trace index,
+including candidates subsequently rejected. Their number is
+`certified_hc_nodes`; new certified midpoints count separately as
+`counts.splits`. Only accepted boundaries are saved. Explicitly requesting
+`include_interior=true` on a lazy result is an error.
+
+## What the verifier recomputes
+
+Version 1 stores rational times, exact dyadic center proposals, node half-widths,
+inverse interpolation degrees and tube radii. The checker uses the original
+system evaluators and Nemo, but recomputes the node tests, interpolation,
+polynomial substitution and Bernstein bounds separately from the generator.
+It does not run HC or search for radii. A failure can mean insufficient
+precision or an inconclusive bound; it does not establish nonexistence.
+
+Use `check.success` before inspecting the endpoint. On failure,
+`check.status` describes the unresolved test and `check.failed_tube`
+identifies the tube when available. See [Troubleshooting](../troubleshooting.md).
+`load_certificate` parses a witness; only `verify_certificate` checks it.
+
+```@docs
+PolynomialInput
+TubePlan
+save_certificate
+load_certificate
+verify_certificate
+```

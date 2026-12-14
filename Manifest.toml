@@ -2,7 +2,7 @@
 
 julia_version = "1.12.6"
 manifest_format = "2.0"
-project_hash = "07a93bb3673fa2e5eccffb74d47436172ce6887a"
+project_hash = "59c73be80e147f95b391a9cc4abf59d01aca6832"
 
 [[deps.ADTypes]]
 git-tree-sha1 = "ec6be48a85c93d995563b84bff8a86bc98df45ce"
@@ -209,10 +209,10 @@ uuid = "4e9b3aee-d8a1-5a3d-ad8b-7d824db253f0"
 version = "1.0.1+0"
 
 [[deps.CertifiedHomotopyTracking]]
-deps = ["AbstractAlgebra", "DynamicPolynomials", "GAP", "HomotopyContinuation", "IntervalArithmetic", "IntervalBoxes", "LinearAlgebra", "MultivariatePolynomials", "Nemo", "Reexport", "StaticArrays", "Symbolics"]
+deps = ["AbstractAlgebra", "DynamicPolynomials", "GAP", "HomotopyContinuation", "IntervalArithmetic", "IntervalBoxes", "LinearAlgebra", "MultivariatePolynomials", "Nemo", "PrecompileTools", "Reexport", "StaticArrays", "Symbolics"]
 path = "."
 uuid = "eb899720-675b-4191-acdc-9a7e63317b5e"
-version = "1.0.3"
+version = "2.0.0"
 
 [[deps.CloseOpenIntervals]]
 deps = ["Static", "StaticArrayInterface"]

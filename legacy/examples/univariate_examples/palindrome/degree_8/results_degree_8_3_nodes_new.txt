@@ -1,0 +1,124 @@
+G#1 description: GAP: "C2"
+    isomorphic?: false
+    Galois width: 2
+
+G#2 description: GAP: "C3"
+    isomorphic?: false
+    Galois width: 3
+
+G#3 description: GAP: "1"
+    isomorphic?: false
+    Galois width: 1
+
+G#4 description: GAP: "C2"
+    isomorphic?: false
+    Galois width: 2
+
+G#5 description: GAP: "C2"
+    isomorphic?: false
+    Galois width: 2
+
+G#6 description: GAP: "1"
+    isomorphic?: false
+    Galois width: 1
+
+G#7 description: GAP: "1"
+    isomorphic?: false
+    Galois width: 1
+
+G#8 description: GAP: "1"
+    isomorphic?: false
+    Galois width: 1
+
+G#9 description: GAP: "1"
+    isomorphic?: false
+    Galois width: 1
+
+G#10 description: GAP: "C2"
+    isomorphic?: false
+    Galois width: 2
+
+G#11 description: GAP: "1"
+    isomorphic?: false
+    Galois width: 1
+
+G#12 description: GAP: "1"
+    isomorphic?: false
+    Galois width: 1
+
+G#13 description: GAP: "1"
+    isomorphic?: false
+    Galois width: 1
+
+G#14 description: GAP: "C4"
+    isomorphic?: false
+    Galois width: 2
+
+G#15 description: GAP: "1"
+    isomorphic?: false
+    Galois width: 1
+
+G#16 description: GAP: "1"
+    isomorphic?: false
+    Galois width: 1
+
+G#17 description: GAP: "C2"
+    isomorphic?: false
+    Galois width: 2
+
+G#18 description: GAP: "1"
+    isomorphic?: false
+    Galois width: 1
+
+G#19 description: GAP: "1"
+    isomorphic?: false
+    Galois width: 1
+
+G#20 description: GAP: "C3"
+    isomorphic?: false
+    Galois width: 3
+
+G#21 description: GAP: "1"
+    isomorphic?: false
+    Galois width: 1
+
+G#22 description: GAP: "1"
+    isomorphic?: false
+    Galois width: 1
+
+G#23 description: GAP: "1"
+    isomorphic?: false
+    Galois width: 1
+
+G#24 description: GAP: "C2"
+    isomorphic?: false
+    Galois width: 2
+
+G#25 description: GAP: "1"
+    isomorphic?: false
+    Galois width: 1
+
+G#26 description: GAP: "1"
+    isomorphic?: false
+    Galois width: 1
+
+G#27 description: GAP: "1"
+    isomorphic?: false
+    Galois width: 1
+
+G#28 description: GAP: "C3"
+    isomorphic?: false
+    Galois width: 3
+
+G#29 description: GAP: "1"
+    isomorphic?: false
+    Galois width: 1
+
+G#30 description: GAP: "1"
+    isomorphic?: false
+    Galois width: 1
+
+G#31 description: GAP: "1"
+    isomorphic?: false
+    Galois width: 1
+

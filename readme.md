@@ -10,141 +10,110 @@ varieties. It uses ACB/Arb interval arithmetic through
 [HomotopyContinuation.jl](https://www.juliahomotopycontinuation.org/) and
 [GAP](https://www.gap-system.org/) where those tools are useful.
 
+**Upgrading from 1.x?** See the [migration guide](docs/src/migration.md)
+and [2.0 release notes](CHANGELOG.md) before running an older script.
+
 
 ## Table of Contents
 * [Features](#features)
 * [Quick Start](#quick-start)
-  * [1. Basic certified tracking](#1-basic-certified-tracking)
-  * [2. Certified monodromy group computation](#2-certified-monodromy-group-computation)
+  * [Direct and posteriori paths](#direct-and-posteriori-paths)
+  * [Certified monodromy](#certified-monodromy)
+  * [Regression checks](#regression-checks)
 
 
 ## Features
 
-* **Certified tracking:** Uses interval arithmetic and the Krawczyk test to certify solution paths.
-* **A posteriori certification:** Certifies numerical HomotopyContinuation.jl traces using CHT interval checks.
-* **Certified monodromy computation:** Automatically tracks the complete homotopy graph to generate the monodromy group (`solve_monodromy`).
-
+* `track_path`: validated direct tracking with Taylor predictors, Arb and Krawczyk tests.
+* `certify_posteriori`: certify an HC trace with connected Rouché tubes. The default
+  merges intervals and checks the internal HC nodes. A failed proof never supplies an endpoint.
+* `solve_monodromy`: transport isolated roots using the posteriori engine by default.
+* `certified_variety_approximation`: certify local boxes on a variety.
 
 ## Quick Start
 
-### 1. Basic certified tracking
+[Interactive Julia examples](examples/README.md) are plain scripts. Run the
+expressions in order with Shift+Enter and inspect the resulting variables.
 
-If you want to track a single solution path from $t=0$ to $t=1$:
+### Direct and posteriori paths
 
 ```julia
 using CertifiedHomotopyTracking
 
-# 1. Set up the variables and field.
 @variables x y
-PREC_BITS = 256
-CC = AcbField(PREC_BITS)
-
-# 2. Define your target system F(x, y) and start system G(x, y).
-f1 = x^2 + 3*y - 4
-f2 = y^2 + 3
-
-F = [f1, f2]
+F = [x^2 + 3y - 4, y^2 + 3]
 G = [x^2 - 1, y^2 - 1]
+H = straight_line_homotopy(F, G, [x, y]; gamma=0.5+0.5im)
+start = [1, -1]
+direct = track_path(H, start)
+post = certify_posteriori(H, start)
 
-# 3. Define the start point at t = 0 and the homotopy H.
-H = straight_line_homotopy(F, G, [x, y]; CCRing=CC, gamma=CC(0.5, 0.5))
-point = [CC(1), CC(-1)]
-
-# 4. Certified tracking.
-res = track_path(H, point)
-success(res)
-solution(res) # rounded ComplexF64 solution for display
-max_norm(hcat(evaluate_H(H, certified_region(res), CC(1)))) # certified residual check
-
-# 5. A posteriori certification of a numerical HC.jl trace.
-cert = certify_posteriori(
-    H,
-    point;
-    max_step_size = Inf,
-    max_depth = 6,
-    certification_chart = :auto,
-)
-success(cert)
-solution(cert)
-cert.total_boxes
-```
-
-`track_path` uses adaptive precision by default. It starts at 53 bits, retries
-with higher precision when certified refinement fails or Krawczyk validation
-stagnates. To compare with the
-previous fixed-precision behavior, use:
-
-```julia
-fixed_res = track_path(H, point; adaptive_precision=false)
-```
-
-
-### 2. Certified monodromy group computation
-
-To compute the monodromy group of a parameterized system:
-
-```julia
-using CertifiedHomotopyTracking
-
-# 1. Set up the variables and field.
-@variables x y
-@variables p q
-PREC_BITS = 256
-CC = AcbField(PREC_BITS)
-
-# 2. Define your parameter system F(x, y; p, q).
-f1 = p*x^2 + 3*y - 4
-f2 = y^2 + q
-F_exprs = [
-    f1, f2
-]
-
-x_vars = [x, y]
-p_vars = [p, q]
-
-# 3. Set up the initial seed.
-bp = [CC(1), CC(-1)] # values of p and q
-x0 = [CC(1), CC(1)] # a solution at (p, q) = bp
-
-
-# 4. Set up a homotopy graph.
-v1 = vertex(bp, [x0])
-vertices = [v1]
-
-for i in 1:3
-    rand_u = [CC(cis(rand() * 2pi)) for _ in 1:2]
-    push!(vertices, vertex(rand_u))
-end
-
-compiled_homotopy = compile_edge_homotopy(F_exprs, x_vars, p_vars)
-
-# 5. Solve monodromy using certified tracking and a posteriori certification.
-result = solve_monodromy(
-    compiled_homotopy,
-    vertices;
-    max_roots = 4,
-    posteriori = true,
-    posteriori_options = (;
-        max_depth = 6,
-        certification_chart = :auto,
-    ),
-)
-
-# Fixed-precision comparison:
-# result = solve_monodromy(compiled_homotopy, vertices;
-#     max_roots=4, track_options=(; adaptive_precision=false))
-
-# 6. GAP analysis.
-G = build_gap_group(4, result) # Find a group of size 4 from edge correspondences
-
-if G !== nothing
-    println("Structure Description:")
-    println(GAP.Globals.StructureDescription(G)) # C2 x C2
-    println("Galois Width:")
-    gw = galois_width(G)
-    println(gw) # 2
+for result in (direct, post)
+    @show result.status result.statistics
+    if success(result)
+        @show solution(result)           # numerical midpoint
+        @show certified_region(result)   # enclosing complex intervals
+    end
 end
 ```
+
+Ordinary numbers, including complex and rational numbers, are accepted. An
+explicit `AcbField` is optional. Use `precision=256` on the input constructor
+for posteriori arithmetic (default 256), or on `track_path` for fixed precision.
+By default direct tracking adapts from 53 bits. Supply exact integers or
+rationals for exact input: raising precision cannot recover lost input digits.
+
+For several starts on the same path family, reuse the prepared objects:
+
+```julia
+input = CircuitInput(H)
+tracker = prepare_tracker(input)
+certifier = prepare_certifier(input)
+direct = track_path(tracker, start; precision=128)
+trace = collect_hc_trace(certifier, start)
+post = certify_posteriori(certifier, start; trace, node_policy=:eager, coarsen=true)
+```
+
+`CircuitInput` selects the specialized polynomial engine where possible.
+Other supported circuits, including variable denominators, stay affine.
+Use `chart=:projective` on the direct tracker or `prepare_tracker` to allow
+chart changes for polynomials. Posteriori `chart=:auto` first tries affine
+certification, then retries eligible failures in projective charts while
+requiring a finite affine path. `node_policy=:lazy` certifies the connected
+chain, not the membership of every skipped HC sample.
+
+For direct visualization use `store_boxes=true` or `visualize="path.tex"`.
+Posteriori results retain the tubes. For an affine path,
+`export_path_tikz(post, "post.tex")` draws the moving tube in time and
+the first real coordinate. Pass `geometry=:boxes` for rectangular outer
+enclosures. Independent certificate replay currently
+applies to affine polynomial posteriori certificates.
+
+### Certified monodromy
+
+```julia
+@variables x p
+compiled = compile_edge_homotopy([x^2-p], [x], [p])
+vertices = [vertex([1], [1]), vertex([im]), vertex([-1-im])]
+result = solve_monodromy(compiled, vertices; max_roots=2)
+if result.success
+    @show get_permutations(2, result)
+    @show build_gap_group(2, result)
+end
+```
+
+Use fresh vertices for a new run. Set `method=:direct` to switch trackers.
+Set `max_roots` to the expected fiber size (the default is 20).
+Completing all edge bijections
+is not a proof that the degree bound is correct. The
+[ED example](examples/irreducible_surface_optimization/surface_optimization.jl)
+computes the group on eight sheets. The [ED regression test](test/ed_monodromy.jl)
+checks it against the expected wreath product and historical permutations.
+
+### Regression checks
+
+Run `julia --project=. test/runtests.jl`. Historical trackers are not part of
+the package API. See [legacy](legacy/README.md) for isolated comparisons.
 
 ## Usage of AI
 

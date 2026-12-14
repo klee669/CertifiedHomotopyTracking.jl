@@ -10,14 +10,10 @@ to track a chosen graph.
 
 ## Vertices And Edges
 
-```@setup monodromy_graph
-using CertifiedHomotopyTracking
-```
-
 ```@repl monodromy_graph
-CC = AcbField(256);
-v1 = vertex([CC(1), CC(-1)], [[CC(1), CC(1)]])
-v2 = vertex([CC(cis(0.2)), CC(cis(0.3))])
+using CertifiedHomotopyTracking
+v1 = vertex([1, -1], [1, 1])
+v2 = vertex([cis(0.2), cis(0.3)])
 e = edge(v1, v2)
 e.correspondence12
 ```
@@ -28,25 +24,35 @@ Pass an explicit edge list to [`solve_monodromy`](@ref) when the complete graph
 is not the graph you want to track. The following example builds a cyclic graph
 on six vertices.
 
-```@setup monodromy_graph_custom
-using CertifiedHomotopyTracking
-```
-
 ```@repl monodromy_graph_custom
+using CertifiedHomotopyTracking
 @variables x y p q;
-CC = AcbField(256);
 F = [p*x^2 + 3y - 4, y^2 + q];
 compiled = compile_edge_homotopy(F, [x, y], [p, q]);
 
-v1 = vertex([CC(1), CC(-1)], [[CC(1), CC(1)]]);
-vertices = [v1; [vertex([CC(cis(0.2k)), CC(cis(0.3k))]) for k in 1:5]];
+v1 = vertex([1, -1], [1, 1]);
+vertices = [v1; [vertex([cis(0.2k), cis(0.3k)]) for k in 1:5]];
 edges = build_edges(vertices, [(1, 2), (2, 3), (3, 4), (4, 5), (5, 6), (6, 1)]);
 length(edges)
 ```
 
-```julia
+This example starts from just one root. A cycle can return to an already
+known root and leave the graph incomplete. Inspect its status before
+using the correspondences.
+
+```@repl monodromy_graph_custom
 result = solve_monodromy(compiled, vertices, edges; max_roots=4)
+result.status
+result.diagnostics
 length(result.edges)
+length.(getproperty.(result.edges, :correspondence12))
+```
+
+```@setup monodromy_graph_custom
+@assert length(result.edges) == 6 && result.status == :stagnant
+@assert result.diagnostics.total_failed_paths == 0
+@assert all(e -> length(e.correspondence12) == 1, result.edges)
+@assert all(e -> sort(reverse.(e.correspondence12)) == sort(e.correspondence21), result.edges)
 ```
 
 ```@docs
