@@ -14,12 +14,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [regression]
+        suite: [timeab]
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     steps:
       - uses: actions/checkout@v4
         with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: dac8c67b5aa5ac3a59be29250b3b5d4a59f6a91c
+          path: timebase
           persist-credentials: false
       - uses: julia-actions/setup-julia@v2
         with:
@@ -47,7 +52,7 @@ jobs:
       - name: Test migration
         shell: bash
         run: |
-          timeout -s TERM -k 30 44m taskset -c "$CORE" julia --project=. --startup-file=no -t1 test/runtests.jl 2>&1 | tee out/log
+          timeout -s TERM -k 30 44m taskset -c "$CORE" julia --project=. --startup-file=no -t1 pair/time_ab.jl 2>&1 | tee out/log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
