@@ -7,6 +7,7 @@ function _node_op(e)
     for op in (+, *, -, ^)
         (f === op || f === GlobalRef(Base, nameof(op))) && return nameof(op)
     end
+    (f === Base.literal_pow || f === GlobalRef(Base, :literal_pow)) && return :literal_pow
     return nothing
 end
 
@@ -17,6 +18,14 @@ function _node_scalar(e)
     Meta.isexpr(e, :ref, 2) && return e.args[1] isa Symbol && e.args[2] isa Int
     op = _node_op(e)
     isnothing(op) && return false
+    # Newer SymbolicUtils emits Base.literal_pow(^, base, Val(n)).
+    # Preserve the original call and never use its result as a destination.
+    if op === :literal_pow
+        length(e.args) == 4 && e.args[2] === (^) || return false
+        exponent = e.args[4]
+        return Meta.isexpr(exponent, :call, 2) && exponent.args[1] === Val &&
+            exponent.args[2] isa Int && _node_scalar(e.args[3])
+    end
     length(e.args) == 3 || (op === :- && length(e.args) == 2) || return false
     op === :^ && !(e.args[3] isa Integer) && return false
     return all(_node_scalar, @view e.args[2:end])
@@ -52,7 +61,7 @@ function _node_array(expr)
     counts = Dict{Expr,Int}()
     common = Dict{Expr,Symbol}()
     function count_terms(e)
-        _node_op(e) in (:+, :*, :-, :^) || return
+        isnothing(_node_op(e)) && return
         counts[e] = get(counts, e, 0) + 1
         foreach(count_terms, @view(e.args[2:end]))
     end

@@ -45,10 +45,20 @@
         array = Expr(:call, create, :(typeof(input)), nothing, :(Val{1}()),
                      :(Val{$((1,))}()), item)
         @test !isequal(CH._node_expression(array), array)
+        # Exercise the newer codegen even when testing with the pinned manifest.
+        power = Expr(:call, Base.literal_pow, ^, :x, Expr(:call, Val, 6))
+        literal = copy(array)
+        literal.args[6] = Expr(:call, +, power, power)
+        shared = CH._node_expression(literal).args[6]
+        @test Meta.isexpr(shared.args[2], :(=)) &&
+            isequal(shared.args[2].args[2], power) && shared.args[2].args[1] === shared.args[3]
         for (slot, replacement) in ((1,GlobalRef(Main,:create_array)),
                                     (3,Int), (4,:(Val{2}())), (5,:(Val{$((2,))}())),
                                     (6,Expr(:call,GlobalRef(Main,:*),item,:z)),
-                                    (6,Expr(:call,*,item,:(unknown()))))
+                                    (6,Expr(:call,*,item,:(unknown()))),
+                                    (6,Expr(:call,Base.literal_pow,*,item,Expr(:call,Val,6))),
+                                    (6,Expr(:call,Base.literal_pow,^,item,Expr(:call,Val,:n))),
+                                    (6,Expr(:call,Base.literal_pow,^,:(unknown()),Expr(:call,Val,6))))
             bad = copy(array)
             bad.args[slot] = replacement
             @test CH._node_expression(bad) === bad
