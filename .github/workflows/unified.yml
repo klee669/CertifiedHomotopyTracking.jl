@@ -14,12 +14,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [coldfive]
+        suite: [legacy96]
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     steps:
       - uses: actions/checkout@v4
         with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: a838f8a64560bb5fadd1dfb23770c997a7a3051f
+          path: previous
           persist-credentials: false
       - uses: julia-actions/setup-julia@v2
         with:
@@ -32,25 +37,24 @@ jobs:
         run: |
           mkdir out
           git rev-parse HEAD > out/revision
+          git -C previous rev-parse HEAD > out/legacy_ref
           lscpu > out/cpu
           python3 -c 'import os; print("CORE="+str(min(os.sched_getaffinity(0))))' >> "$GITHUB_ENV"
           echo "PRIOR_DIRECT=$GITHUB_WORKSPACE/prior_direct" >> "$GITHUB_ENV"
           # GAP 0.17.2 uses a moving "latest" URL. Fetch the same tarball from its exact tag.
-          julia --project=. -e 'using Pkg; Pkg.Artifacts.download_artifact(Base.SHA1("85ac41f54aedd09fb370d977dd6ee3309684056d"), "https://github.com/bh11/crisp/releases/download/CrISP-1.4.8/crisp-1.4.8.tar.bz2", "3360e17c1611a2ab1654d982aade5566a1c048c795675e321cbf15d06248d569")'
+          julia --project=previous -e 'using Pkg; Pkg.Artifacts.download_artifact(Base.SHA1("85ac41f54aedd09fb370d977dd6ee3309684056d"), "https://github.com/bh11/crisp/releases/download/CrISP-1.4.8/crisp-1.4.8.tar.bz2", "3360e17c1611a2ab1654d982aade5566a1c048c795675e321cbf15d06248d569")'
           for i in 1 2 3; do
             if [ "$i" = 2 ]; then export JULIA_PKG_SERVER=https://us-east.pkg.julialang.org; fi
             if [ "$i" = 3 ]; then export JULIA_PKG_SERVER=https://us-west.pkg.julialang.org; fi
-            if julia --project=. -e 'using Pkg; Pkg.instantiate(;allow_autoprecomp=false); using CertifiedHomotopyTracking; @assert isdefined(Main,:CircuitInput)' 2>&1 | tee -a out/setup.log; then exit 0; fi
+            if julia --project=previous -e 'using Pkg; Pkg.instantiate(;allow_autoprecomp=false); using CertifiedHomotopyTracking; @assert isdefined(CertifiedHomotopyTracking,:specified_system)' 2>&1 | tee -a out/setup.log; then exit 0; fi
             sleep 5
           done
           exit 1
       - name: Test migration
         shell: bash
         run: |
-          mkdir -p legacy/examples/5pt_problem
-          cp examples/5pt_problem/5pt_perm_list_20.txt legacy/examples/5pt_problem/
-          cp -R walkthrough/vision examples/
-          /usr/bin/time -f 'TOTAL seconds=%e peak_rss_KiB=%M' timeout -s TERM -k 30 44m taskset -c "$CORE" julia --project=. --startup-file=no -t1 pair/cold_camera.jl 2>&1 | tee out/log
+          cd previous
+          timeout -s TERM -k 5 12m python3 -u ../pair/legacy_limit.py taskset -c "$CORE" julia --project=. --startup-file=no -t1 ../pair/legacy_five.jl 2>&1 | tee ../out/log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
