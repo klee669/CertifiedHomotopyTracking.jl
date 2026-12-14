@@ -1,11 +1,17 @@
 using Test
 using CertifiedHomotopyTracking
 import HomotopyContinuation
-
-@testset "CertifiedHomotopyTracking" begin
-    @test true
-end
-
+include("paths.jl")
+include("display.jl")
+include("lazy_charts.jl")
+include("polynomial_input.jl")
+include("polynomial_tubes.jl")
+include("time_degree.jl")
+include("polynomial_path.jl")
+include("parallel_posteriori.jl")
+include("polynomial_certificate.jl")
+include("polynomial_projective.jl")
+include("rational_circuit.jl")
 @testset "Edge homotopy complex constants" begin
     @variables x a
     CC = AcbField(128)
@@ -54,44 +60,6 @@ end
     @test contains(real(interval), h)
     @test contains(imag(interval), RR(0))
     @test Nemo.radius(imag(interval)) == 0
-end
-
-@testset "Direct compiled homotopy tracking" begin
-    @variables x t
-    CC = AcbField(128)
-
-    compiled = compile_homotopy([(1 - t) * (x^2 - 1) + t * (x^2 - 4)], [x], t)
-    res = track_path(compiled, [CC(1)]; h_init=0.05)
-
-    @test success(res)
-    @test abs(solution(res)[1] - 2) < 1e-8
-
-    @variables y
-    constant_path = compile_homotopy(
-        [
-            (1 - t) * (x^2 - 1) + t * (x^2 + y - 2),
-            (1 - t) * (y^2 - 1) + t * (y^2 + x - 2),
-        ],
-        [x, y],
-        t,
-    )
-    constant_res = track_path(constant_path, [CC(1), CC(1)])
-
-    @test success(constant_res)
-    @test all(abs.(solution(constant_res) .- [1, 1]) .< 1e-8)
-
-    gamma_path = compile_homotopy(
-        [
-            (1 - t) * (1 + im) * (x^3 - 1) + t * (x^3 + 2y - 3),
-            (1 - t) * (y^2 - 1) + t * (y^2 + x - 2),
-        ],
-        [x, y],
-        t,
-    )
-    gamma_res = track_path(gamma_path, [CC(1), CC(1)])
-
-    @test success(gamma_res)
-    @test all(abs.(solution(gamma_res) .- [1, 1]) .< 1e-8)
 end
 
 @testset "Static variety system wrapper" begin
@@ -231,166 +199,40 @@ end
     @test_throws ArgumentError repatch([1.0, 2.0], [2.0, -1.0])
 end
 
-@testset "Projective tracking" begin
-    @variables x
+@testset "Direct compiled homotopy tracking" begin
+    @variables x t
     CC = AcbField(128)
 
-    F = [x - 2]
-    G = [x - 1]
-    start = [CC(1)]
-
-    H_affine = straight_line_homotopy(F, G, [x]; CCRing=CC)
-    res_affine = track_path(H_affine, start; h_init=0.05)
-
-    H_projective = straight_line_homotopy(F, G, [x]; CCRing=CC, projective=true)
-    res_projective = track_path(H_projective, start; h_init=0.05)
-
-    compiled_projective = compile_edge_homotopy(F, [x], Num[]; projective=true)
-    sys_projective = SpecializedHomotopy(compiled_projective, CC)
-    direct_projective = track_path(sys_projective, start; h_init=0.05)
-
-    @test success(res_affine)
-    @test success(res_projective)
-    @test success(direct_projective)
-    @test length(input_start(res_projective)) == 1
-    @test length(refined_start(res_projective)) == 1
-    @test length(projective_input_start(res_projective)) == 2
-    @test length(projective_refined_start(res_projective)) == 2
-    @test isapprox(solution(res_affine)[1], solution(res_projective)[1]; atol=1e-8)
-    @test isapprox(solution(res_affine)[1], solution(direct_projective)[1]; atol=1e-8)
-
-    F_large = [x - 100]
-    H_large_affine = straight_line_homotopy(F_large, G, [x]; CCRing=CC)
-    large_affine = track_path(H_large_affine, start; h_init=0.05)
-
-    H_large_projective = straight_line_homotopy(F_large, G, [x]; CCRing=CC, projective=true)
-    large_projective = track_path(H_large_projective, start; h_init=0.05)
-
-    @test success(large_affine)
-    @test success(large_projective)
-    @test abs(solution(large_affine)[1]) > 50
-    @test large_projective.patch_idx == 2
-    @test maximum(abs.(convert_to_double_int.(projective_solution(large_projective)))) <= 2
-    @test isapprox(solution(large_projective)[1], 100 + 0im; atol=1e-6)
-end
-
-@testset "Adaptive precision tracking" begin
-    @variables x
-    CC = AcbField(128)
-    H = straight_line_homotopy([x - 2], [x - 1], [x]; CCRing=CC)
-    start = [CC(1)]
-
-    sys53 = system_with_precision(H, 53)
-    @test precision(sys53.CC) == 53
-    @test precision(H.CC) == 128
-
-    adaptive = track_path(H, start; h_init=0.05)
-    fixed = track_path(H, start; h_init=0.05, adaptive_precision=false)
-    promoted = track_path(H, start; h_init=0.05, rho=0.1, max_precision=106, precision_rejection_threshold=1)
-
-    @test success(adaptive)
-    @test adaptive.initial_precision == 53
-    @test adaptive.final_precision == 53
-    @test precision(parent(adaptive.root[1])) == 128
-
-    @test success(fixed)
-    @test fixed.initial_precision == 128
-    @test fixed.final_precision == 128
-
-    @test !success(promoted)
-    @test promoted.status == :step_too_small
-    @test promoted.initial_precision == 53
-    @test promoted.final_precision == 106
-    @test precision(parent(promoted.root[1])) == 128
-end
-
-@testset "Path visualization export" begin
-    @variables x
-    CC = AcbField(128)
-    H = straight_line_homotopy([x - 2], [x - 1], [x]; CCRing=CC)
-    res = track_path(H, [CC(1)]; h_init=0.05, adaptive_precision=false, visualize=true)
+    compiled = compile_homotopy([(1 - t) * (x^2 - 1) + t * (x^2 - 4)], [x], t)
+    res = track_path(compiled, [CC(1)])
 
     @test success(res)
-    @test !isempty(path_boxes(res))
+    @test Nemo.contains(real(only(certified_region(res))),2)
 
-    constant_res = track_path(
-        H,
-        [CC(1)];
-        h_init=0.05,
-        adaptive_precision=false,
-        predictor=:constant,
-        visualize=true,
+    @variables y
+    constant_path = compile_homotopy(
+        [
+            (1 - t) * (x^2 - 1) + t * (x^2 + y - 2),
+            (1 - t) * (y^2 - 1) + t * (y^2 + x - 2),
+        ],
+        [x, y],
+        t,
     )
+    constant_res = track_path(constant_path, [CC(1), CC(1)])
+
     @test success(constant_res)
-    @test !isempty(path_boxes(constant_res))
+    @test all(abs.(solution(constant_res) .- [1, 1]) .< 1e-8)
 
-    tikz_file = tempname() * ".tex"
-    tikz3_file = tempname() * ".tex"
-    obj_file = tempname() * ".obj"
-    @test export_path_tikz(res, tikz_file) == tikz_file
-    @test export_path_tikz(res, tikz3_file; axes=(:t, 1, (1, :imag))) == tikz3_file
-    @test export_path_obj(res, obj_file) == obj_file
-    @test isfile(tikz_file)
-    @test isfile(tikz3_file)
-    @test isfile(obj_file)
-    @test occursin("\\documentclass[tikz,border=4pt]{standalone}", read(tikz_file, String))
-    @test occursin("\\begin{tikzpicture}", read(tikz_file, String))
-    @test occursin("z={(0cm,1cm)}", read(tikz3_file, String))
-    @test startswith(read(obj_file, String), "# CertifiedHomotopyTracking.jl path boxes")
-
-    axes_only_file = tempname() * ".tex"
-    @test export_path_tikz(
-        res,
-        axes_only_file;
-        axes=(:t, 1, (1, :imag)),
-        projection=:t_horizontal,
-        show_frame=false,
-        show_bounds=false,
-        axis_limits=([0.0, 0.0, -1.0], [1.0, 3.0, 1.0]),
-    ) == axes_only_file
-    axes_only_source = read(axes_only_file, String)
-    @test occursin("x={(1cm,0cm)}, y={(0.45cm,-0.28cm)}", axes_only_source)
-    @test !occursin("\\draw[gray!25]", axes_only_source)
-    @test !occursin("\\node[below left]", axes_only_source)
-
-    guide_file = tempname() * ".tex"
-    trace_points = [
-        PathBox(CC(0.25), [CC(1.25)], :test, (; stage=:trace)),
-        PathBox(CC(0.75), [CC(1.75)], :test, (; stage=:trace)),
-    ]
-    export_path_tikz(
-        res,
-        guide_file;
-        axes=(:t, 1, (1, :imag)),
-        axis_limits=([0.0, 0.0, -1.0], [1.0, 3.0, 1.0]),
-        trace=trace_points,
-        show_parameter_guides=true,
+    gamma_path = compile_homotopy(
+        [
+            (1 - t) * (1 + im) * (x^3 - 1) + t * (x^3 + 2y - 3),
+            (1 - t) * (y^2 - 1) + t * (y^2 + x - 2),
+        ],
+        [x, y],
+        t,
     )
-    guide_source = read(guide_file, String)
-    @test occursin("t_0=0.25", guide_source)
-    @test occursin("t_1=0.75", guide_source)
+    gamma_res = track_path(gamma_path, [CC(1), CC(1)])
 
-    auto_file = tempname() * ".tex"
-    auto_res = track_path(
-        H,
-        [CC(1)];
-        h_init=0.05,
-        adaptive_precision=false,
-        visualize=true,
-        visualize_options=(; filename=auto_file, axes=(:t, 1), color="red"),
-    )
-    @test success(auto_res)
-    @test isfile(auto_file)
-
-    trace_file = tempname() * ".tex"
-    accepted_boxes = [box for box in path_boxes(res) if get(box.metadata, :stage, nothing) == :accepted_step]
-    box = first(accepted_boxes)
-    trace_viz = PathVisualization(
-        [box],
-        (:t, 1),
-        :posteriori,
-        (; trace_points = [box, last(accepted_boxes)]),
-    )
-    @test export_path_tikz(trace_viz, trace_file; show_trace=true) == trace_file
-    @test occursin("\\draw[black, line width=0.55pt]", read(trace_file, String))
+    @test success(gamma_res)
+    @test all(abs.(solution(gamma_res) .- [1, 1]) .< 1e-8)
 end
