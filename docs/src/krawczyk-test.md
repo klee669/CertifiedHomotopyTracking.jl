@@ -11,6 +11,11 @@ though high-level tracking accepts ordinary Julia numbers.
 
 ## `krawczyk_test`
 
+The radius must be positive and finite. The threshold must satisfy
+`0 < rho <= 1`. Even with `rho=1`, the norm must be **strictly** less
+than one. Invalid options raise `ArgumentError`; a valid but inconclusive
+test returns `false` as the first element of the result.
+
 ```@docs
 krawczyk_test
 ```
@@ -37,6 +42,10 @@ compute_preconditioner
 ```
 
 ## `refine_moore_box`
+
+For a homotopy, use a positive finite initial radius and `max_radius`,
+and choose `0 < tau <= 1`. These parameters control the fixed-time
+refinement, not the radius search for a moving tube.
 
 ```@docs
 refine_moore_box

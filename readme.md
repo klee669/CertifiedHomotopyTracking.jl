@@ -87,8 +87,9 @@ For direct visualization use `store_boxes=true` or `visualize="path.tex"`.
 Posteriori results retain the tubes. For an affine path,
 `export_path_tikz(post, "post.tex")` draws the moving tube in time and
 the first real coordinate. Pass `geometry=:boxes` for rectangular outer
-enclosures. Independent certificate replay currently
-applies to affine polynomial posteriori certificates.
+enclosures. [Certificate replay](docs/src/posteriori/certificates.md) checks
+affine polynomial paths without repeating the search. It uses the caller's
+compiled system and the same ball arithmetic as the generator.
 
 ### Certified monodromy
 

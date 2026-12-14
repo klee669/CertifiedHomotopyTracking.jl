@@ -1,10 +1,3 @@
-const _complex_coeff_counter = Ref(0)
-
-function _next_complex_coeff_variable()
-    _complex_coeff_counter[] += 1
-    return Symbolics.variable(Symbol("__complex_coeff_", _complex_coeff_counter[], "__"))
-end
-
 function _symbolic_const_value(x)
     x isa Number && !(x isa Num) && return x
     isempty(Symbolics.get_variables(x)) || return nothing
@@ -12,26 +5,12 @@ function _symbolic_const_value(x)
     return Symbolics.SymbolicUtils.isconst(u) ? Symbolics.SymbolicUtils.unwrap_const(u) : nothing
 end
 
-function _is_symbolic_zero(x)
-    value = _symbolic_const_value(x)
-    return value !== nothing && iszero(value)
-end
-
-function _complex_coeff_value(re_coeff, im_coeff)
-    re_value = _symbolic_const_value(re_coeff)
-    im_value = _symbolic_const_value(im_coeff)
-    if re_value === nothing || im_value === nothing
-        error("Complex symbolic coefficients must be numeric constants to be converted into fixed parameters.")
-    end
-    return complex(re_value, im_value)
-end
-
 function _fixed_complex_coeff_parameter(coeff, coeff_vars, coeff_values, coeff_map)
     if haskey(coeff_map, coeff)
         return coeff_map[coeff]
     end
 
-    var = _next_complex_coeff_variable()
+    var = Symbolics.variable(gensym(:complex_coeff))
     coeff_map[coeff] = var
     push!(coeff_vars, var)
     push!(coeff_values, coeff)
@@ -39,6 +18,13 @@ function _fixed_complex_coeff_parameter(coeff, coeff_vars, coeff_values, coeff_m
 end
 
 _as_num(x) = x isa Num ? x : Num(x)
+
+# Keep coefficient arithmetic exact while extracting a factor. Do not
+# distribute a product over sums before evaluating it in the ball field.
+_exact_factor(x::Integer) = big(x)
+_exact_factor(x::Rational) = big(x)
+_exact_factor(x::AbstractFloat) = Rational{BigInt}(x)
+_exact_factor(x) = x
 
 function _split_numeric_factor(term)
     value = _symbolic_const_value(term)
@@ -58,37 +44,29 @@ function _split_numeric_factor(term)
         factor = Num(1)
         for arg in args
             arg_coeff, arg_factor = _split_numeric_factor(_as_num(arg))
-            coeff *= arg_coeff
+            if !isone(arg_coeff)
+                coeff = isone(coeff) ? arg_coeff : _exact_factor(coeff) * _exact_factor(arg_coeff)
+            end
             factor *= arg_factor
         end
-        return coeff, Symbolics.expand(factor)
+        return coeff, factor
     elseif op === (/)
         num_coeff, num_factor = _split_numeric_factor(_as_num(args[1]))
         den_coeff, den_factor = _split_numeric_factor(_as_num(args[2]))
-        return num_coeff / den_coeff, Symbolics.expand(num_factor / den_factor)
+        num, den = _exact_factor(num_coeff), _exact_factor(den_coeff)
+        coeff = num isa Integer && den isa Integer ? num // den : num / den
+        return coeff, num_factor / den_factor
     else
         return 1, term_num
     end
 end
 
-function _numeric_coeff_value(coeff)
-    value = _symbolic_const_value(coeff)
-    value !== nothing && return value
-    error("Complex symbolic coefficients must be numeric constants; got coefficient $coeff.")
-end
-
 function _term_coefficients(expr)
-    terms = Dict{String, Tuple{Num, Any}}()
-    for term in Symbolics.terms(Symbolics.expand(expr))
+    terms = Dict{Num,Any}()
+    for term in Symbolics.terms(expr)
         coeff, factor = _split_numeric_factor(term)
-        coeff = _numeric_coeff_value(coeff)
-        key = string(factor)
-        if haskey(terms, key)
-            old_factor, old_coeff = terms[key]
-            terms[key] = (old_factor, old_coeff + coeff)
-        else
-            terms[key] = (factor, coeff)
-        end
+        terms[factor] = haskey(terms, factor) ?
+            _exact_factor(terms[factor]) + _exact_factor(coeff) : coeff
     end
     return terms
 end
@@ -99,25 +77,23 @@ function _parameterize_complex_coefficients(expr, x_vars, coeff_vars, coeff_valu
 
     re_terms = _term_coefficients(real(expr))
     im_terms = _term_coefficients(imag(expr))
-    factor_keys = collect(union(keys(re_terms), keys(im_terms)))
-    sort!(factor_keys)
-
     out = Num(0)
-    for key in factor_keys
-        factor = haskey(re_terms, key) ? re_terms[key][1] : im_terms[key][1]
-        re_coeff = haskey(re_terms, key) ? re_terms[key][2] : 0
-        im_coeff = haskey(im_terms, key) ? im_terms[key][2] : 0
+    for factor in sort!(collect(union(keys(re_terms), keys(im_terms))); by=string)
+        re_coeff = get(re_terms, factor, 0)
+        im_coeff = get(im_terms, factor, 0)
 
         if iszero(im_coeff)
             out += re_coeff * factor
         else
-            coeff = complex(re_coeff, im_coeff)
+            # complex(re, im) would promote 1//3 or 2^53+1 to Float64
+            # when the other part is a Float64. Convert each part only in C.
+            coeff = Complex{Real}(re_coeff, im_coeff)
             coeff_param = _fixed_complex_coeff_parameter(coeff, coeff_vars, coeff_values, coeff_map)
             out += coeff_param * factor
         end
     end
 
-    return Symbolics.expand(out)
+    return out
 end
 
 function _parameterize_complex_coefficients(exprs::AbstractVector, x_vars)

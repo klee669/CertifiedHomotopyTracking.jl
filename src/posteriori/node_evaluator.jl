@@ -2,9 +2,45 @@
 # control flow. Each evaluation owns its common subexpressions. In particular,
 # a variable, a parameter, a power or a shared temporary is never a destination.
 function _node_op(e)
-    e isa Expr && e.head === :call || return nothing
+    Meta.isexpr(e, :call) && !isempty(e.args) || return nothing
     f = e.args[1]
-    return f isa GlobalRef ? f.name : f isa Function ? nameof(f) : f
+    for op in (+, *, -, ^)
+        (f === op || f === GlobalRef(Base, nameof(op))) && return nameof(op)
+    end
+    return nothing
+end
+
+# Only pure scalar trees may be shared. In particular a call with the
+# same name as a Base operation need not have the same aliasing behavior.
+function _node_scalar(e)
+    e isa Union{Symbol,Real} && return true
+    Meta.isexpr(e, :ref, 2) && return e.args[1] isa Symbol && e.args[2] isa Int
+    op = _node_op(e)
+    isnothing(op) && return false
+    length(e.args) == 3 || (op === :- && length(e.args) == 2) || return false
+    op === :^ && !(e.args[3] isa Integer) && return false
+    return all(_node_scalar, @view e.args[2:end])
+end
+
+function _node_val(e)
+    Meta.isexpr(e, :call, 1) && Meta.isexpr(e.args[1], :curly, 2) || return nothing
+    name, value = e.args[1].args
+    return (name === :Val || name === Val) ? value : nothing
+end
+
+function _node_layout(e)
+    length(e.args) >= 6 || return false
+    # SymbolicUtils.Code.MakeArray: typeof(input), eltype, Val{ndims}(),
+    # Val{size}(), entries... . Fall back on a changed calling convention.
+    like, el = e.args[2], e.args[3]
+    (Meta.isexpr(like, :call, 2) && like.args[1] === :typeof &&
+        like.args[2] isa Symbol && isnothing(el)) || return false
+    dims = _node_val(e.args[5])
+    dims isa Union{Tuple{Int},Tuple{Int,Int}} || return false
+    _node_val(e.args[4]) === length(dims) || return false
+    n = length(e.args)-5
+    all(k -> 0 < k <= n, dims) && prod(dims) == n || return false
+    return all(_node_scalar, @view e.args[6:end])
 end
 
 _node_mul!(a::AcbFieldElem, b::AcbFieldElem) = Nemo.mul!(a, a, b)
@@ -46,7 +82,15 @@ end
 
 function _node_expression(e)
     e isa Expr || return e
-    _node_op(e) === :create_array && length(e.args) >= 6 && return _node_array(e)
+    if e.head === :call
+        isempty(e.args) && return e
+        su = Symbolics.SymbolicUtils
+        isdefined(su, :Code) && isdefined(su.Code, :create_array) || return e
+        f = e.args[1]
+        (f === su.Code.create_array || f === GlobalRef(su.Code, :create_array)) || return e
+        return _node_layout(e) ? _node_array(e) : e
+    end
+    e.head in (:quote, :inert) && return e
     return Expr(e.head, map(_node_expression, e.args)...)
 end
 

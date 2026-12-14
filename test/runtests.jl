@@ -1,6 +1,7 @@
 using Test
 using CertifiedHomotopyTracking
 import HomotopyContinuation
+include("certification_guards.jl")
 include("paths.jl")
 include("display.jl")
 include("lazy_charts.jl")

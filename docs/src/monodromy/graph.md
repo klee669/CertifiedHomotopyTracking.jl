@@ -24,6 +24,12 @@ Pass an explicit edge list to [`solve_monodromy`](@ref) when the complete graph
 is not the graph you want to track. The following example builds a cyclic graph
 on six vertices.
 
+Use fresh edges for every solve. The solver fills each correspondence table
+in place. Index pairs from another run do not prove transport for this
+system or this ordering of the roots. Each endpoint must be one of the
+supplied vertex objects, and each direction needs its own empty table.
+Reuse the list of index pairs below, not the populated edges.
+
 ```@repl monodromy_graph_custom
 using CertifiedHomotopyTracking
 @variables x y p q;
@@ -32,7 +38,8 @@ compiled = compile_edge_homotopy(F, [x, y], [p, q]);
 
 v1 = vertex([1, -1], [1, 1]);
 vertices = [v1; [vertex([cis(0.2k), cis(0.3k)]) for k in 1:5]];
-edges = build_edges(vertices, [(1, 2), (2, 3), (3, 4), (4, 5), (5, 6), (6, 1)]);
+connections = [(1, 2), (2, 3), (3, 4), (4, 5), (5, 6), (6, 1)];
+edges = build_edges(vertices, connections);
 length(edges)
 ```
 
