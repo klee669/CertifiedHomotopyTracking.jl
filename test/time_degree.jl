@@ -7,7 +7,9 @@
     F = [(1+t^2+t^6)*x^2*y - 1, y - t^4*x]
     input = CircuitInput(compile_homotopy(F, [x,y], t), C)
     @test input isa PolynomialInput && input.time_degree == 6
-    plan = TubePlan(input)
+    plan = prepare_certifier(input)
+    @test plan isa TubePlan
+    @test length(plan.betas) == binomial(2 + input.degree, 2)
     v, P = plan.v, plan.ring
     p, q, T = 1+v^3, 2-v^3, 1+2v
     work = CH._TubeWork(plan, [p,q], T)
@@ -17,6 +19,9 @@
         b = (i,j) == (0,0) ? q-T^4*p : (i,j) == (0,1) ? P(1) : (i,j) == (1,0) ? -T^4 : P()
         @test CH._raw_column!(plan,work,s) == [a,b]
     end
+    # A higher time degree must not bypass the shared spatial shift.
+    @test CH._raw_column!(plan,work,1) === work.columns[1]
+    @test CH._tail_upper!(plan,work,[p,q]) === CH._tail_upper!(plan,work,[p,q])
     top = v^3 * (1+T^2+T^6)*p^2*q
     @test Nemo.degree(top) == 18
     @test CH._bernstein_upper(plan,top,work.bern) >= abs(Nemo.evaluate(top,C(1)))
@@ -45,4 +50,57 @@
     singular = PolynomialInput(compile_homotopy([(1-4t+4t^2)*x],[x],t),C)
     pair = (;success=true,trace=[(;t=s,x=ComplexF64[0]) for s in (0.0,1.0)])
     @test !certify_posteriori(singular,[0]; trace=pair, chart=:affine, max_depth=0).success
+end
+
+@testset "High time powers in optimized polynomial evaluators" begin
+    CH = CertifiedHomotopyTracking
+    @variables x y t a
+    C = AcbField(128)
+    h = a^6 * (x^2 + y^2)
+    compiled = compile_edge_homotopy([x*h + y, y*h - x], [x,y], [a])
+    input = CircuitInput(make_edge_system(compiled,[C(2)],[C(3)]))
+    plan = prepare_certifier(input)
+    @test plan isa TubePlan && plan.input.time_degree == 6
+    @test plan.node_system !== input.system
+    @test isnothing(CH._chart_time_slots(filter(r -> r[2] <= 1, input.terms)))
+    @test CH._chart_time_slots(input.terms).powers == collect(2:6)
+    for f in (evaluate_H, evaluate_Jac, evaluate_dt)
+        point = [C("0.5 +/- 0.01"),C(1,2)]
+        @test all(isequal.(f(input.system,point,C(0.25)),f(plan.node_system,point,C(0.25))))
+    end
+
+    # X=1 chart. Compare cached powers to a direct expansion of each
+    # specialized monomial, including the full Tail4 remainder.
+    terms = CH._chart_terms(input,2)
+    sys = CH._chart_system(C,terms)
+    function reference(z,u)
+        H, J, dt = [zero(u) for _ in 1:2], [zero(u) for _ in 1:2, _ in 1:2], [zero(u) for _ in 1:2]
+        function monomial(c,k,b)
+            v = u isa CH.Tail4 ? CH._tail_scalar(u,c) : C(c)
+            k > 0 && (v *= u^k)
+            for i in 1:2
+                b[i] > 0 && (v *= z[i]^b[i])
+            end
+            v
+        end
+        for (i,k,b,c) in terms
+            H[i] += monomial(c,k,b)
+            k > 0 && (dt[i] += monomial(c*k,k-1,b))
+            for j in 1:2
+                b[j] == 0 && continue
+                J[i,j] += monomial(c*b[j],k,Base.setindex(b,b[j]-1,j))
+            end
+        end
+        (H,J,dt)
+    end
+    same(a,b) = a isa CH.Tail4 ? isequal(a.c,b.c) && isequal(a.d,b.d) : isequal(a,b)
+    for s in (0.125,0.75)
+        jet = CH.Tail4((C(s),C(1),C(0),C(0),C(0)),C("0 +/- 0.125"))
+        for u in (C(s),jet)
+            z = [u+1,u-2]
+            for (f,ref) in zip((evaluate_H,evaluate_Jac,evaluate_dt),reference(z,u))
+                @test all(same.(f(sys,z,u),ref))
+            end
+        end
+    end
 end

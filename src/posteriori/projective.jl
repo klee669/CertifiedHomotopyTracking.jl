@@ -16,6 +16,20 @@ function _chart_terms(input::PolynomialInput{N}, j) where N
     return terms
 end
 
+# Index only repeated powers. The chart owns the indices; values belong
+# to one call, since both the time and the Taylor domain can change.
+function _chart_time_slots(table)
+    any(term -> term[2] > 1, table) || return nothing
+    counts = Dict{Int,Int}()
+    for (_, k, _, _) in table
+        k > 1 && (counts[k] = get(counts,k,0) + 1)
+    end
+    powers = sort!([k for (k,n) in counts if n > 1])
+    isempty(powers) && return nothing
+    index = Dict(k => j for (j,k) in pairs(powers))
+    return (; powers, slots=[get(index,k,0) for (_,k,_,_) in table])
+end
+
 # Bind the specialized Acb coefficients directly. The node evaluators and
 # the polynomial shift see exactly the same terms, even on an edge.
 function _chart_system(C, terms::Vector{_TubeTerm{N}}) where N
@@ -28,13 +42,19 @@ function _chart_system(C, terms::Vector{_TubeTerm{N}}) where N
             push!(jac, (i+(j-1)*N, k, e, c*beta[j]))
         end
     end
-    function values(table, x, t, dims...)
+    function values(table, cache, x, t, dims...)
         # The direct tracker evaluates chart polynomials on time jets.
         jet = t isa Tail4
         y = jet ? [zero(t) for _ in CartesianIndices(dims)] : [C() for _ in CartesianIndices(dims)]
-        for (i, k, beta, c) in table
+        powers = isnothing(cache) ? nothing : [t^k for k in cache.powers]
+        for (a, (i, k, beta, c)) in pairs(table)
             coeff = jet ? _tail_scalar(t,c) : C(c)
-            z = k == 0 ? coeff : k == 1 ? coeff*t : coeff*t^k
+            z = if k <= 1
+                k == 0 ? coeff : coeff*t
+            else
+                slot = isnothing(cache) ? 0 : cache.slots[a]
+                coeff * (slot == 0 ? t^k : powers[slot])
+            end
             for j in 1:N
                 beta[j] == 0 && continue
                 z *= beta[j] == 1 ? x[j] : x[j]^beta[j]
@@ -43,9 +63,10 @@ function _chart_system(C, terms::Vector{_TubeTerm{N}}) where N
         end
         return y
     end
-    cp = CompiledHomotopy((x,t) -> values(terms,x,t,N),
-                          (x,t) -> values(jac,x,t,N,N),
-                          (x,t) -> values(dt,x,t,N), false, N)
+    hslots, jslots, dslots = map(_chart_time_slots, (terms, jac, dt))
+    cp = CompiledHomotopy((x,t) -> values(terms,hslots,x,t,N),
+                          (x,t) -> values(jac,jslots,x,t,N,N),
+                          (x,t) -> values(dt,dslots,x,t,N), false, N)
     return SpecializedHomotopy(cp, C)
 end
 
