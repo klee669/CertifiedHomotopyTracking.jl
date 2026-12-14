@@ -1,0 +1,17 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{tikz}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\draw[->] (0,0) -- (12.35,0) node[right] {$t$};
+\draw[->] (0,0) -- (0,7.35) node[above] {$\mathrm{Re}(x_{1})$};
+\node[below left] at (0,0) {0.1008, 1.292};
+\node[below] at (12.0,0) {0.1128};
+\node[left] at (0,7.0) {1.335};
+\draw[gray!25] (0,0) grid[xstep=1.5,ystep=1.1666666666666667] (12.0,7.0);
+\path[draw=teal!75!black,fill=teal!25,line width=.35pt] (0.0,0.609576803) .. controls (2.0,1.485180204) and (4.0,2.353081385) .. (6.0,3.212743433) -- (6.0,2.603166629) .. controls (4.0,1.743504582) and (2.0,0.875603401) .. (0.0,0.0) -- cycle;
+\draw[black, line width=0.6pt] (0.0,0.304788402) .. controls (2.0,1.180391803) and (4.0,2.048292984) .. (6.0,2.907955031);
+\path[draw=teal!75!black,fill=teal!25,line width=.35pt] (6.0,4.432059639) .. controls (8.0,5.291721686) and (10.0,6.147699126) .. (12.0,7.0) -- (12.0,3.951790784) .. controls (10.0,3.09948991) and (8.0,2.24351247) .. (6.0,1.383850423) -- cycle;
+\draw[black, line width=0.6pt] (6.0,2.907955031) .. controls (8.0,3.767617078) and (10.0,4.623594518) .. (12.0,5.475895392);
+\fill[black] (6.0,2.907955031) circle[radius=1.45pt];
+\end{tikzpicture}
+\end{document}
