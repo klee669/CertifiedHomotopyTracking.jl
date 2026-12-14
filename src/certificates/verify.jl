@@ -146,6 +146,9 @@ end
 function _replay_columns(equations, curve, P, ::Val{N}) where N
     columns = Dict{NTuple{N,Int},Vector{Nemo.AcbPolyRingElem}}()
     column(beta) = get!(() -> [P() for _ in 1:N], columns, beta)
+    # Local to this independently reconstructed curve. Affine time needs
+    # no cache, and different tubes must never share polynomial values.
+    time_powers = nothing
     for i in 1:N
         # The identity term must also be included if its H column is absent.
         column(ntuple(j -> Int(i == j), Val(N)))
@@ -155,7 +158,18 @@ function _replay_columns(equations, curve, P, ::Val{N}) where N
         for (powers, c) in zip(Nemo.exponent_vectors(f), Nemo.coefficients(f))
             beta = ntuple(j -> powers[j+1], Val(N))
             value = get!(() -> P(), coeffs, beta)
-            term = powers[1] == 0 ? P(c) : P(c) * curve.T^powers[1]
+            k = powers[1]
+            term = if k < 2
+                k == 0 ? P(c) : P(c) * curve.T
+            else
+                if isnothing(time_powers)
+                    time_powers = Dict{Int,Nemo.AcbPolyRingElem}()
+                end
+                factor = get!(time_powers, k) do
+                    curve.T^k
+                end
+                P(c) * factor
+            end
             Nemo.add!(value, value, term)
         end
         for axis in 1:N

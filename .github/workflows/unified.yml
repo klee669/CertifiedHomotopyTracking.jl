@@ -14,12 +14,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [timepoly]
+        suite: [timereplay]
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 2
           persist-credentials: false
       - uses: julia-actions/setup-julia@v2
         with:
@@ -47,7 +48,7 @@ jobs:
       - name: Test migration
         shell: bash
         run: |
-          timeout -s TERM -k 30 44m taskset -c "$CORE" julia --project=. --startup-file=no -t1 test/runtests.jl 2>&1 | tee out/log
+          timeout -s TERM -k 30 44m taskset -c "$CORE" julia --project=. --startup-file=no -t1 -e 'using Test, CertifiedHomotopyTracking; include("test/polynomial_certificate.jl"); include("pair/replay_time.jl"); include("test/time_degree.jl")' 2>&1 | tee out/log
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -104,3 +104,20 @@ end
         end
     end
 end
+
+@testset "Independent replay reuses powers only within a tube" begin
+    CH = CertifiedHomotopyTracking
+    C = AcbField(128)
+    P, v = Nemo.polynomial_ring(C, "v"; cached=false)
+    S, (u, a, b) = Nemo.polynomial_ring(C, ["u","a","b"]; cached=false)
+    equations = [(1+u+u^6)*a*b + u^6*a, u^6*b + u^2]
+    p, q = 1+v^3, 2-v^3
+    for T in (v, 1+2v, v)
+        columns = CH._replay_columns(equations, (;p=[p,q], T), P, Val(2))
+        f = 1+T+T^6
+        @test columns[(0,0)] == [f*p*q+T^6*p, T^6*q+T^2]
+        @test columns[(1,0)] == [f*q+T^6, P()]
+        @test columns[(0,1)] == [f*p, T^6]
+        @test columns[(1,1)] == [f, P()]
+    end
+end
