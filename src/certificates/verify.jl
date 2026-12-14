@@ -207,7 +207,9 @@ transverse coefficient, without calling HC, refining nodes or searching for
 radii. Returns `success`, `status`, `failed_tube` (0 before the first tube),
 counts of verified `tubes`, `nodes`, `links`, the worst tube score `max_q`,
 and an `endpoint_region` only on success. A failed sufficient test does not
-imply that the path is singular. File IO errors propagate.
+imply that the path is singular. Replay does not trust the search or its
+optimized node evaluator, but shares the original compiled system and ball
+arithmetic with the generator. File IO errors propagate.
 """
 function verify_certificate(input::PolynomialInput, start, source::Union{IO,AbstractString})
     witness = try

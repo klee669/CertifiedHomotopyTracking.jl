@@ -100,14 +100,24 @@ nodes can require a new certified midpoint.
 ```text
 Start at the first node.
 While the target has not been reached:
-    Choose a future node near the proposed time, or the next node if unmerged.
+    Choose the nearest future node to the target (ties go left).
     Try one tube, including the required node boxes.
     If accepted: advance and propose twice the accepted span.
-    If rejected with interior nodes: shorten on the same mesh and retry.
+    If rejected with interior nodes: halve the span, capped at the previous node, and retry.
     Otherwise: certify a midpoint and cover both halves recursively.
                Stop if the depth limit or an unresolved node prevents this.
+               On success, propose the original adjacent span for the next trial.
 Check the first root, every link and the final time.
 ```
+
+The serial controller starts with a proposed span of `0.1` in the original
+time coordinate. With `coarsen=false` it always chooses the next mesh node.
+A quadratic and a cubic inverse tried on the same pair count as **one**
+candidate. For a single completed serial affine pass, each inserted midpoint
+adds two child trials. Thus if `B` tubes were accepted, `D` midpoints inserted
+and `W` nonadjacent candidates rejected, the trial count is `B + D + W`.
+Count discarded parallel trials and any initial affine attempt before a
+projective retry separately.
 
 `coarsen=false` and `max_depth=0` control different branches of this
 procedure. Try them on [one fixed trace](posteriori/low-level.md).

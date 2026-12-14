@@ -21,6 +21,9 @@ Common variety options:
 - `max_iter=20`: maximum radius/refinement attempts.
 """
 function refine_moore_box(sys::SpecializedHomotopy, x::AbstractVector{AcbFieldElem}, t, r_init, A_init; tau=0.125, max_radius=1.0)
+    _check_krawczyk_threshold(tau)
+    _check_krawczyk_radius(r_init)
+    _check_krawczyk_radius(max_radius)
     y = copy(x)
     state = (y=y, A=A_init, t=t, Hy=evaluate_H(sys, y, t))
     return _refine_moore_box(sys, state, sys.RR(r_init); rho=tau, max_radius)

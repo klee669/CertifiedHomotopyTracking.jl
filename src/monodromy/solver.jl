@@ -132,6 +132,8 @@ Transport certified roots along a graph using Rouché certification or the
 direct tracker. Initial vectors are numerical seeds, not proofs. Success
 means that each edge gives a bijection on the requested number of roots;
 it does not prove that the degree bound supplied by the user is exact.
+Supply fresh edges between the given vertices. Existing correspondences
+are not certificates for this system or for the current ordering of roots.
 """
 function solve_monodromy(cp::CompiledHomotopy, vertices::Vector{Vertex}, edges::Vector{Edge};
         max_roots::Integer=20, method::Symbol=:posteriori, posteriori=nothing,
@@ -144,6 +146,19 @@ function solve_monodromy(cp::CompiledHomotopy, vertices::Vector{Vertex}, edges::
     root_match === :certified || throw(ArgumentError("monodromy requires certified root matching"))
     max_attempts >= 1 || throw(ArgumentError("max_attempts must be positive"))
     max_roots > 0 && !isempty(edges) || throw(ArgumentError("need edges and a positive fiber size"))
+    members = Base.IdSet{Vertex}(vertices)
+    tables = Base.IdSet{Vector{Tuple{Int,Int}}}()
+    for e in edges
+        e.node1 in members && e.node2 in members ||
+            throw(ArgumentError("both edge endpoints must belong to vertices"))
+        for table in (e.correspondence12, e.correspondence21)
+            isempty(table) ||
+                throw(ArgumentError("solve_monodromy requires fresh edges with empty correspondences"))
+            table in tables &&
+                throw(ArgumentError("each edge direction needs its own correspondence table"))
+            push!(tables, table)
+        end
+    end
     workers = _thread_count(threading,ntasks)
     options = method === :posteriori ? posteriori_options : track_options
     options = merge(options, (; show_display=false))

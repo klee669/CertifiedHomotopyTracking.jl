@@ -64,11 +64,18 @@ including candidates subsequently rejected. Their number is
 ## What the verifier recomputes
 
 Version 1 stores rational times, exact dyadic center proposals, node half-widths,
-inverse interpolation degrees and tube radii. The checker uses the original
-system evaluators and Nemo, but recomputes the node tests, interpolation,
-polynomial substitution and Bernstein bounds separately from the generator.
-It does not run HC or search for radii. A failure can mean insufficient
-precision or an inconclusive bound; it does not establish nonexistence.
+inverse interpolation degrees and tube radii. The checker recomputes the
+node tests, interpolation, polynomial substitution and Bernstein bounds.
+It does not run HC, use the optimized node evaluator or generation caches,
+or search for radii.
+
+Replay is independent of the **search**, not of the input compiler or
+arithmetic. Both paths rely on the supplied system's original compiled
+evaluators for the equations and derivatives, and on Nemo/FLINT ball
+arithmetic. Replay cannot detect a mistake shared by those evaluators,
+such as a coefficient rounded before compilation. A failed check can mean
+insufficient precision or an inconclusive bound; it does not establish
+nonexistence.
 
 Use `check.success` before inspecting the endpoint. On failure,
 `check.status` describes the unresolved test and `check.failed_tube`

@@ -1,5 +1,27 @@
 # Changelog
 
+## 2.0.1
+
+### Fixed
+
+- Preserve the real and imaginary parts of symbolic complex coefficients
+  separately until ball conversion. In particular, a floating-point part no
+  longer forces a large integer or a rational in the other part to Float64.
+  This cannot recover digits lost before constructing the symbolic input.
+- Restrict node evaluator rewrites to recognized Symbolics array layouts and
+  scalar operations. Unrecognized expressions keep their original evaluator.
+- Reject invalid Krawczyk thresholds and radii instead of accepting a
+  noncontracting test. Root matching cannot shrink its comparison box
+  below the size required to enclose both inputs.
+- Check custom monodromy graphs before transport. Pre-filled or shared
+  correspondence tables and edges outside the supplied vertex list now
+  raise `ArgumentError`. Rebuild the edges with `build_edges` for each solve.
+
+### Maintenance
+
+- Remove unused direct dependencies on IntervalArithmetic and IntervalBoxes.
+  The public re-exports and v1 certificate format are unchanged.
+
 ## 2.0.0
 
 This is a breaking release. See [Migrating from 1.x](docs/src/migration.md)

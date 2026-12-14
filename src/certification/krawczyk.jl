@@ -91,8 +91,20 @@ function compute_preconditioner(sys::SpecializedHomotopy, x::AbstractVector{AcbF
     return inv_acb(J_val, CC)
 end
 
-"""Test the outward-rounded Krawczyk norm against the strict bound rho."""
+function _check_krawczyk_threshold(rho)
+    isfinite(rho) && 0 < rho <= 1 ||
+        throw(ArgumentError("Krawczyk threshold must be in (0, 1]."))
+end
+
+function _check_krawczyk_radius(r)
+    isfinite(r) && r > 0 ||
+        throw(ArgumentError("Krawczyk radius must be positive and finite."))
+end
+
+"""Test the outward-rounded Krawczyk norm against a strict threshold in (0, 1]."""
 function krawczyk_test(sys::SpecializedHomotopy, x::AbstractVector{AcbFieldElem}, t, r; rho=0.7)
+    _check_krawczyk_threshold(rho)
+    _check_krawczyk_radius(r)
     A = compute_preconditioner(sys, x, t)
     return krawczyk_test(sys, x, t, r, A; rho=rho)
 end
@@ -109,6 +121,7 @@ krawczyk_operator(sys::SpecializedHomotopy, x::AbstractVector{AcbFieldElem}, t, 
 # `fx` is H(x, t). It does not depend on the radius, so callers sweeping r over
 # a range (the Moore box growth loop) evaluate it once and pass it in.
 function krawczyk_operator(sys::SpecializedHomotopy, x::AbstractVector{AcbFieldElem}, t, r, A::AbstractMatrix{AcbFieldElem}, fx::AbstractVector)
+    _check_krawczyk_radius(r)
     CC = sys.CC; RR = sys.RR
     n = length(x)
 
@@ -165,6 +178,7 @@ krawczyk_test(sys::SpecializedHomotopy, x::AbstractVector{AcbFieldElem}, t, r, A
     krawczyk_test(sys, x, t, r, A, evaluate_H(sys, x, t); rho=rho)
 
 function krawczyk_test(sys::SpecializedHomotopy, x::AbstractVector{AcbFieldElem}, t, r, A::AbstractMatrix{AcbFieldElem}, fx::AbstractVector; rho=0.7)
+    _check_krawczyk_threshold(rho)
     K = krawczyk_operator(sys, x, t, r, A, fx)
     k_norm = norm_inf(K)
 

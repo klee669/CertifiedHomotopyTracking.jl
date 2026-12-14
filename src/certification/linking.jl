@@ -24,7 +24,8 @@ function _enclosing_radius_about(center::Vector{AcbFieldElem}, xs::Vector{AcbFie
     for x in xs
         length(center) == length(x) || throw(DimensionMismatch("Cannot compare roots with different dimensions."))
         for i in eachindex(center)
-            r = max(r, inflate * _box_norm(x[i] - center[i]))
+            distance = _box_norm(x[i] - center[i])
+            r = max(r, distance, inflate * distance)
         end
     end
     return r
@@ -58,6 +59,7 @@ Try to certify that `x` and `y` represent the same root of `sys` at parameter
 value `t`.
 
 Returns `(status, k_norm, radius)` where `status` is `:same` or `:unknown`.
+The comparison box must enclose both inputs: `inflate >= 1`, `min_radius > 0`.
 """
 function same_root_krawczyk(
     sys::SpecializedHomotopy,
@@ -68,6 +70,10 @@ function same_root_krawczyk(
     inflate=1.1,
     min_radius=1e-12,
 )
+    _check_krawczyk_threshold(rho)
+    _check_krawczyk_radius(min_radius)
+    isfinite(inflate) && inflate >= 1 ||
+        throw(ArgumentError("inflate must be finite and at least 1."))
     x_tracking = _tracking_coordinates(sys, x)
     y_tracking = _tracking_coordinates(sys, y)
 
