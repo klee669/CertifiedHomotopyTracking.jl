@@ -1,0 +1,36 @@
+name: Five point Arb only
+on:
+  push:
+    branches: [codex/five-arb-dec14]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  camera:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 115
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: gl-linux
+          run-id: 47826951958
+          github-token: ${{ github.token }}
+          path: dist
+      - name: Single pinned CPU, unmodified algpath af0f7d8
+        run: |
+          mkdir report
+          echo 'bfc3a7689eff20f662cf65589d1504f31423022e79a2ae15903ed41e4f8e1d9a  dist/algpath' | sha256sum -c -
+          chmod +x dist/algpath
+          lscpu > report/cpu
+          CORE=$(python3 -c 'import os;print(min(os.sched_getaffinity(0)))')
+          taskset -c "$CORE" python3 -u five/bench.py dist/algpath 2>&1 | tee report/log
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: five-arb
+          path: report/
+          retention-days: 14
