@@ -1,0 +1,16 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{tikz}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\draw[->] (0,0) -- (12.35,0) node[right] {$\mathrm{Re}(x_{1})$};
+\draw[->] (0,0) -- (0,7.35) node[above] {$\mathrm{Re}(x_{2})$};
+\node[below left] at (0,0) {0.9584, 0.9584};
+\node[below] at (12.0,0) {1.042};
+\node[left] at (0,7.0) {1.042};
+\draw[gray!25] (0,0) grid[xstep=1.5,ystep=1.1666666666666667] (12.0,7.0);
+\draw[draw=blue!70!black, fill=blue!18, line width=0.25pt, fill opacity=0.28] (1.4921111744286066,0.8703981850833539) rectangle (10.507888825571394,6.129601814916646);
+\draw[draw=blue!70!black, fill=blue!18, line width=0.25pt, fill opacity=0.28] (1.0413223053060228,0.6074380114285133) rectangle (10.958677694693977,6.392561988571487);
+\draw[draw=blue!70!black, fill=blue!18, line width=0.25pt, fill opacity=0.28] (0.5454545408745833,0.3181818155101736) rectangle (11.454545459125416,6.681818184489827);
+\draw[draw=blue!70!black, fill=blue!18, line width=0.25pt, fill opacity=0.28] (0.0,0.0) rectangle (12.0,7.0);
+\end{tikzpicture}
+\end{document}
