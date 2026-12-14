@@ -1,0 +1,52 @@
+name: Five point posteriori 4 threads
+on:
+  push:
+    branches: [codex/five-post4-dec14]
+permissions:
+  contents: read
+env:
+  JULIA_NUM_THREADS: '4'
+  OPENBLAS_NUM_THREADS: '1'
+  JULIA_PKG_PRECOMPILE_AUTO: '0'
+  JULIA_NUM_PRECOMPILE_TASKS: '2'
+jobs:
+  posteriori:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12.6'
+      - uses: julia-actions/cache@v2
+        with:
+          delete-old-caches: 'false'
+      - name: Prepare 4-thread run
+        shell: bash
+        run: |
+          mkdir out
+          git rev-parse HEAD > out/revision
+          lscpu > out/cpu
+          nproc > out/cores
+          # GAP 0.17.2 uses a moving "latest" URL. Fetch the same tarball from its exact tag.
+          julia --project=. -e 'using Pkg; Pkg.Artifacts.download_artifact(Base.SHA1("85ac41f54aedd09fb370d977dd6ee3309684056d"), "https://github.com/bh11/crisp/releases/download/CrISP-1.4.8/crisp-1.4.8.tar.bz2", "3360e17c1611a2ab1654d982aade5566a1c048c795675e321cbf15d06248d569")'
+          for i in 1 2 3; do
+            if [ "$i" = 2 ]; then export JULIA_PKG_SERVER=https://us-east.pkg.julialang.org; fi
+            if [ "$i" = 3 ]; then export JULIA_PKG_SERVER=https://us-west.pkg.julialang.org; fi
+            if julia --project=. -e 'using Pkg; Pkg.instantiate(;allow_autoprecomp=false); using CertifiedHomotopyTracking; @assert isdefined(Main,:CircuitInput)' 2>&1 | tee -a out/setup.log; then exit 0; fi
+            sleep 5
+          done
+          exit 1
+      - name: Posteriori 120 paths
+        shell: bash
+        run: |
+          /usr/bin/time -v -o out/time julia --project=. --startup-file=no -t4 five/camera4.jl 2>&1 | tee out/log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: five-post4
+          path: out/
+          retention-days: 14
+          if-no-files-found: error

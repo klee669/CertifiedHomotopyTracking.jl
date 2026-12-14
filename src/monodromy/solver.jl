@@ -36,24 +36,36 @@ function _vertex_root(sys, point, time; seed=false, terminal=nothing)
     return nothing
 end
 
+function _account_five!(m, r)
+    m[1] += r.counts.trials
+    m[2] += r.counts.rejected
+    if haskey(r,:affine_cert)
+        m[3] += 1
+        _account_five!(m, r.affine_cert)
+    end
+    return r
+end
+
 # The path must remain the same oriented edge. Only the HC proposal
 # changes. Never splice correspondences produced on different detours.
-function _edge_certificate(plan, center, options)
-    result = certify_posteriori(plan, center; options...)
+function _edge_certificate(plan, center, options, meter)
+    result = _account_five!(meter, certify_posteriori(plan, center; options...))
     haskey(options,:trace) && return result
     for step in (1/32, 1/128)
         result.status in (:node_refinement_failed, :midpoint_failed, :max_depth, :hc_failed) || break
+        meter[4] += 1
         trace = _tube_hc_trace(plan,center; max_step_size=step)
-        result = certify_posteriori(plan,center; trace, options...)
+        result = _account_five!(meter, certify_posteriori(plan,center; trace, options...))
     end
     return result
 end
 
 function _transport(plan, start, options)
     sys = plan.input.system
+    meter = zeros(Int,4)
     result = plan isa DirectTracker ?
         track_path(plan,get_mid_vec(start); options...) :
-        _edge_certificate(plan,get_mid_vec(start),options)
+        _edge_certificate(plan,get_mid_vec(start),options,meter)
     success(result) || return (; status=result.status, box=nothing)
     if result isa PosterioriPathResult
         first_edge = first(result.tubes)
@@ -68,7 +80,14 @@ function _transport(plan, start, options)
     isempty(region) && return (; status=:non_affine, box=nothing)
     terminal = result isa PosterioriPathResult ? last(result.tubes) : nothing
     box = _vertex_root(sys, region, 1; terminal)
-    return (; status=isnothing(box) ? :endpoint_link_failed : :success, box, terminal)
+    metrics = if result isa PosterioriPathResult
+        (; accepted=length(result.tubes), rejected=meter[2], trials=meter[1],
+           abandoned=meter[1]-meter[2]-length(result.tubes), chart_retries=meter[3],
+           hc_retries=meter[4], hc=result.original_segments, links=length(result.links),
+           linked=all(result.links), splits=result.counts.splits, depth=result.max_depth,
+           chart=result.certification_chart, worker=Threads.threadid())
+    end
+    return (; status=isnothing(box) ? :endpoint_link_failed : :success, box, terminal, metrics)
 end
 
 function _match_vertex!(sys, pool, box, limit, terminal)
@@ -112,7 +131,7 @@ function solve_monodromy(cp::CompiledHomotopy, vertices::Vector{Vertex}, edges::
         max_roots::Integer=20, method::Symbol=:posteriori, posteriori=nothing,
         max_attempts::Integer=10, show_progress=false, root_match=:certified,
         track_options=(;), posteriori_options=(;), threading=false,
-        ntasks=Threads.nthreads(), return_result=true)
+        ntasks=Threads.nthreads(), return_result=true, audit=nothing)
     isnothing(posteriori) || (method = posteriori ? :posteriori : :direct)
     method in (:direct,:posteriori) || throw(ArgumentError("unknown monodromy method"))
     root_match === :certified || throw(ArgumentError("monodromy requires certified root matching"))
@@ -162,6 +181,7 @@ function solve_monodromy(cp::CompiledHomotopy, vertices::Vector{Vertex}, edges::
                     failed[(k,forward,i)] = :ambiguous_root
                     continue
                 end
+                isnothing(audit) || push!(audit,(; edge=k,forward,source=i,target=j,answer.metrics...))
                 push!(f,(i,j))
                 push!(b,(j,i))
                 successes += 1
