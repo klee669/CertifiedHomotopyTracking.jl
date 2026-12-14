@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [legacy96]
+        suite: [eta96]
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     steps:
