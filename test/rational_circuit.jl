@@ -68,7 +68,7 @@ end
     @test CircuitInput(make_edge_system(edge,[C(1)],[C(2)])) isa PolynomialInput
     @test_throws ArgumentError CircuitInput(edge,C)
     r = CircuitInput(compile_homotopy([x-1-t^2],[x],t),C)
-    @test r isa CircuitInput && !(r isa PolynomialInput)
+    @test r isa PolynomialInput && r.time_degree == 2
     tr2=(;success=true,trace=[(;t=s,x=ComplexF64[1+s^2]) for s in 0:0.125:1])
     @test certify_posteriori(r,[1];trace=tr2).success
     @test !(CircuitInput(compile_homotopy([x/(2-t)-1],[x],t),C) isa PolynomialInput)

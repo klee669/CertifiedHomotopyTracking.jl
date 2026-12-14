@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [posteriori, direct]
+        suite: [regression]
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     steps:
@@ -47,7 +47,7 @@ jobs:
       - name: Test migration
         shell: bash
         run: |
-          timeout -s TERM -k 30 44m taskset -c "$CORE" julia --project=. --startup-file=no -t1 pair/camera_time.jl "${{ matrix.suite }}" 2>&1 | tee out/log
+          timeout -s TERM -k 30 44m taskset -c "$CORE" julia --project=. --startup-file=no -t1 test/runtests.jl 2>&1 | tee out/log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
