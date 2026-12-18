@@ -2,7 +2,8 @@ function check_rational_paths(CH, finite, pole, coupled, curved, hit)
     samples(f, grid) = (; success=true,
         trace=[(; t=s, x=ComplexF64[f(s)...]) for s in grid])
     tr = samples(s -> [s], 0:1//8:1)
-    for policy in (:eager, :lazy)
+    @test CH.certify_posteriori(finite, [0]; trace=tr).node_policy === :lazy
+    for policy in (:lazy, :eager)
         result = CH.certify_posteriori(finite, [0]; trace=tr, node_policy=policy)
         @test result.success && result.method === :rouche_circuit
         @test result.counts.accepted > 1 && result.counts.splits == 0

@@ -27,7 +27,7 @@ and [2.0 release notes](CHANGELOG.md) before running an older script.
 
 * `track_path`: validated direct tracking with Taylor predictors, Arb and Krawczyk tests.
 * `certify_posteriori`: certify an HC trace with connected Rouché tubes. The default
-  merges intervals and checks the internal HC nodes. A failed proof never supplies an endpoint.
+  merges intervals and certifies candidate boundaries. A failed proof never supplies an endpoint.
 * `solve_monodromy`: transport isolated roots using the posteriori engine by default.
 * `certified_variety_approximation`: certify local boxes on a variety.
 
@@ -72,7 +72,7 @@ tracker = prepare_tracker(input)
 certifier = prepare_certifier(input)
 direct = track_path(tracker, start; precision=128)
 trace = collect_hc_trace(certifier, start)
-post = certify_posteriori(certifier, start; trace, node_policy=:eager, coarsen=true)
+post = certify_posteriori(certifier, start; trace, coarsen=true)
 ```
 
 `CircuitInput` selects the specialized polynomial engine where possible.
@@ -80,8 +80,9 @@ Other supported circuits, including variable denominators, stay affine.
 Use `chart=:projective` on the direct tracker or `prepare_tracker` to allow
 chart changes for polynomials. Posteriori `chart=:auto` first tries affine
 certification, then retries eligible failures in projective charts while
-requiring a finite affine path. `node_policy=:lazy` certifies the connected
-chain, not the membership of every skipped HC sample.
+requiring a finite affine path. The default `node_policy=:lazy` certifies the
+connected path. Use `node_policy=:eager` to also check that all refined HC
+nodes belong to it, or `posteriori_options=(; node_policy=:eager)` for monodromy.
 
 For direct visualization use `store_boxes=true` or `visualize="path.tex"`.
 Posteriori results retain the tubes. For an affine path,

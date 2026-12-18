@@ -231,7 +231,7 @@ end
 """
     certify_projective_posteriori(input::PolynomialInput, start;
         trace=nothing, projective_chart=:auto, require_affine=false,
-        max_depth=8, node_policy=:eager, threading=false, ntasks=Threads.nthreads(),
+        max_depth=8, node_policy=:lazy, threading=false, ntasks=Threads.nthreads(),
         show_display=isinteractive())
     certify_projective_posteriori(plan::TubePlan, start; kwargs...)
 
@@ -253,7 +253,7 @@ The affine v1 certificate format does not support projective paths.
 """
 function certify_projective_posteriori(input::PolynomialInput{N}, start; trace=nothing,
         projective_chart=:auto, require_affine::Bool=false,
-        max_depth::Integer=8, node_policy::Symbol=:eager, coarsen::Bool=true,
+        max_depth::Integer=8, node_policy::Symbol=:lazy, coarsen::Bool=true,
         threading::Bool=false, ntasks::Integer=Threads.nthreads(),
         show_progress::Bool=isinteractive(), show_display::Bool=show_progress) where N
     return certify_projective_posteriori(TubePlan(input), start; trace, projective_chart,
@@ -262,7 +262,7 @@ end
 
 function certify_projective_posteriori(base::TubePlan{N,<:PolynomialInput}, start; trace=nothing,
         projective_chart=:auto, require_affine::Bool=false,
-        max_depth::Integer=8, node_policy::Symbol=:eager, coarsen::Bool=true,
+        max_depth::Integer=8, node_policy::Symbol=:lazy, coarsen::Bool=true,
         threading::Bool=false, ntasks::Integer=Threads.nthreads(),
         show_progress::Bool=isinteractive(), show_display::Bool=show_progress) where N
     input = base.input

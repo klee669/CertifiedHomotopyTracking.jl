@@ -129,7 +129,9 @@ end
                     show_display=isinteractive())
 
 Transport certified roots along a graph using Rouché certification or the
-direct tracker. Initial vectors are numerical seeds, not proofs. Success
+direct tracker. Posteriori transport uses lazy boundary certification by default.
+Pass `posteriori_options=(; node_policy=:eager)` to include all refined HC nodes.
+Initial vectors are numerical seeds, not proofs. Success
 means that each edge gives a bijection on the requested number of roots;
 it does not prove that the degree bound supplied by the user is exact.
 Supply fresh edges between the given vertices. Existing correspondences

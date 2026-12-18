@@ -73,8 +73,8 @@ good = certify_posteriori(plan, [1]; trace=tr)
 Check `result.certification_chart`. After an automatic retry,
 `haskey(result, :affine_cert)` lets you distinguish the original affine
 failure from the final result. See [Projective Certification](posteriori/projective.md).
-Changing to `node_policy=:lazy` changes what is certified about skipped
-nodes. It is not a way to validate a questionable sample.
+The default `node_policy=:lazy` makes no claim about skipped samples.
+Use `node_policy=:eager` to check all refined HC nodes against the chain.
 
 ## Saved witnesses and monodromy
 

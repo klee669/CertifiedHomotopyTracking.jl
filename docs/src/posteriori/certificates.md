@@ -34,23 +34,23 @@ check.tubes, check.links, check.max_q, check.endpoint_region
 
 The caller supplies the trusted system and start approximation, not a function
 loaded from the file. Use the same precision or higher. The first isolated
-box must contain the specified start. The default format includes all saved
-interior nodes; `include_interior=false` stores only the shared boundaries.
-Both verify the connected path from time zero to one. Only the former also
-checks the listed interior boxes. Neither authenticates an external HC trace.
+box must contain the specified start. Lazy paths save only tube boundaries.
+Eager paths also save interior nodes unless `include_interior=false`.
+Both formats verify the connected path from time zero to one. Only the
+all-node format checks the listed interior boxes. Neither authenticates an external HC trace.
 
 ## Which nodes are checked?
 
-With the default `node_policy=:eager`, all refined HC nodes must belong to
-the certified chain. To use the trace only to select candidate boundaries:
+The default `node_policy=:lazy` certifies candidate boundaries. To require
+all refined HC nodes to belong to the chain, reuse the trace in eager mode:
 
 ```@example polynomial_replay
-lazy = certify_posteriori(problem, start; trace=path.hc_trace, node_policy=:lazy,
-                          certification_chart=:affine)
-@assert lazy.success
-save_certificate(lazy, "boundaries.wit")
-@assert verify_certificate(problem, start, "boundaries.wit").success
-lazy.certified_hc_nodes, lazy.counts.splits
+eager = certify_posteriori(problem, start; trace=path.hc_trace, node_policy=:eager,
+                           certification_chart=:affine)
+@assert eager.success
+save_certificate(eager, "allnodes.wit")
+@assert verify_certificate(problem, start, "allnodes.wit").success
+path.certified_hc_nodes, eager.certified_hc_nodes
 ```
 
 Lazy mode still certifies the start, each boundary and the entire path.

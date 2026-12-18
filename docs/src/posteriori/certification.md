@@ -43,7 +43,7 @@ direct homotopy, or on `make_edge_system` for a parameter edge.
 | `trace` | `nothing` | Run HC, or supply a [trace](low-level.md) of this path. |
 | `coarsen` | `true` | Try merging adjacent HC intervals. Turning it off does not disable subdivision. |
 | `max_depth` | `8` | Maximum recursive bisection depth within an original interval. Zero forbids new midpoints. |
-| `node_policy` | `:eager` | Isolate all HC nodes. `:lazy` isolates candidate boundaries only. |
+| `node_policy` | `:lazy` | Isolate candidate boundaries. `:eager` also checks all refined interior HC nodes. |
 | `chart` | `:auto` | Start affine; eligible polynomial failures can trigger a [projective retry](projective.md). Circuits stay affine. |
 | `certification_chart` | `chart` | Explicit policy, taking precedence over `chart`. |
 | `threading` | `false` | Allow independent blocks on long traces. |

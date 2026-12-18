@@ -48,11 +48,11 @@
     @testset "Merge, shared boundaries and strict parsing" begin
         input = problem([x^2-1], [x])
         tr = trace([(k//16, [1]) for k in 0:16])
-        path = certify_posteriori(input, [1]; trace=tr)
+        path = certify_posteriori(input, [1]; trace=tr, node_policy=:eager)
         data = encode(path)
         compact = encode(path; include_interior=false)
         @test length(compact) < length(data)
-        lazy = certify_posteriori(input, [1]; trace=tr, node_policy=:lazy)
+        lazy = certify_posteriori(input, [1]; trace=tr)
         saved = load_certificate(input, IOBuffer(encode(lazy)))
         @test saved.mode === :boundaries && all(t -> isempty(t.inside), saved.tubes)
         @test_throws ArgumentError encode(lazy; include_interior=true)

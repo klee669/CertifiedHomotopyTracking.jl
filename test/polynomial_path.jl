@@ -33,7 +33,7 @@
     end
 
     @testset "All internal nodes belong to the chain" begin
-        result = certify_posteriori(line, [0]; trace=tr)
+        result = certify_posteriori(line, [0]; trace=tr, node_policy=:eager)
         @test result.success && result.ok && result.status === :success
         @test result.method == :rouche && result.hc_trace === tr
         @test [e.b.t for e in result.tubes] == [1//8, 3//8, 7//8, 1]
@@ -46,7 +46,7 @@
         @test only(solution(result)) ≈ 1
         @test first(result.tubes).inside[1].t == 1//16
         @test result.node_policy === :eager && result.certified_hc_nodes == 17
-        lazy = certify_posteriori(line, [0]; trace=tr, node_policy=:lazy)
+        lazy = certify_posteriori(line, [0]; trace=tr)
         @test lazy.success && lazy.node_policy === :lazy
         @test lazy.certified_hc_nodes == 5 && lazy.counts.interior == 0
         @test lazy.links == result.links && all(e -> isempty(e.inside), lazy.tubes)
@@ -58,11 +58,12 @@
         edge = compile_edge_homotopy([x-p], [x], [p])
         input = PolynomialInput(make_edge_system(edge, [C(0)], [C(1)]))
         backwards = trace((sample(1-s,s) for s in grid)...)
-        rev = certify_posteriori(input, [0]; trace=backwards)
+        rev = certify_posteriori(input, [0]; trace=backwards, node_policy=:eager)
         @test rev.success && rev.counts == result.counts
         @test [e.b.t for e in rev.tubes] == [e.b.t for e in result.tubes]
         @test only(solution(rev)) ≈ 1
-        lazy_rev = certify_posteriori(input, [0]; trace=backwards, node_policy=:lazy)
+        lazy_rev = CH._edge_certificate(CH.TubePlan(input), [C(0)], (; trace=backwards))
+        @test lazy_rev.node_policy === :lazy
         @test lazy_rev.success && lazy_rev.certified_hc_nodes == 5
         @test [e.b.t for e in lazy_rev.tubes] == [e.b.t for e in rev.tubes]
     end
@@ -85,7 +86,7 @@
         shifted = PolynomialInput(compile_homotopy([(1+32*(1-t))*x - 1], [x], t), C)
         times = [k//64 for k in 0:64]
         fine = trace((sample(s,1/(1+32*(1-s))) for s in times)...)
-        retried = certify_posteriori(shifted, [1/33]; trace=fine, max_depth=0)
+        retried = certify_posteriori(shifted, [1/33]; trace=fine, node_policy=:eager, max_depth=0)
         @test retried.ok && retried.counts.rejected > 0 && retried.counts.splits == 0
         @test all(e -> e.ok || !isempty(e.inside), retried.attempts)
         lazy = certify_posteriori(shifted, [1/33]; trace=fine, node_policy=:lazy, max_depth=0)
@@ -94,10 +95,10 @@
         for e in lazy.attempts
             @test all(f -> e.b.t != f.b.t || e.b === f.b, lazy.attempts)
         end
-        split = certify_posteriori(fast, [1]; trace=pair, node_policy=:lazy)
+        split = certify_posteriori(fast, [1]; trace=pair, node_policy=:eager)
         @test split.ok && split.counts == result.counts && all(split.links)
         @test split.certified_hc_nodes == 2 && split.counts.splits > 0
-        @test certify_posteriori(fast, [1]; trace=pair, node_policy=:lazy, max_depth=0).status === :max_depth
+        @test certify_posteriori(fast, [1]; trace=pair, node_policy=:eager, max_depth=0).status === :max_depth
     end
 
     @testset "Failures cannot return a certified endpoint" begin
@@ -111,21 +112,21 @@
         @test mismatch.status === :start_mismatch && isempty(mismatch.attempts)
         singular = trace(sample(0,1),sample(1,0))
         @test certify_posteriori(branches, [1]; trace=singular).status === :node_refinement_failed
-        @test certify_posteriori(branches, [1]; trace=singular, node_policy=:lazy).status === :node_refinement_failed
-        @test certify_posteriori(branches, [1]; trace=jump, node_policy=:lazy).status === :midpoint_failed
-        @test certify_posteriori(branches, [-1]; trace=jump, node_policy=:lazy).status === :start_mismatch
+        @test certify_posteriori(branches, [1]; trace=singular, node_policy=:eager).status === :node_refinement_failed
+        @test certify_posteriori(branches, [1]; trace=jump, node_policy=:eager).status === :midpoint_failed
+        @test certify_posteriori(branches, [-1]; trace=jump, node_policy=:eager).status === :start_mismatch
         # The second sample is not a candidate boundary. A successful
         # boundary-only chain does not certify membership of that sample.
         wrong = trace((sample(s, s == 1//16 ? -1 : 1) for s in grid)...)
-        @test !certify_posteriori(branches, [1]; trace=wrong, max_depth=0).success
-        path = certify_posteriori(branches, [1]; trace=wrong, node_policy=:lazy)
+        @test !certify_posteriori(branches, [1]; trace=wrong, node_policy=:eager, max_depth=0).success
+        path = certify_posteriori(branches, [1]; trace=wrong)
         @test path.success && only(solution(path)) ≈ 1
         @test path.certified_hc_nodes == 5
         wrong.trace[2] = sample(1//16, 0)
-        @test certify_posteriori(branches, [1]; trace=wrong).status === :node_refinement_failed
-        @test certify_posteriori(branches, [1]; trace=wrong, node_policy=:lazy).success
+        @test certify_posteriori(branches, [1]; trace=wrong, node_policy=:eager).status === :node_refinement_failed
+        @test certify_posteriori(branches, [1]; trace=wrong).success
         wrong.trace[2] = (; t=1//16, x=ComplexF64[])
-        @test_throws DimensionMismatch certify_posteriori(branches, [1]; trace=wrong, node_policy=:lazy)
+        @test_throws DimensionMismatch certify_posteriori(branches, [1]; trace=wrong)
         @test certify_posteriori(line, [0]; trace=(;success=false,trace=[])).status === :hc_failed
         @test certify_posteriori(line, [0]; trace=trace(sample(0,0))).status === :incomplete_trace
         @test certify_posteriori(line, [0]; trace=trace(sample(0,0),sample(0.5,0.5))).status === :incomplete_trace
@@ -139,11 +140,11 @@ end
     @variables x t
     C = AcbField(128)
     input = PolynomialInput(compile_homotopy([x^2-1-t], [x], t), C)
-    result = certify_posteriori(input, [C(1)])
+    result = certify_posteriori(input, [C(1)]; node_policy=:eager)
     @test result.hc_trace.success && result.success
     @test only(solution(result)) ≈ sqrt(2)
-    replay = certify_posteriori(input, [C(1)]; trace=result.hc_trace)
-    lazy = certify_posteriori(input, [C(1)]; node_policy=:lazy)
+    replay = certify_posteriori(input, [C(1)]; trace=result.hc_trace, node_policy=:eager)
+    lazy = certify_posteriori(input, [C(1)])
     @test lazy.success && lazy.hc_trace.success && all(lazy.links)
     @test all(Nemo.overlaps.(certified_region(lazy), certified_region(result)))
     @test replay.success && replay.counts == result.counts
