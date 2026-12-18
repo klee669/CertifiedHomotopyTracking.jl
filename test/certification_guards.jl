@@ -2,6 +2,34 @@
     CH = CertifiedHomotopyTracking
     @variables x t p
     C = AcbField(256)
+    @testset "Node refinement separates corrections and radius proposals" begin
+        # The two roots are 2^-72 apart. An absolute starting radius of
+        # 1e-8 needs more than 48 successive halvings, even at the exact root.
+        H = compile_homotopy([x + big(2)^72*x^2], [x], t)
+        plan = TubePlan(PolynomialInput(H, C))
+        sys = plan.node_system
+        y = [C(0)]
+        a = CH._tube_node(plan, big(0)//1, y)
+        @test !isnothing(a)
+        @test 0 < a.radius < 2.0^-72
+        @test first(CH.krawczyk_test(sys, a.x, C(0), sys.RR(a.radius), a.A; rho=0.125))
+
+        # A limited budget must still validate its last proposed radius.
+        F = compile_homotopy([x + 2^24*x^2], [x], t)
+        s = TubePlan(PolynomialInput(F, C)).node_system
+        v = [C(1e-10)]
+        A = CH._tube_inverse(evaluate_Jac(s,v,C(0)), C)
+        state = (; y=v, A, t=C(0), Hy=evaluate_H(s,v,C(0)))
+        function trial(newton, shrinks)
+            CH._refine_moore_box(s, state, s.RR(1e-8); rho=0.125, max_radius=1e-8,
+                inverse=CH._tube_inverse, node_budget=(;newton, shrinks))
+        end
+        @test !last(trial(0, 8))
+        @test !last(trial(8, 0))
+        @test !last(trial(1, 1))
+        @test last(trial(1, 2))
+    end
+
     @testset "Complex components are enclosed separately" begin
         # Do not form a ComplexF64 literal before the input reaches CHT.
         K = 2^53 + 1
