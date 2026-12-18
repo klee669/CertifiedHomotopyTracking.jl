@@ -1,0 +1,6 @@
+katsura_6_adaptive_4
+katsura_6_adaptive_28
+random_dense_6_adaptive_20
+random_dense_6_adaptive_44
+katsura_5_adaptive_9
+random_dense_5_adaptive_23

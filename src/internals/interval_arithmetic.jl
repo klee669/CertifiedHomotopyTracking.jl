@@ -32,11 +32,7 @@ end
 
 #### max norm parts
 function max_int_norm(interval::AcbFieldElem)
-    r = real(interval);
-    i = imag(interval);
-    rmax = convert(Float64, abs(Nemo.midpoint(r)) + Nemo.radius(r));
-    imax = convert(Float64, abs(Nemo.midpoint(i)) + Nemo.radius(i));
-    maximum([rmax, imax])
+    return max(Float64(abs(real(interval)), RoundUp), Float64(abs(imag(interval)), RoundUp))
 end
 
 function max_norm(intvec::Union{Matrix{AcbFieldElem},AcbMatrix})

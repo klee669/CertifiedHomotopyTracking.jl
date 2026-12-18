@@ -353,7 +353,6 @@ end
 const ALL_5_3_METHODS = [
     :adaptive_constant,
     :apriori_constant,
-    :truncated_hermite,
     :nontruncated_hermite,
     :order3_apriori,
 ]

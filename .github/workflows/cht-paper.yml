@@ -1,0 +1,40 @@
+name: CHT remaining constant predictors
+on:
+  push:
+    branches: [paper-rerun-5-2-5-4]
+permissions:
+  contents: read
+jobs:
+  paths:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47]
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      JULIA_PKG_PRECOMPILE_AUTO: '0'
+      SHARD: ${{ matrix.shard }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12.4'
+      - name: Check sources and instantiate
+        run: |
+          sha256sum -c paper-run/SHA256SUMS
+          julia --project=. -e 'using Pkg; Pkg.instantiate()'
+      - name: Run pending paths
+        timeout-minutes: 300
+        run: |
+          mkdir -p paper-run/results
+          julia --project=. paper-run/jobs.jl adaptive constant
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: paths-${{ matrix.shard }}
+          path: paper-run/results/*.csv
+          if-no-files-found: warn
+          retention-days: 7

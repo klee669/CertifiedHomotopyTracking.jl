@@ -32,22 +32,15 @@ function tracking_without_predictor(H, x; r = .1, iterations_count = false)
 
             Ft = evaluate_matrix(Matrix(transpose(hcat(H))), t);
             x,r,A = refine_moore_box(Ft, x, r, A, 1/8);
-            h = 2*h;
-            radii = h/2;
-
-
-            midt = t+h/2;
-            T = CCi("$midt +/- $radii");
-            FT = evaluate_matrix(Matrix(transpose(hcat(H))), t+h);
-            while krawczyk_test(FT, x, r, A, 7/8) == false
-                h = 1/2 * h;
-                midt = t+h/2;
-                radii = h/2;
-        
-                T = CCi("$midt +/- $radii");
-                FT = evaluate_matrix(Matrix(transpose(hcat(H))), t+h);
+            h = min(2*h, 1-t)
+            while true
+                t+h > t || error("No representable progress at t=$t.")
+                T = CCi(t) + CCi("0.5 +/- 0.5") * h
+                FT = evaluate_matrix(Matrix(transpose(hcat(H))), T)
+                krawczyk_test(FT, x, r, A, 7/8) && break
+                h /= 2
             end
-            t = max_int_norm(T);
+            t += h
             iter = iter+1;
         end
 
@@ -111,6 +104,10 @@ function track(
         xprev  = x
         vprev  = v
         hprev  = h
+        input = zeros(CCi, n + 1)
+        input[n + 1] = CCi(h)
+        x = midpoint_complex_box(Matrix(evaluate_matrix(matrix(X), input))[1:n])
+        iter += 1
         t     += h
 
         ## --- Main Loop -------------------------------------------------------

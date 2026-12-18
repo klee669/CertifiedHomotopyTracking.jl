@@ -162,7 +162,7 @@ function refine_step(
     x, r, A = refine_moore_box(Ft, x, r, A, threshold)
 
     v      = speed_vector(H, x, t, A)
-    h     *= 5 / 4
+    h      = min(h * (5 / 4), 1 - t)
     radii  = h / 2
 
     return Ft, x, r, A, v, h, radii
@@ -188,7 +188,7 @@ function linear_tracking(
     Ft, x, r, A, v, h, radii = refine_step(H, t, x, r, A, h; threshold = refinement_threshold)
     X = linear_predictor(H, v, x)
 
-    tm = krawczyk_operator_taylor_model(H, X, t, A, r)
+    tm = krawczyk_operator_taylor_model_original(H, X, t, A, r)
 
     T = CCi("$radii +/- $radii")
     input = zeros(CCi, n + 1)

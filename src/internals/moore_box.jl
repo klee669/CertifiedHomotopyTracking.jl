@@ -39,7 +39,7 @@ function refine_moore_box(
         end
         A = jacobian_inverse(system, y);
     end
-    while 2*r <= 1 && krawczyk_test(system, point, 2*r, A, ρ)
+    while 2*r <= 1 && krawczyk_test(system, y, 2*r, A, ρ)
         r = 2*r;
     end
 
