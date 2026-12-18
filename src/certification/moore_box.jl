@@ -39,13 +39,16 @@ function _refine_moore_box(
     growth_factor=2.0,
     radius_shrink_factor=0.5,
     max_iter=20,
+    node_budget=nothing,
     kwargs...,
 )
     growth_factor > 1 || throw(ArgumentError("growth_factor must be greater than 1."))
     0 < radius_shrink_factor < 1 || throw(ArgumentError("radius_shrink_factor must lie between 0 and 1."))
     last_k_norm = Inf
 
-    for _ in 1:max_iter
+    corrections = shrinks = 0
+    tests = isnothing(node_budget) ? max_iter : 1 + node_budget.newton + node_budget.shrinks
+    for _ in 1:tests
         state = _moore_prepare(problem, state; kwargs...)
         passed, k_norm = _moore_test(problem, state, r, rho)
         last_k_norm = k_norm
@@ -62,9 +65,23 @@ function _refine_moore_box(
 
         correction = _moore_correction(problem, state)
         if _moore_should_shrink(problem, state, correction, r, rho)
-            r *= radius_shrink_factor
+            if isnothing(node_budget)
+                r *= radius_shrink_factor
+            else
+                shrinks >= node_budget.shrinks && break
+                shrinks += 1
+                # Near a regular root the Jacobian defect often scales with r.
+                # Jump along the dyadic grid, then retest the full operator.
+                ratio = k_norm / rho
+                steps = isfinite(ratio) && ratio > 1 ? clamp(exponent(ratio), 1, 16) : 1
+                r *= 2.0^(-steps)
+            end
             r < min_radius && break
         else
+            if !isnothing(node_budget)
+                corrections >= node_budget.newton && break
+                corrections += 1
+            end
             corrected = _moore_apply_correction(problem, state, correction; kwargs...)
             isnothing(corrected) && return _moore_failure(problem, state, r, last_k_norm)
             state = corrected

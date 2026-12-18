@@ -8,7 +8,7 @@ function _refine_tube_point(sys, x, t; compact=true)
     state = (; y=x, A, t, Hy=evaluate_H(sys, x, t))
     y, r, inverse, ok = _refine_moore_box(sys, state, sys.RR(radius);
         rho=DEFAULT_POSTERIORI_REFINEMENT_TAU, max_radius=compact ? radius : 1.0,
-        inverse=_tube_inverse, max_iter=48)
+        inverse=_tube_inverse, node_budget=(newton=48, shrinks=48))
     return ok ? (; y, r, inverse) : nothing
 end
 
