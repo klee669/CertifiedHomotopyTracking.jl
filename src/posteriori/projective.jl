@@ -249,7 +249,7 @@ and shorten any candidate that does not also exclude X0=0 throughout.
 certified_region(result) returns
 an affine endpoint enclosure when available, otherwise an empty vector.
 The local endpoint is in result.chart_endpoint_region in result.endpoint_chart.
-The affine v1 certificate format does not support projective paths.
+The affine certificate format does not support projective paths.
 """
 function certify_projective_posteriori(input::PolynomialInput{N}, start; trace=nothing,
         projective_chart=:auto, require_affine::Bool=false,

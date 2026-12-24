@@ -1,6 +1,6 @@
 export save_certificate, load_certificate, verify_certificate
 
-# v1: the system and requested start are external inputs. Each common
+# The system and requested start are external inputs. Each common
 # boundary is stored exactly once. No evaluator, score or executable payload.
 struct _WitnessNode
     t::Rational{BigInt}
@@ -8,17 +8,19 @@ struct _WitnessNode
     radius::Float64
 end
 
-struct _WitnessTube
+struct _WitnessTube{N}
     degree::Int
     radii::Vector{Float64}
     inside::Vector{_WitnessNode}
     right::_WitnessNode
+    # nothing = v1 (full expansion); an empty v2 set still bounds the tail.
+    extra_columns::Union{Nothing,Set{NTuple{N,Int}}}
 end
 
-struct _PathWitness
+struct _PathWitness{N}
     mode::Symbol
     first::_WitnessNode
-    tubes::Vector{_WitnessTube}
+    tubes::Vector{_WitnessTube{N}}
 end
 
 # A center is a proposal. Store exact dyadic midpoints, not rounded
@@ -44,15 +46,18 @@ function _write_witness_node(io, node)
 end
 
 """
-    save_certificate(result, destination; include_interior=nothing)
+    save_certificate(result, destination; include_interior=nothing, version=2)
 
 Write a successful polynomial path to a file or IO stream. By default keep
 interior nodes for eager paths. Lazy paths only support the boundaries
 format. With `include_interior=false` only
 the shared boundaries are stored. Neither mode stores the original HC trace
-or a proof that every point of an external trace was included.
+or a proof that every point of an external trace was included. Version 2
+records the additional columns selected for explicit expansion. Use
+`version=1` for older readers, which expand every column.
 """
-function save_certificate(result::PosterioriPathResult, io::IO; include_interior=nothing)
+function save_certificate(result::PosterioriPathResult, io::IO; include_interior=nothing, version::Int=2)
+    version in (1,2) || throw(ArgumentError("unsupported certificate version"))
     result.success && result.method === :rouche ||
         throw(ArgumentError("expected a successful polynomial path"))
     edges = result.tubes
@@ -62,12 +67,19 @@ function save_certificate(result::PosterioriPathResult, io::IO; include_interior
     keep = isnothing(include_interior) ? !lazy : include_interior
     keep && lazy && throw(ArgumentError("lazy paths cannot supply interior node certificates"))
     mode = keep ? :allnodes : :boundaries
-    println(io, "CHT-ROUCHE 1 ", mode, ' ', length(a.x), ' ', length(edges))
+    println(io, "CHT-ROUCHE ", version, ' ', mode, ' ', length(a.x), ' ', length(edges))
     _write_witness_node(io, a)
     for e in edges
         e.ok && e.a === a || throw(ArgumentError("disconnected path"))
         inside = keep ? e.inside : ()
-        println(io, "T ", e.g, ' ', length(inside), ' ', join(e.r, ' '))
+        print(io, "T ", e.g, ' ', length(inside), ' ', join(e.r, ' '))
+        if version == 2
+            print(io, ' ', length(e.extra_columns))
+            for beta in e.extra_columns
+                print(io, ' ', join(beta, ' '))
+            end
+        end
+        println(io)
         for node in inside
             _write_witness_node(io, node)
         end
@@ -123,31 +135,52 @@ function _read_witness_node(io, input::PolynomialInput{N}) where N
     return _WitnessNode(p//q, x, _witness_radius(f[4]))
 end
 
+function _read_columns(fields, input::PolynomialInput{N}) where N
+    # Check the count against the line length before iterating or allocating.
+    count = _witness_int(fields[4+N])
+    divrem(length(fields)-4-N, N) == (count, 0) || _bad_witness()
+    selected = Set{NTuple{N,Int}}()
+    for j in 0:count-1
+        beta = ntuple(i -> _witness_int(fields[4+N+j*N+i]), Val(N))
+        remaining = input.degree
+        for k in beta
+            0 <= k <= remaining || _bad_witness()
+            remaining -= k
+        end
+        input.degree - remaining >= 3 && !(beta in selected) || _bad_witness()
+        push!(selected, beta)
+    end
+    return selected
+end
+
 """
     load_certificate(input::PolynomialInput, source)
 
-Parse a versioned polynomial certificate from a path or IO stream. Loading
+Parse a v1 or v2 polynomial certificate from a path or IO stream. Loading
 does not certify the path. Use the generating precision or higher to
 represent the saved centers exactly. Malformed records throw ArgumentError.
 """
 function load_certificate(input::PolynomialInput{N}, io::IO) where N
     header = _witness_record(io, "CHT-ROUCHE", 5)
-    header[2] == "1" && header[3] in ("allnodes","boundaries") || _bad_witness()
+    header[2] in ("1","2") && header[3] in ("allnodes","boundaries") || _bad_witness()
+    selective = header[2] == "2"
     mode = Symbol(header[3])
     count = _witness_int(header[5])
     _witness_int(header[4]) == N && count > 0 || _bad_witness()
     first = _read_witness_node(io, input)
-    tubes = _WitnessTube[]
+    tubes = _WitnessTube{N}[]
     for _ in 1:count
-        row = _witness_record(io, "T", 3+N)
+        row = split(readline(io))
+        (selective ? length(row) >= 4+N : length(row) == 3+N) && row[1] == "T" || _bad_witness()
         degree, k = _witness_int(row[2]), _witness_int(row[3])
         degree in (2,3) && k >= 0 && (mode === :allnodes || k == 0) || _bad_witness()
-        radii = _witness_radius.(row[4:end])
+        radii = _witness_radius.(row[4:3+N])
+        columns = selective ? _read_columns(row, input) : nothing
         inside = _WitnessNode[]
         for _ in 1:k
             push!(inside, _read_witness_node(io, input))
         end
-        push!(tubes, _WitnessTube(degree, radii, inside, _read_witness_node(io, input)))
+        push!(tubes, _WitnessTube{N}(degree, radii, inside, _read_witness_node(io, input), columns))
     end
     eof(io) || _bad_witness()
     return _PathWitness(mode, first, tubes)

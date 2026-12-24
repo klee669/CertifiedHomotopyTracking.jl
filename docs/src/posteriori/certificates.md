@@ -63,11 +63,25 @@ including candidates subsequently rejected. Their number is
 
 ## What the verifier recomputes
 
-Version 1 stores rational times, exact dyadic center proposals, node half-widths,
-inverse interpolation degrees and tube radii. The checker recomputes the
-node tests, interpolation, polynomial substitution and Bernstein bounds.
-It does not run HC, use the optimized node evaluator or generation caches,
-or search for radii.
+Both versions store rational times, exact dyadic center proposals, node
+half-widths, inverse interpolation degrees and tube radii. The checker
+recomputes the node tests, interpolation, polynomial substitution and
+Bernstein bounds. It does not run HC, use the optimized node evaluator or
+generation caches, or search for radii.
+
+Version 2 (the default) also records the higher-order columns that the
+generator expanded explicitly. Each tube record ends with their count
+and one spatial exponent vector per column. The verifier expands orders
+zero through two and the listed columns. It independently bounds every
+remaining term by bounding its factors before summation. The list is a
+hint, not a set of terms to accept or ignore. No numerical bound from
+the generator is trusted.
+
+Version 1 files still use full expansion. To export for an older reader,
+use `save_certificate(path, "legacy.wit"; version=1)`. This can change
+the outcome: after cancellation, the Bernstein bound at the lower degree
+of the sum can be larger than the sum of the bounds on the factors.
+Neither version guarantees that every valid tube passes at a given precision.
 
 Replay is independent of the **search**, not of the input compiler or
 arithmetic. Both paths rely on the supplied system's original compiled

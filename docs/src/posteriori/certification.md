@@ -159,7 +159,7 @@ input once, so the tracking code does not reclassify the equations:
 
 * A polynomial in the unknowns and time uses the `PolynomialInput`
   backend. It supports `TubePlan`, projective retry and
-  v1 certificate export. A numeric coefficient like `1//3` is not a pole.
+  certificate export. A numeric coefficient like `1//3` is not a pole.
 * A variable denominator or negative power selects
   [affine circuit bounds](rational.md). No denominators are cleared.
   Unsupported functions such as `sin` are rejected.

@@ -120,7 +120,10 @@ function tube_candidate(plan::TubePlan{N}, a, b, inside=()) where N
         witness = _try_inverse(plan, work, p, A, fl)
         if !isnothing(witness)
             r, chosen = witness.r, witness.chosen
-            return (;ok=true, g, k=1+N+length(chosen), a, b, inside, p, fl, r, chosen)
+            # Save exponents, not indices tied to this plan's enumeration.
+            # Quadratics are always the initial prefix of chosen.
+            extra_columns = plan.betas[view(chosen, length(plan.quadratic)+1:length(chosen))]
+            return (;ok=true, g, k=1+N+length(chosen), a, b, inside, p, fl, r, chosen, extra_columns)
         end
     end
     return (;ok=false, g=3, k=length(work.columns), a, b, inside, p, fl, r=Float64[])

@@ -51,6 +51,11 @@
         path = certify_posteriori(input, [1]; trace=tr, node_policy=:eager)
         data = encode(path)
         compact = encode(path; include_interior=false)
+        @test startswith(String(copy(data)), "CHT-ROUCHE 2 allnodes ")
+        @test_throws ArgumentError encode(path; version=3)
+        legacy = encode(path; version=1)
+        @test startswith(String(copy(legacy)), "CHT-ROUCHE 1 allnodes ")
+        @test verify_certificate(input, [1], IOBuffer(legacy)).success
         @test length(compact) < length(data)
         lazy = certify_posteriori(input, [1]; trace=tr)
         saved = load_certificate(input, IOBuffer(encode(lazy)))
@@ -80,7 +85,8 @@
         @test verify_certificate(wrong, [1], IOBuffer(data)).status === :node_failed
         text = String(copy(data))
         for bad in (text*"extra", text[1:end-12], "",
-                    replace(text, "CHT-ROUCHE 1"=>"CHT-ROUCHE 2"),
+                    replace(text, "CHT-ROUCHE 2"=>"CHT-ROUCHE 3"),
+                    replace(text, "CHT-ROUCHE 2"=>"CHT-ROUCHE 1"),
                     replace(text, "T 2 "=>"T 4 "), replace(text, "N 0 1"=>"N 0 0"),
                     replace(text, "1.0e-8"=>"NaN"), replace(text, "allnodes"=>"boundaries"))
             @test_throws ArgumentError load_certificate(input, IOBuffer(bad))
@@ -104,6 +110,50 @@
         cert = load_certificate(input, IOBuffer(compact))
         pop!(cert.tubes)
         @test verify_certificate(input, [1], cert).status === :incomplete_path
+    end
+
+    @testset "A selected cubic is recomputed, not trusted" begin
+        # The cubic in (x-1)^4 cancels only after translating the last
+        # variable. Bounding the two contributions separately is too loose.
+        input = problem([x-1+(x-1)^4+(5//2)*t^2*(1-t)^2], [x])
+        path = certify_posteriori(input, [1]; trace=trace([(0,[1]),(1,[1])]),
+                                  certification_chart=:affine, max_depth=0)
+        @test path.success && only(path.tubes).extra_columns == [(3,)]
+        data = encode(path)
+        cert = load_certificate(input, IOBuffer(data))
+        selected = only(cert.tubes).extra_columns
+        @test selected == Set([(3,)])
+        @test verify_certificate(input, [1], cert).success
+        empty!(selected)
+        @test verify_certificate(input, [1], cert).status === :bound_failed
+        push!(selected, (3,))
+        only(cert.tubes).radii[1] = 2.0
+        @test verify_certificate(input, [1], cert).status === :bound_failed
+        text = String(copy(data))
+        @test occursin(" 1 3\nN ", text)
+        for malformed in ("-1", "1", "1 -1", "1 2", "1 5", "2 3 3", "0 3")
+            bad = replace(text, " 1 3\nN "=>" $malformed\nN ")
+            @test verify_certificate(input, [1], IOBuffer(bad)).status === :invalid_format
+        end
+    end
+
+    @testset "Degree drop after multiplying by the inverse" begin
+        a = t*(1-t)*(1+t*(1//4))
+        b = t*(1-t)*(5//4-t*(1//4))
+        input = problem([x-y+a*x^3, y+b*x^3], [x,y])
+        # The same fixed radius passes the factorwise bound (5/6), but
+        # the sum has degree two and the full Bernstein bound is 9/8.
+        v1 = "CHT-ROUCHE 1 boundaries 2 1\nN 0 1 1e-8 0 0 0 0 0 0 0 0\n" *
+             "T 2 0 1 1\nN 1 1 1e-8 0 0 0 0 0 0 0 0\n"
+        v2 = replace(v1, "CHT-ROUCHE 1"=>"CHT-ROUCHE 2", "T 2 0 1 1"=>"T 2 0 1 1 0")
+        old = verify_certificate(input, [0,0], IOBuffer(v1))
+        @test old.status === :bound_failed && old.max_q ≈ 9/8
+        check = verify_certificate(input, [0,0], IOBuffer(v2))
+        @test check.success && check.max_q ≈ 5/6
+        force_full = replace(v2, "T 2 0 1 1 0"=>"T 2 0 1 1 1 3 0")
+        @test verify_certificate(input, [0,0], IOBuffer(force_full)).status === :bound_failed
+        oversized = replace(v2, "T 2 0 1 1 0"=>"T 2 0 2 2 0")
+        @test verify_certificate(input, [0,0], IOBuffer(oversized)).status === :bound_failed
     end
 
     @testset "Nonlinear branch with a split and cubic inverse" begin

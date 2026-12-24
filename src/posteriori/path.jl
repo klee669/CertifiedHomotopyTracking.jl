@@ -88,7 +88,7 @@ refinement or subdivision fails and a different chart is available, retry
 once on the same trace, still requiring a finite affine path. The returned
 `certification_chart` identifies the final attempt. After a retry, its
 `counts` exclude the first attempt; see `affine_cert.counts` for that work.
-Use `:affine` for affine v1 certificates or `:projective` to start directly
+Use `:affine` for exportable certificates or `:projective` to start directly
 in automatically selected charts. For a fixed chart or to permit paths
 through infinity, use [`certify_projective_posteriori`](@ref).
 
