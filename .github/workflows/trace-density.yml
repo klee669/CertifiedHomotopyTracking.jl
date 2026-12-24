@@ -1,0 +1,59 @@
+name: CHT trace density
+on:
+  push:
+    branches: [codex/trace-density-dec24]
+permissions:
+  contents: read
+jobs:
+  paired:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    env:
+      JULIA_NUM_THREADS: '1'
+      JULIA_NUM_PRECOMPILE_TASKS: '2'
+      OPENBLAS_NUM_THREADS: '1'
+      JULIA_PKG_PRECOMPILE_AUTO: '0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12.6'
+      - uses: julia-actions/cache@v2
+        with:
+          delete-old-caches: 'false'
+      - name: Record hardware and revisions
+        run: |
+          mkdir -p bench_density/raw
+          lscpu > bench_density/raw/cpu.txt
+          git rev-parse HEAD > bench_density/raw/revision
+          sha256sum Project.toml Manifest.toml bench_density/inputs/*/* > bench_density/raw/inputs.sha256
+          # Object IDs from dev/v2.1.0, 4b2fee9084f1e93eb161c872455169630c2d622c.
+          test "$(git rev-parse HEAD:src)" = acf38666e48dab0cd9ebfc89ce4763f2b1c08e6f
+          test "$(git rev-parse HEAD:Project.toml)" = 04b66b680151f05513f4d6733bf8aff1ebc44a51
+          test "$(git rev-parse HEAD:Manifest.toml)" = 6c5f062f2923717d1a39ba38518eea6f675ca7af
+      - name: Prepare locked package
+        shell: bash
+        run: |
+          for n in 1 2 3; do
+            if julia --project=. --startup-file=no -e 'using Pkg; Pkg.instantiate(;allow_autoprecomp=false); import CertifiedHomotopyTracking' 2>&1 | tee -a bench_density/raw/setup.log; then
+              git diff --exit-code -- Manifest.toml
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1
+      - name: Measure GL36 and ED on one pinned CPU
+        shell: bash
+        run: |
+          cpu=$(python3 -c 'import os; print(min(os.sched_getaffinity(0)))')
+          echo "$cpu" > bench_density/raw/affinity
+          /usr/bin/time -v -o bench_density/raw/resources taskset -c "$cpu" julia --project=. --startup-file=no -t1 bench_density/run.jl 2>&1 | tee bench_density/raw/measure.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trace-density-linux
+          path: bench_density/raw/
+          retention-days: 30
+          if-no-files-found: error
