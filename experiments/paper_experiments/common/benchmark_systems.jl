@@ -1,4 +1,4 @@
-using CertifiedHomotopyTracking
+using Nemo, AbstractAlgebra
 using Random
 
 const CC = AcbField()
