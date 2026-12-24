@@ -4,7 +4,6 @@ include(joinpath(@__DIR__, "..", "common", "csv_io.jl"))
 
 const METHODS = ("adaptive", "constant", "hermite", "order3")
 
-# These five runs finished before the 50,000-step cutoff was introduced.
 function step_limit(spec, method, j)
     old = (spec.family == :katsura && spec.n == 5 && method == "constant" && j == 2) ||
           (spec.family == :random_dense && method == "adaptive" &&
