@@ -1,0 +1,138 @@
+name: TOMS paired all starts
+on:
+  push:
+    branches: [codex/toms-paired-dec24]
+permissions:
+  contents: read
+  actions: read
+env:
+  JULIA_NUM_THREADS: '1'
+  JULIA_NUM_PRECOMPILE_TASKS: '2'
+  JULIA_PKG_PRECOMPILE_AUTO: '0'
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+  PYTHONDONTWRITEBYTECODE: '1'
+jobs:
+  bench:
+    name: paired ${{ matrix.id }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        include:
+          - {id: gl36, spec: 'gl36'}
+          - {id: ed4, spec: 'seed4-m5 seed4-m3 seed4-m7'}
+          - {id: glsmall, spec: 'gl1 gl2 gl3 gl4 gl5'}
+          - {id: lines, spec: 'lines27-green-1 lines27-green-2 gl37'}
+          - {id: gl26a, spec: 'gl26:1:20'}
+          - {id: gl11a, spec: 'gl11:1:100'}
+          - {id: gl9, spec: 'gl9 gl10 gl15 gl16'}
+          - {id: gl6, spec: 'gl6'}
+          - {id: ed1, spec: 'seed1-m3 seed1-m5 seed1-m7'}
+          - {id: ed23, spec: 'seed2-m3 seed2-m5 seed2-m7 seed3-m3 seed3-m5 seed3-m7'}
+          - {id: gl17, spec: 'gl17'}
+          - {id: gl26b, spec: 'gl26:21:40'}
+          - {id: dense54a, spec: 'dense5d4:1:256'}
+          - {id: gl11b, spec: 'gl11:101:200'}
+          - {id: dense43, spec: 'dense4d3 gl24'}
+          - {id: kat, spec: 'kat6 kat7'}
+          - {id: wilkA, spec: 'wilk20 wilk21 wilk22 wilk23 wilk24 wilk25'}
+          - {id: gl26c, spec: 'gl26:41:60'}
+          - {id: dense54b, spec: 'dense5d4:257:512'}
+          - {id: gl25, spec: 'gl25'}
+          - {id: gl11c, spec: 'gl11:201:300'}
+          - {id: dense44, spec: 'dense4d4'}
+          - {id: dense53, spec: 'dense5d3'}
+          - {id: gl26d, spec: 'gl26:61:80'}
+          - {id: dense54c, spec: 'dense5d4:513:768'}
+          - {id: wilkB, spec: 'wilk26 wilk27 wilk28 wilk29 wilk30'}
+          - {id: gl11d, spec: 'gl11:301:400'}
+          - {id: gl26e, spec: 'gl26:81:100'}
+          - {id: dense54d, spec: 'dense5d4:769:1024'}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check CHT revision, inputs and CPU
+        run: |
+          mkdir out
+          git rev-parse HEAD > out/revision
+          lscpu > out/cpu.txt
+          test "$(git rev-parse HEAD:src)" = acf38666e48dab0cd9ebfc89ce4763f2b1c08e6f
+          test "$(git rev-parse HEAD:Project.toml)" = 04b66b680151f05513f4d6733bf8aff1ebc44a51
+          test "$(git rev-parse HEAD:Manifest.toml)" = 6c5f062f2923717d1a39ba38518eea6f675ca7af
+          sha256sum Project.toml Manifest.toml paper/inputs/*/* > out/inputs.sha256
+          python3 paper/inputs.py
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47826951958
+          name: gl-linux
+          path: dist
+      - name: Check pinned algpath
+        run: |
+          echo 'bfc3a7689eff20f662cf65589d1504f31423022e79a2ae15903ed41e4f8e1d9a  dist/algpath' | sha256sum -c -
+          chmod +x dist/algpath
+          dist/algpath --help > out/algpath-help.txt
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12.6'
+      - uses: julia-actions/cache@v2
+        with:
+          delete-old-caches: 'false'
+      - name: Prepare locked environment
+        shell: bash
+        run: |
+          for n in 1 2 3; do
+            if [ "$n" = 2 ]; then export JULIA_PKG_SERVER=https://us-east.pkg.julialang.org; fi
+            if [ "$n" = 3 ]; then export JULIA_PKG_SERVER=https://us-west.pkg.julialang.org; fi
+            if julia --project=. --startup-file=no -e 'using Pkg; Pkg.instantiate(;allow_autoprecomp=false); import CertifiedHomotopyTracking' 2>&1 | tee -a out/setup.log; then
+              git diff --exit-code -- Manifest.toml Project.toml src
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1
+      - name: Interleave six methods per start
+        timeout-minutes: 320
+        run: python3 -u paper/batch.py ${{ matrix.spec }}
+      - name: Publish paired table
+        if: always()
+        run: |
+          if test -f out/summary.md; then cat out/summary.md >> "$GITHUB_STEP_SUMMARY"; fi
+          mkdir -p table
+          find out -maxdepth 1 -type f \( -name '*.paired.tsv' -o -name '*.md' -o -name '*.errors' -o -name 'cpu.txt' -o -name 'revision' -o -name '*.rss' \) -exec cp {} table/ \;
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: table-${{ matrix.id }}
+          path: table/
+          retention-days: 60
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: raw-${{ matrix.id }}
+          path: out/
+          retention-days: 30
+  combined:
+    if: always() && !cancelled()
+    needs: bench
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: table-*
+          path: all
+      - run: |
+          python3 paper/report.py all
+          cat all/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: paired-summary
+          path: all/summary.md
+          retention-days: 60
