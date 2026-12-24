@@ -91,9 +91,8 @@ Only complete grids are summarized.
   the machine. The n=4, q=0 run stopped after 50,000 steps, plotted at the
   cutoff and marked `max_iterations`.
 - **5.4.** Of 720 records, 613 reached the endpoint and 107 stopped at 50,000
-  steps (93 adaptive and 14 a priori constant). Five earlier runs finished
-  above that cutoff. Their observed counts are retained, and `step_limit`
-  identifies those paths for replay. Use `status`, not a step-count threshold.
+  steps (93 adaptive and 14 a priori constant). Use `status` to identify
+  censored paths.
   For a group with censored paths we sum completed counts and the recorded
   cutoffs, divide by the full group size and round down to two decimals.
   The resulting strict lower bound is prefixed with `>`. The BL column
