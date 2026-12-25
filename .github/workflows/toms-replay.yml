@@ -20,7 +20,7 @@ jobs:
       fail-fast: false
       max-parallel: 12
       matrix:
-        job: [kat]
+        job: [gl36]
     steps:
       - uses: actions/checkout@v4
         with:
