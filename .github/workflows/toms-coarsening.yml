@@ -1,0 +1,69 @@
+name: TOMS fixed trace coarsening
+on:
+  push:
+    branches: [codex/toms-coarsening-dec25]
+permissions:
+  contents: read
+env:
+  JULIA_NUM_THREADS: '1'
+  JULIA_NUM_PRECOMPILE_TASKS: '2'
+  JULIA_PKG_PRECOMPILE_AUTO: '0'
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+jobs:
+  compare:
+    name: coarsening ${{ matrix.id }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 70
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - {id: simple, cases: 'gl36 gl2 wilk20:12'}
+          - {id: dense, cases: 'gl37 dense4d3 dense5d3'}
+          - {id: katsura, cases: 'kat6 kat7 gl9'}
+          - {id: geometry, cases: 'lines27-green-1 seed4-m5 seed4-m7'}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check pinned CHT source, environment and inputs
+        run: |
+          mkdir out
+          git rev-parse HEAD > out/revision
+          lscpu > out/cpu.txt
+          test "$(git rev-parse HEAD:src)" = acf38666e48dab0cd9ebfc89ce4763f2b1c08e6f
+          test "$(git rev-parse HEAD:Project.toml)" = 04b66b680151f05513f4d6733bf8aff1ebc44a51
+          test "$(git rev-parse HEAD:Manifest.toml)" = 6c5f062f2923717d1a39ba38518eea6f675ca7af
+          python3 -B paper/inputs.py
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12.6'
+      - uses: julia-actions/cache@v2
+        with:
+          delete-old-caches: 'false'
+      - name: Instantiate and warm package
+        shell: bash
+        run: |
+          for n in 1 2 3; do
+            if [ "$n" = 2 ]; then export JULIA_PKG_SERVER=https://us-east.pkg.julialang.org; fi
+            if [ "$n" = 3 ]; then export JULIA_PKG_SERVER=https://us-west.pkg.julialang.org; fi
+            if julia --project=. --startup-file=no -e 'using Pkg; Pkg.instantiate(;allow_autoprecomp=false); import CertifiedHomotopyTracking' 2>&1 | tee -a out/setup.log; then
+              git diff --exit-code -- Manifest.toml Project.toml src
+              exit 0
+            fi
+          done
+          exit 1
+      - name: Compare policies on fixed traces and enumerate short DAGs
+        shell: bash
+        run: |
+          taskset -pc $$ > out/affinity
+          cpu=$(python3 -c 'import os; print(min(os.sched_getaffinity(0)))')
+          taskset -c "$cpu" julia -t1 --project=. --startup-file=no paper/coarsening.jl ${{ matrix.cases }} 2>&1 | tee out/run.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coarsening-${{ matrix.id }}
+          path: out/
+          retention-days: 60
