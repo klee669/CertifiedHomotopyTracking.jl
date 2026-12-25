@@ -1,0 +1,68 @@
+name: TOMS replay 3398
+on:
+  push:
+    branches: [codex/toms-replay-3398]
+permissions:
+  contents: read
+  actions: read
+env:
+  JULIA_NUM_THREADS: '1'
+  JULIA_NUM_PRECOMPILE_TASKS: '2'
+  JULIA_PKG_PRECOMPILE_AUTO: '0'
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+  PYTHONDONTWRITEBYTECODE: '1'
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        job: [dense54a, gl17, gl11a, dense54b, gl11b, gl6, dense54c, gl11c, dense54d, gl11d, dense53, glsmall, kat, gl25, dense44, gl9, wilkB, ed4, dense43, wilkA, ed23, ed1, lines, gl36]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Download only hash-pinned archived measurements
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BATCH: ${{ matrix.job }}
+        run: |
+          mkdir download replay
+          lscpu > replay/cpu.txt
+          git rev-parse HEAD > replay/revision
+          test "$(git rev-parse HEAD:src)" = acf38666e48dab0cd9ebfc89ce4763f2b1c08e6f
+          id=$(jq -r --arg job "$BATCH" '.[$job].id' paper/raw.json)
+          curl -fsSL --retry 3 --proto '=https' --proto-redir '=https' -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" -o "download/$BATCH.zip"
+          python3 -IB paper/archive.py "$BATCH"
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12.6'
+      - uses: julia-actions/cache@v2
+        with:
+          delete-old-caches: 'false'
+      - name: Prepare locked environment
+        run: |
+          for n in 1 2 3; do
+            if [ "$n" = 2 ]; then export JULIA_PKG_SERVER=https://us-east.pkg.julialang.org; fi
+            if [ "$n" = 3 ]; then export JULIA_PKG_SERVER=https://us-west.pkg.julialang.org; fi
+            if julia --project=. --startup-file=no -e 'using Pkg; Pkg.instantiate(;allow_autoprecomp=false); import CertifiedHomotopyTracking' 2>&1 | tee -a replay/setup.log; then
+              git diff --exit-code -- Manifest.toml Project.toml src
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1
+      - name: Warm up each system and replay both policies in alternating order
+        run: |
+          core=$(python3 -c 'import os;print(min(os.sched_getaffinity(0)))')
+          /usr/bin/time -v -o replay/time.txt taskset -c "$core" julia --startup-file=no --project=. -t1 --heap-size-hint=6G paper/replay.jl 2>&1 | tee replay/verify.log
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: replay-${{ matrix.job }}
+          path: replay/
+          retention-days: 60
