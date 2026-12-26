@@ -39,6 +39,42 @@ Eager paths also save interior nodes unless `include_interior=false`.
 Both formats verify the connected path from time zero to one. Only the
 all-node format checks the listed interior boxes. Neither authenticates an external HC trace.
 
+## Many starts
+
+Use `certified_paths` to reuse a single plan. Each iteration computes one
+path, including its numerical trace. Save the witness before advancing;
+`collect` would keep every trace and candidate history in memory.
+
+```@example polynomial_replay
+starts = ([1], [-1])
+plan = prepare_certifier(problem)
+paths = certified_paths(plan, starts; certification_chart=:affine)
+for (i, result) in enumerate(paths)
+    result.success || error("Path $i failed: $(result.status)")
+    save_certificate(result, "path-$i.wit")
+end
+```
+
+For existing files use `verify_certificates` instead. Pair each filename
+with its independently supplied start. Each file is opened and closed
+within one iteration, even if the loop stops early.
+
+```@example polynomial_replay
+jobs = ((x0, "path-$i.wit") for (i, x0) in enumerate(starts))
+for (i, check) in enumerate(verify_certificates(problem, jobs))
+    check.success || error("Path $i failed: $(check.status)")
+    println(i, ": ", check.tubes, " tubes")
+end
+```
+
+This reads one tube at a time, including any interior nodes listed for that
+tube. The same mode for a single file is
+`verify_certificate(problem, start, "path.wit"; streaming=true)`.
+The checker may stop at the first failure, but never accepts a prefix.
+For a successful path it checks the complete chain and the end of the file.
+Iteration checks only the requested paths. It does not check that the starts
+are distinct or exhaust the start fiber.
+
 ## Which nodes are checked?
 
 The default `node_policy=:lazy` certifies candidate boundaries. To require
@@ -102,4 +138,6 @@ TubePlan
 save_certificate
 load_certificate
 verify_certificate
+certified_paths
+verify_certificates
 ```
