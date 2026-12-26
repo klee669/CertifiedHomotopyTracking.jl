@@ -1,0 +1,101 @@
+name: CHT streaming Dense 5x4
+on:
+  push:
+    branches: [codex/streaming-dense54]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 105
+    env:
+      JULIA_NUM_THREADS: '1'
+      JULIA_NUM_PRECOMPILE_TASKS: '2'
+      OPENBLAS_NUM_THREADS: '1'
+      JULIA_PKG_PRECOMPILE_AUTO: '0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify archived inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir out
+          lscpu > out/cpu.txt
+          git rev-parse HEAD > out/revision
+          python3 bench_stream/archive.py
+          python3 -c 'import os;print(min(os.sched_getaffinity(0)))' > out/core
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12.6'
+      - uses: julia-actions/cache@v2
+        with:
+          delete-old-caches: 'false'
+      - name: Prepare locked Julia environment
+        shell: bash
+        run: |
+          for n in 1 2 3; do
+            if julia --project=. --startup-file=no -e 'using Pkg; Pkg.instantiate(;allow_autoprecomp=false); import CertifiedHomotopyTracking' 2>&1 | tee -a out/setup.log; then
+              git diff --exit-code -- Manifest.toml
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1
+      - name: File-at-a-time baseline
+        shell: bash
+        run: /usr/bin/time -v -o out/file.rss taskset -c "$(cat out/core)" julia --project=. --startup-file=no -t1 bench_stream/measure.jl file 2>&1 | tee out/file.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: baseline-progress
+          path: out/file.log
+      - name: Streaming replay
+        shell: bash
+        run: |
+          /usr/bin/time -v -o out/stream.rss taskset -c "$(cat out/core)" julia --project=. --startup-file=no -t1 bench_stream/measure.jl stream 2>&1 | tee out/stream.log
+          test "$(wc -l < out/stream.paths)" = 1024
+          cmp out/file.paths out/stream.paths
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stream-progress
+          path: out/stream.log
+      - name: Retained-input baseline
+        shell: bash
+        run: |
+          /usr/bin/time -v -o out/batch.rss taskset -c "$(cat out/core)" julia --project=. --startup-file=no -t1 bench_stream/measure.jl batch 2>&1 | tee out/batch.log
+          cmp out/file.paths out/batch.paths
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: streaming-dense54
+          path: out/
+          retention-days: 30
+          if-no-files-found: error
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      JULIA_NUM_THREADS: '1'
+      JULIA_NUM_PRECOMPILE_TASKS: '2'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12.6'
+      - uses: julia-actions/cache@v2
+        with:
+          delete-old-caches: 'false'
+      - name: Certificate regression and iterator tests
+        shell: bash
+        run: |
+          julia --project=. --startup-file=no -t1 -e 'using Pkg; Pkg.instantiate(;allow_autoprecomp=false); using Test, CertifiedHomotopyTracking; include("test/polynomial_certificate.jl"); include("test/streaming.jl")' 2>&1 | tee tests.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: streaming-tests
+          path: tests.log

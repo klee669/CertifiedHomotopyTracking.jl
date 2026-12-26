@@ -11,6 +11,7 @@ include("time_degree.jl")
 include("polynomial_path.jl")
 include("parallel_posteriori.jl")
 include("polynomial_certificate.jl")
+include("streaming.jl")
 include("polynomial_projective.jl")
 include("rational_circuit.jl")
 @testset "Edge homotopy complex constants" begin

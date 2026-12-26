@@ -153,6 +153,31 @@ function _read_columns(fields, input::PolynomialInput{N}) where N
     return selected
 end
 
+function _read_witness_header(io, input::PolynomialInput{N}) where N
+    header = _witness_record(io, "CHT-ROUCHE", 5)
+    header[2] in ("1","2") && header[3] in ("allnodes","boundaries") || _bad_witness()
+    selective = header[2] == "2"
+    mode = Symbol(header[3])
+    count = _witness_int(header[5])
+    _witness_int(header[4]) == N && count > 0 || _bad_witness()
+    first = _read_witness_node(io, input)
+    return (; selective, mode, count, first)
+end
+
+function _read_witness_tube(io, input::PolynomialInput{N}, header) where N
+    row = split(readline(io))
+    (header.selective ? length(row) >= 4+N : length(row) == 3+N) && row[1] == "T" || _bad_witness()
+    degree, k = _witness_int(row[2]), _witness_int(row[3])
+    degree in (2,3) && k >= 0 && (header.mode === :allnodes || k == 0) || _bad_witness()
+    radii = _witness_radius.(row[4:3+N])
+    columns = header.selective ? _read_columns(row, input) : nothing
+    inside = _WitnessNode[]
+    for _ in 1:k
+        push!(inside, _read_witness_node(io, input))
+    end
+    return _WitnessTube{N}(degree, radii, inside, _read_witness_node(io, input), columns)
+end
+
 """
     load_certificate(input::PolynomialInput, source)
 
@@ -161,29 +186,13 @@ does not certify the path. Use the generating precision or higher to
 represent the saved centers exactly. Malformed records throw ArgumentError.
 """
 function load_certificate(input::PolynomialInput{N}, io::IO) where N
-    header = _witness_record(io, "CHT-ROUCHE", 5)
-    header[2] in ("1","2") && header[3] in ("allnodes","boundaries") || _bad_witness()
-    selective = header[2] == "2"
-    mode = Symbol(header[3])
-    count = _witness_int(header[5])
-    _witness_int(header[4]) == N && count > 0 || _bad_witness()
-    first = _read_witness_node(io, input)
+    header = _read_witness_header(io, input)
     tubes = _WitnessTube{N}[]
-    for _ in 1:count
-        row = split(readline(io))
-        (selective ? length(row) >= 4+N : length(row) == 3+N) && row[1] == "T" || _bad_witness()
-        degree, k = _witness_int(row[2]), _witness_int(row[3])
-        degree in (2,3) && k >= 0 && (mode === :allnodes || k == 0) || _bad_witness()
-        radii = _witness_radius.(row[4:3+N])
-        columns = selective ? _read_columns(row, input) : nothing
-        inside = _WitnessNode[]
-        for _ in 1:k
-            push!(inside, _read_witness_node(io, input))
-        end
-        push!(tubes, _WitnessTube{N}(degree, radii, inside, _read_witness_node(io, input), columns))
+    for _ in 1:header.count
+        push!(tubes, _read_witness_tube(io, input, header))
     end
     eof(io) || _bad_witness()
-    return _PathWitness(mode, first, tubes)
+    return _PathWitness(header.mode, header.first, tubes)
 end
 
 load_certificate(input::PolynomialInput, path::AbstractString) =

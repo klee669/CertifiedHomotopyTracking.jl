@@ -243,7 +243,7 @@ function _replay_score(sys, curve, r, P, equations, work, selected=nothing)
 end
 
 """
-    verify_certificate(input::PolynomialInput, start, source)
+    verify_certificate(input::PolynomialInput, start, source; streaming=false)
 
 Check a loaded witness, IO stream or filename against the caller's system
 and start. Reconstruct the centerline and preconditioner and verify every
@@ -256,8 +256,18 @@ and an `endpoint_region` only on success. A failed sufficient test does not
 imply that the path is singular. Replay does not trust the search or its
 optimized node evaluator, but shares the original compiled system and ball
 arithmetic with the generator. File IO errors propagate.
+
+For a file or IO stream, `streaming=true` reads one tube at a time, including
+its listed interior nodes. It can stop at the first failed check without
+reading later records. Success always requires the declared tube count, a
+complete chain and EOF. Caller-owned IO streams are not closed.
 """
-function verify_certificate(input::PolynomialInput, start, source::Union{IO,AbstractString})
+function verify_certificate(input::PolynomialInput, start, source::Union{IO,AbstractString};
+                            streaming::Bool=false)
+    if streaming
+        source isa IO && return _verify_stream(input, start, source)
+        return open(io -> _verify_stream(input, start, io), source)
+    end
     witness = try
         load_certificate(input, source)
     catch err
@@ -267,6 +277,26 @@ function verify_certificate(input::PolynomialInput, start, source::Union{IO,Abst
     return verify_certificate(input, start, witness)
 end
 
+# Catch parse failures only. ArgumentErrors from arithmetic or the user's
+# system must not be mistaken for malformed witness records.
+function _parse_witness_record(reader, args...)
+    try
+        return reader(args...)
+    catch err
+        err isa ArgumentError || rethrow()
+        return nothing
+    end
+end
+
+function _verify_stream(input, start, io)
+    header = _parse_witness_record(_read_witness_header, io, input)
+    isnothing(header) && return _replay_result(:invalid_format)
+    tubes = (_parse_witness_record(_read_witness_tube, io, input, header) for _ in 1:header.count)
+    result = _verify_tubes(input, start, header.first, tubes)
+    result.success && !eof(io) && return _replay_result(:invalid_format)
+    return result
+end
+
 function _replay_result(status, tubes=0, nodes=0, max_q=0.0, failed_tube=0;
                         endpoint_region=AcbFieldElem[])
     return (; success=status === :success, status, failed_tube, tubes, nodes,
@@ -274,10 +304,14 @@ function _replay_result(status, tubes=0, nodes=0, max_q=0.0, failed_tube=0;
 end
 
 function verify_certificate(input::PolynomialInput{N}, start, witness::_PathWitness{N}) where N
+    return _verify_tubes(input, start, witness.first, witness.tubes)
+end
+
+function _verify_tubes(input::PolynomialInput{N}, start, first_node, tubes) where N
     sys = input.system
     length(start) == N || throw(DimensionMismatch("wrong start dimension"))
     C, R = sys.CC, sys.RR
-    a = _replay_node(sys, witness.first)
+    a = _replay_node(sys, first_node)
     isnothing(a) && return _replay_result(:node_failed)
     a.t == 0 || return _replay_result(:incomplete_path)
     anchor = [_coefficient_value(C, z) for z in start]
@@ -286,7 +320,8 @@ function verify_certificate(input::PolynomialInput{N}, start, witness::_PathWitn
     equations = _replay_equations(sys, Val(N))
     work = _ReplayScratch(P, C, R)
     nodes, worst = 1, 0.0
-    for (k, edge) in enumerate(witness.tubes)
+    for (k, edge) in enumerate(tubes)
+        isnothing(edge) && return _replay_result(:invalid_format)
         fail(status) = _replay_result(status, k-1, nodes, worst, k)
         edge.degree in (2,3) && length(edge.radii) == N &&
             all(r -> 0 < r < Inf, edge.radii) || return fail(:invalid_tube)
@@ -316,7 +351,7 @@ function verify_certificate(input::PolynomialInput{N}, start, witness::_PathWitn
         isfinite(q) && q < 1 || return fail(:bound_failed)
         a = b
     end
-    count = length(witness.tubes)
+    count = length(tubes)
     a.t == 1 || return _replay_result(:incomplete_path, count, nodes, worst, count)
     return _replay_result(:success, count, nodes, worst; endpoint_region=_endpoint_enclosure_x(sys, a))
 end

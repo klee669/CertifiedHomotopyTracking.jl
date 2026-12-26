@@ -76,6 +76,7 @@ include("certificates/verify.jl")
 include("posteriori/circuits/jet.jl")
 include("posteriori/circuits/path.jl")
 include("posteriori/api.jl")
+include("certificates/iterator.jl")
 include("visualization/paths.jl")
 
 include("monodromy/graph.jl")
