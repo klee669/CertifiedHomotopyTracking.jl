@@ -167,9 +167,36 @@
         @test check.success && check.tubes == 2 && check.links == 1
         @test all(Nemo.overlaps.(check.endpoint_region, certified_region(result)))
         cert = load_certificate(input, IOBuffer(bytes))
+        explicit = encode(result; format=:explicit, input)
+        @test startswith(String(copy(explicit)), "CHT-ROUCHE 3 boundaries ")
+        @test explicit == encode(cert; format=:explicit, input)
+        replay = verify_certificate(input, [1], IOBuffer(explicit))
+        @test replay.success && replay.tubes == 2 && replay.links == 1
+        @test all(isequal.(replay.endpoint_region,check.endpoint_region))
+        @test_throws ArgumentError encode(result; format=:explicit)
+        @test_throws ArgumentError encode(result; format=:invalid)
+        @test_throws ArgumentError encode(result; format=:explicit, input, version=1)
+        @test_throws ArgumentError encode(load_certificate(input, IOBuffer(explicit)); input)
         @test all(isequal.(cert.tubes[end].right.x, CH.get_mid_vec(result.endpoint.x)))
         cert.tubes[1].right.x[1] = C(0)
         @test verify_certificate(input, [1], cert).status === :node_failed
+    end
+
+    @testset "Explicit coefficients are untrusted data" begin
+        input = problem([x-1], [x])
+        tr = trace([(k//8, [1]) for k in 0:8])
+        result = certify_posteriori(input, [1]; trace=tr, node_policy=:eager)
+        text = String(encode(result; format=:explicit, input))
+        check(s) = verify_certificate(input, [1], IOBuffer(s))
+        @test check(text).success && check(text).nodes == 9
+        @test check(replace(text, "\nP "=>"\nQ "; count=1)).status == :invalid_format
+        @test check(replace(text, "\nA "=>"\nA 1 0 "; count=1)).status == :invalid_format
+        @test check(replace(text, "\nP 1 0 "=>"\nP 3 0 "; count=1)).status == :containment_failed
+        @test check(replace(text, "\nA 1 0 "=>"\nA 0 0 "; count=1)).status == :bound_failed
+        # A valid preconditioner need not be the inverse chosen by the generator.
+        altered = replace(text, "\nA 1 0 "=>"\nA 1 -1 "; count=1)
+        @test check(altered).success && check(altered).max_q ≈ 0.5
+        @test verify_certificate(input, [-1], IOBuffer(text)).status == :start_mismatch
     end
 
     @testset "Coupled complex path and higher coefficients" begin
@@ -180,6 +207,8 @@
         @test path.success
         check = verify_certificate(input, [1,1], IOBuffer(encode(path)))
         @test check.success && check.links == length(path.links)
+        v3 = verify_certificate(input, [1,1], IOBuffer(encode(path; format=:explicit,input)))
+        @test v3.success && v3.links == check.links && v3.nodes == check.nodes
         @test all(Nemo.overlaps.(check.endpoint_region, certified_region(path)))
 
         higher = problem([x+1000x^3], [x])

@@ -1,9 +1,10 @@
-name: CHT trace density
+name: CHT explicit certificate replay
 on:
   push:
-    branches: [codex/trace-density-dense5-kat7]
+    branches: [codex/explicit-replay-four]
 permissions:
   contents: read
+  actions: read
 jobs:
   paired:
     runs-on: ubuntu-24.04
@@ -29,8 +30,8 @@ jobs:
           lscpu > bench_density/raw/cpu.txt
           git rev-parse HEAD > bench_density/raw/revision
           sha256sum Project.toml Manifest.toml bench_density/inputs/*/* > bench_density/raw/inputs.sha256
-          # Object IDs from dev/v2.1.0, 4b2fee9084f1e93eb161c872455169630c2d622c.
-          test "$(git rev-parse HEAD:src)" = acf38666e48dab0cd9ebfc89ce4763f2b1c08e6f
+          # Same dependencies as both archived runs.
+          git rev-parse HEAD:src > bench_density/raw/tree
           test "$(git rev-parse HEAD:Project.toml)" = 04b66b680151f05513f4d6733bf8aff1ebc44a51
           test "$(git rev-parse HEAD:Manifest.toml)" = 6c5f062f2923717d1a39ba38518eea6f675ca7af
       - name: Prepare locked package
@@ -44,16 +45,35 @@ jobs:
             sleep 10
           done
           exit 1
-      - name: Measure Dense (5,4) and Katsura-7 on one pinned CPU
+      - name: Load original Dense Newton and ED witnesses
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51541997723
+          name: trace-density-linux
+          path: bench_density/original
+      - name: Load Dense (5,4) and Katsura-7 witnesses
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51961762750
+          name: trace-density-linux
+          path: bench_density/extension
+      - name: Compare archived v2 and explicit v3 on one pinned CPU
         shell: bash
         run: |
+          sha256sum -c bench_density/witnesses.sha256
           cpu=$(python3 -c 'import os; print(min(os.sched_getaffinity(0)))')
           echo "$cpu" > bench_density/raw/affinity
-          /usr/bin/time -v -o bench_density/raw/resources taskset -c "$cpu" julia --project=. --startup-file=no -t1 bench_density/run.jl 2>&1 | tee bench_density/raw/measure.log
+          /usr/bin/time -v -o bench_density/raw/resources taskset -c "$cpu" julia --project=. --startup-file=no -t1 bench_density/explicit.jl 2>&1 | tee bench_density/raw/measure.log
+      - name: Test polynomial certificate formats and rejection controls
+        shell: bash
+        run: |
+          julia --project=. --startup-file=no -t1 -e 'using Test, CertifiedHomotopyTracking; include("test/polynomial_certificate.jl")' 2>&1 | tee bench_density/raw/tests.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: trace-density-linux
+          name: explicit-four-linux
           path: bench_density/raw/
           retention-days: 30
           if-no-files-found: error

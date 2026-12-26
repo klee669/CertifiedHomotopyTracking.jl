@@ -182,7 +182,7 @@ function _replay_columns(equations, curve, P, ::Val{N}, last_axis=N) where N
     return columns
 end
 
-# For v2, first translate all but the last variable by synthetic division.
+# For v2/v3, first translate all but the last variable by synthetic division.
 # A prefix indexed by (alpha,k) multiplies w^alpha x_N^k. Every j=0:k
 # contributes to (alpha,j), even if the witness lists no extra columns.
 function _replay_selective(sys, curve, r, P, equations, work, selected, ::Val{N}) where N
@@ -246,9 +246,9 @@ end
     verify_certificate(input::PolynomialInput, start, source)
 
 Check a loaded witness, IO stream or filename against the caller's system
-and start. Reconstruct the centerline and preconditioner and verify every
+and start. Reconstruct (v1/v2) or read (v3) the centerline and preconditioner and verify every
 transverse coefficient, without calling HC, refining nodes or searching for
-radii. A v2 column list only selects how to bound higher terms: the checker
+radii. A v2/v3 column list only selects how to bound higher terms: the checker
 recomputes all bounds, including those for unlisted columns. Version 1
 retains full expansion. Returns `success`, `status`, `failed_tube` (0 before the first tube),
 counts of verified `tubes`, `nodes`, `links`, the worst tube score `max_q`,
@@ -277,12 +277,24 @@ function verify_certificate(input::PolynomialInput{N}, start, witness::_PathWitn
     sys = input.system
     length(start) == N || throw(DimensionMismatch("wrong start dimension"))
     C, R = sys.CC, sys.RR
-    a = _replay_node(sys, witness.first)
+    curves = witness.curves
+    compact = isnothing(curves)
+    if !compact && (isempty(curves) || length(curves) != length(witness.tubes))
+        return _replay_result(:invalid_format)
+    end
+    a = _replay_node(sys, witness.first; tangent=compact)
     isnothing(a) && return _replay_result(:node_failed)
     a.t == 0 || return _replay_result(:incomplete_path)
     anchor = [_coefficient_value(C, z) for z in start]
     all(abs.(a.x - anchor) .< R(a.radius)) || return _replay_result(:start_mismatch)
-    P, v = Nemo.polynomial_ring(C, "v"; cached=false)
+    if compact
+        P, v = Nemo.polynomial_ring(C, "v"; cached=false)
+    else
+        isempty(curves[1].p) && return _replay_result(:invalid_format)
+        P = parent(curves[1].p[1])
+        Nemo.base_ring(P) === C || return _replay_result(:invalid_format)
+        v = Nemo.gen(P)
+    end
     equations = _replay_equations(sys, Val(N))
     work = _ReplayScratch(P, C, R)
     nodes, worst = 1, 0.0
@@ -291,10 +303,22 @@ function verify_certificate(input::PolynomialInput{N}, start, witness::_PathWitn
         edge.degree in (2,3) && length(edge.radii) == N &&
             all(r -> 0 < r < Inf, edge.radii) || return fail(:invalid_tube)
         a.t < edge.right.t <= 1 || return fail(:time_order)
-        b = _replay_node(sys, edge.right)
+        b = _replay_node(sys, edge.right; tangent=compact)
         isnothing(b) && return fail(:node_failed)
         nodes += 1
-        curve = _replay_curve(sys, v, a, b, edge.degree)
+        curve = if compact
+            _replay_curve(sys, v, a, b, edge.degree)
+        else
+            # p and A may be arbitrary proposals. Time is never supplied by
+            # these coefficients: bind it to the checked boundary nodes.
+            p, A = curves[k].p, curves[k].A
+            length(p) == N && size(A) == (N,N) || return fail(:invalid_format)
+            all(f -> parent(f) === P && Nemo.degree(f) <= 3, p) &&
+                all(f -> parent(f) === P && Nemo.degree(f) <= edge.degree, A) ||
+                return fail(:invalid_format)
+            T = C(Nemo.QQ(a.t)) + C(Nemo.QQ(b.t-a.t))*v
+            (; p, T, A)
+        end
         isnothing(curve) && return fail(:inverse_failed)
         r = R.(edge.radii)
         for boundary in (a,b)

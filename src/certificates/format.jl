@@ -17,10 +17,16 @@ struct _WitnessTube{N}
     extra_columns::Union{Nothing,Set{NTuple{N,Int}}}
 end
 
+struct _ExplicitCurve
+    p::Vector{Nemo.AcbPolyRingElem}
+    A::Matrix{Nemo.AcbPolyRingElem}
+end
+
 struct _PathWitness{N}
     mode::Symbol
     first::_WitnessNode
     tubes::Vector{_WitnessTube{N}}
+    curves::Union{Nothing,Vector{_ExplicitCurve}}
 end
 
 # A center is a proposal. Store exact dyadic midpoints, not rounded
@@ -46,7 +52,9 @@ function _write_witness_node(io, node)
 end
 
 """
-    save_certificate(result, destination; include_interior=nothing, version=2)
+    save_certificate(result, destination; include_interior=nothing, version=2,
+                     format=:compact, input=nothing)
+    save_certificate(loaded, destination; format=:explicit, input=problem)
 
 Write a successful polynomial path to a file or IO stream. By default keep
 interior nodes for eager paths. Lazy paths only support the boundaries
@@ -55,9 +63,24 @@ the shared boundaries are stored. Neither mode stores the original HC trace
 or a proof that every point of an external trace was included. Version 2
 records the additional columns selected for explicit expansion. Use
 `version=1` for older readers, which expand every column.
+
+With `format=:explicit, input=problem`, materialize a v2 witness's centerlines
+and preconditioners once and write their exact dyadic midpoints (version 3).
+The input is needed because results do not retain the interpolated matrices.
+Conversion is not verification. Always verify the new file against your input
+and start; rounding the proposals can change whether the bound passes.
 """
-function save_certificate(result::PosterioriPathResult, io::IO; include_interior=nothing, version::Int=2)
+function save_certificate(result::PosterioriPathResult, io::IO; include_interior=nothing,
+                          version::Int=2, format::Symbol=:compact, input=nothing)
     version in (1,2) || throw(ArgumentError("unsupported certificate version"))
+    if format === :explicit
+        input isa PolynomialInput && version == 2 ||
+            throw(ArgumentError("explicit export requires input=problem and version 2 as source"))
+        buffer = IOBuffer()
+        save_certificate(result, buffer; include_interior)
+        return save_certificate(load_certificate(input, seekstart(buffer)), io; format, input)
+    end
+    format === :compact || throw(ArgumentError("expected :compact or :explicit"))
     result.success && result.method === :rouche ||
         throw(ArgumentError("expected a successful polynomial path"))
     edges = result.tubes
@@ -72,14 +95,7 @@ function save_certificate(result::PosterioriPathResult, io::IO; include_interior
     for e in edges
         e.ok && e.a === a || throw(ArgumentError("disconnected path"))
         inside = keep ? e.inside : ()
-        print(io, "T ", e.g, ' ', length(inside), ' ', join(e.r, ' '))
-        if version == 2
-            print(io, ' ', length(e.extra_columns))
-            for beta in e.extra_columns
-                print(io, ' ', join(beta, ' '))
-            end
-        end
-        println(io)
+        _write_tube_header(io, e.g, length(inside), e.r, version == 2 ? e.extra_columns : nothing)
         for node in inside
             _write_witness_node(io, node)
         end
@@ -89,7 +105,61 @@ function save_certificate(result::PosterioriPathResult, io::IO; include_interior
     return nothing
 end
 
-function save_certificate(result::PosterioriPathResult, path::AbstractString; kwargs...)
+function _write_tube_header(io, degree, count, radii, columns)
+    print(io, "T ", degree, ' ', count, ' ', join(radii, ' '))
+    if !isnothing(columns)
+        print(io, ' ', length(columns))
+        for beta in columns
+            print(io, ' ', join(beta, ' '))
+        end
+    end
+    println(io)
+end
+
+# Ascending powers per polynomial; matrix entries in Julia column-major order.
+function _write_polynomials(io, tag, polys, degree)
+    print(io, tag)
+    for f in polys
+        Nemo.degree(f) <= degree || throw(ArgumentError("unexpected polynomial degree"))
+        for k in 0:degree
+            z = Nemo.coeff(f, k)
+            print(io, ' ')
+            _write_dyadic(io, real(z))
+            print(io, ' ')
+            _write_dyadic(io, imag(z))
+        end
+    end
+    println(io)
+end
+
+function save_certificate(w::_PathWitness{N}, io::IO; format::Symbol=:explicit, input) where N
+    input isa PolynomialInput{N} && format === :explicit && isnothing(w.curves) &&
+        !isempty(w.tubes) && all(e -> !isnothing(e.extra_columns), w.tubes) ||
+        throw(ArgumentError("expected a compact v2 witness and matching polynomial input"))
+    sys = input.system
+    _, v = Nemo.polynomial_ring(sys.CC, "v"; cached=false)
+    a = _replay_node(sys, w.first)
+    isnothing(a) && throw(ArgumentError("cannot reconstruct the first node"))
+    println(io, "CHT-ROUCHE 3 ", w.mode, ' ', N, ' ', length(w.tubes))
+    _write_witness_node(io, w.first)
+    for e in w.tubes
+        b = _replay_node(sys, e.right)
+        isnothing(b) && throw(ArgumentError("cannot reconstruct a boundary node"))
+        curve = _replay_curve(sys, v, a, b, e.degree)
+        isnothing(curve) && throw(ArgumentError("cannot reconstruct a preconditioner"))
+        _write_tube_header(io, e.degree, length(e.inside), e.radii, e.extra_columns)
+        _write_polynomials(io, "P", curve.p, 3)
+        _write_polynomials(io, "A", curve.A, e.degree)
+        for node in e.inside
+            _write_witness_node(io, node)
+        end
+        _write_witness_node(io, e.right)
+        a = b
+    end
+    return nothing
+end
+
+function save_certificate(result::Union{PosterioriPathResult,_PathWitness}, path::AbstractString; kwargs...)
     # Validate the chain before opening (and possibly truncating) a file.
     io = IOBuffer()
     save_certificate(result, io; kwargs...)
@@ -135,6 +205,22 @@ function _read_witness_node(io, input::PolynomialInput{N}) where N
     return _WitnessNode(p//q, x, _witness_radius(f[4]))
 end
 
+function _read_polynomials(io, tag, P, sys, count, degree)
+    stride = 4*(degree+1)
+    fields = _witness_record(io, tag, 1+stride*count)
+    part(i) = _read_dyadic(sys.RR, fields[i], fields[i+1])
+    polys = Vector{Nemo.AcbPolyRingElem}(undef, count)
+    for j in 1:count
+        f = P()
+        for k in 0:degree
+            i = 2 + stride*(j-1) + 4*k
+            Nemo.setcoeff!(f, k, sys.CC(part(i), part(i+2)))
+        end
+        polys[j] = f
+    end
+    return polys
+end
+
 function _read_columns(fields, input::PolynomialInput{N}) where N
     # Check the count against the line length before iterating or allocating.
     count = _witness_int(fields[4+N])
@@ -156,19 +242,22 @@ end
 """
     load_certificate(input::PolynomialInput, source)
 
-Parse a v1 or v2 polynomial certificate from a path or IO stream. Loading
+Parse a compact (v1/v2) or explicit (v3) polynomial certificate. Loading
 does not certify the path. Use the generating precision or higher to
 represent the saved centers exactly. Malformed records throw ArgumentError.
 """
 function load_certificate(input::PolynomialInput{N}, io::IO) where N
     header = _witness_record(io, "CHT-ROUCHE", 5)
-    header[2] in ("1","2") && header[3] in ("allnodes","boundaries") || _bad_witness()
-    selective = header[2] == "2"
+    header[2] in ("1","2","3") && header[3] in ("allnodes","boundaries") || _bad_witness()
+    selective = header[2] != "1"
+    explicit = header[2] == "3"
     mode = Symbol(header[3])
     count = _witness_int(header[5])
     _witness_int(header[4]) == N && count > 0 || _bad_witness()
     first = _read_witness_node(io, input)
     tubes = _WitnessTube{N}[]
+    curves = explicit ? _ExplicitCurve[] : nothing
+    P = explicit ? Base.first(Nemo.polynomial_ring(input.system.CC, "v"; cached=false)) : nothing
     for _ in 1:count
         row = split(readline(io))
         (selective ? length(row) >= 4+N : length(row) == 3+N) && row[1] == "T" || _bad_witness()
@@ -176,6 +265,11 @@ function load_certificate(input::PolynomialInput{N}, io::IO) where N
         degree in (2,3) && k >= 0 && (mode === :allnodes || k == 0) || _bad_witness()
         radii = _witness_radius.(row[4:3+N])
         columns = selective ? _read_columns(row, input) : nothing
+        if explicit
+            p = _read_polynomials(io, "P", P, input.system, N, 3)
+            A = _read_polynomials(io, "A", P, input.system, N*N, degree)
+            push!(curves, _ExplicitCurve(p, reshape(A, N, N)))
+        end
         inside = _WitnessNode[]
         for _ in 1:k
             push!(inside, _read_witness_node(io, input))
@@ -183,7 +277,7 @@ function load_certificate(input::PolynomialInput{N}, io::IO) where N
         push!(tubes, _WitnessTube{N}(degree, radii, inside, _read_witness_node(io, input), columns))
     end
     eof(io) || _bad_witness()
-    return _PathWitness(mode, first, tubes)
+    return _PathWitness(mode, first, tubes, curves)
 end
 
 load_certificate(input::PolynomialInput, path::AbstractString) =
