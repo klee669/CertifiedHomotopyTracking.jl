@@ -1,7 +1,7 @@
 name: CHT trace density
 on:
   push:
-    branches: [codex/trace-density-dec24]
+    branches: [codex/trace-density-dense5-kat7]
 permissions:
   contents: read
 jobs:
@@ -44,7 +44,7 @@ jobs:
             sleep 10
           done
           exit 1
-      - name: Measure GL36 and ED on one pinned CPU
+      - name: Measure Dense (5,4) and Katsura-7 on one pinned CPU
         shell: bash
         run: |
           cpu=$(python3 -c 'import os; print(min(os.sched_getaffinity(0)))')

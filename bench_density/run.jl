@@ -118,7 +118,8 @@ function run_density(tag, plan, start)
     end
 end
 
-for tag in ("gl36","seed4-m5")
+# First start in each paired benchmark input, chosen before the density sweep.
+for tag in ("dense5d4","kat7")
     note("Preparing "*tag)
     plan0,x0 = input(tag)
     Base.invokelatest(run_density,tag,plan0,x0)
