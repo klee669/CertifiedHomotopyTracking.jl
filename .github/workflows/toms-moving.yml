@@ -1,0 +1,79 @@
+name: TOMS moving inverse ablation
+on:
+  push:
+    branches: [codex/toms-moving-a-dec25]
+permissions:
+  contents: read
+env:
+  JULIA_NUM_THREADS: '1'
+  JULIA_NUM_PRECOMPILE_TASKS: '2'
+  JULIA_PKG_PRECOMPILE_AUTO: '0'
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+jobs:
+  compare:
+    name: moving ${{ matrix.id }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 70
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        include:
+          - {id: dense, cases: 'gl37 dense4d3 dense5d3'}
+          - {id: simple, cases: 'gl36 gl2 wilk20:12'}
+          - {id: katsura, cases: 'kat6 kat7 gl9'}
+          - {id: ed5, cases: 'seed4-m5 lines27-green-1'}
+          - {id: ed7, cases: 'seed4-m7'}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check pinned CHT source, environment and inputs
+        run: |
+          mkdir out
+          git rev-parse HEAD > out/revision
+          lscpu > out/cpu.txt
+          git rev-parse HEAD:src > out/experiment_src
+          test "$(git rev-parse HEAD:Project.toml)" = 04b66b680151f05513f4d6733bf8aff1ebc44a51
+          test "$(git rev-parse HEAD:Manifest.toml)" = 6c5f062f2923717d1a39ba38518eea6f675ca7af
+          python3 -B paper/inputs.py
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12.6'
+      - uses: julia-actions/cache@v2
+        with:
+          delete-old-caches: 'false'
+      - name: Instantiate and warm package
+        shell: bash
+        run: |
+          # The mutable "latest" URL in GAP's metadata no longer points at 1.4.8.
+          julia --project=. --startup-file=no -e '
+            import Pkg
+            h = Base.SHA1("85ac41f54aedd09fb370d977dd6ee3309684056d")
+            if !Pkg.Artifacts.artifact_exists(h)
+                url = "https://github.com/bh11/crisp/releases/download/CrISP-1.4.8/crisp-1.4.8.tar.bz2"
+                result = Pkg.Artifacts.download_artifact(h, url, "3360e17c1611a2ab1654d982aade5566a1c048c795675e321cbf15d06248d569")
+                result === true || @warn "Using standard GAP download instead" result
+            end'
+          for n in 1 2 3; do
+            if [ "$n" = 2 ]; then export JULIA_PKG_SERVER=https://us-east.pkg.julialang.org; fi
+            if [ "$n" = 3 ]; then export JULIA_PKG_SERVER=https://us-west.pkg.julialang.org; fi
+            if julia --project=. --startup-file=no -e 'using Pkg; Pkg.instantiate(;allow_autoprecomp=false); import CertifiedHomotopyTracking' 2>&1 | tee -a out/setup.log; then
+              git diff --exit-code -- Manifest.toml Project.toml src
+              exit 0
+            fi
+          done
+          exit 1
+      - name: Compare four inverse policies on the archived traces
+        shell: bash
+        run: |
+          taskset -pc $$ > out/affinity
+          cpu=$(python3 -c 'import os; print(min(os.sched_getaffinity(0)))')
+          taskset -c "$cpu" julia -t1 --project=. --startup-file=no paper/moving.jl ${{ matrix.cases }} 2>&1 | tee out/run.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: moving-${{ matrix.id }}
+          path: out/
+          retention-days: 60

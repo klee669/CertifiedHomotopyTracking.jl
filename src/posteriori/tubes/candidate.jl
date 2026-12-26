@@ -111,11 +111,21 @@ function tube_candidate(plan::TubePlan{N}, a, b, inside=()) where N
     _check_tube_nodes(plan, a, b, inside)
     p, T = _tube_curve(plan, a, b)
     fl = _tube_floors(plan, p, a, b, inside)
-    Q = _quadratic_inverse(plan, p, T, a, b)
-    isnothing(Q) && return (;ok=false, g=2, k=0, a, b, inside, p, fl, r=Float64[])
+    last_degree = plan.inverse_policy
+    first_degree = min(last_degree, 2)
+    P = plan.ring
+    Q = if first_degree == 0
+        M = _tube_inverse_sample(plan, p, T, plan.input.system.CC(1//2))
+        isnothing(M) ? nothing : [P(M[i,j]) for i in 1:N, j in 1:N]
+    elseif first_degree == 1
+        [P([a.A[i,j], b.A[i,j]-a.A[i,j]]) for i in 1:N, j in 1:N]
+    else
+        _quadratic_inverse(plan, p, T, a, b)
+    end
+    isnothing(Q) && return (;ok=false, g=first_degree, k=0, a, b, inside, p, fl, r=Float64[])
     work = _TubeWork(plan, p, T)
-    for g in 2:3
-        A = g == 2 ? Q : _cubic_inverse(plan, p, T, Q)
+    for g in first_degree:last_degree
+        A = g == 3 ? _cubic_inverse(plan, p, T, Q) : Q
         isnothing(A) && break
         witness = _try_inverse(plan, work, p, A, fl)
         if !isnothing(witness)
@@ -126,7 +136,7 @@ function tube_candidate(plan::TubePlan{N}, a, b, inside=()) where N
             return (;ok=true, g, k=1+N+length(chosen), a, b, inside, p, fl, r, chosen, extra_columns)
         end
     end
-    return (;ok=false, g=3, k=length(work.columns), a, b, inside, p, fl, r=Float64[])
+    return (;ok=false, g=last_degree, k=length(work.columns), a, b, inside, p, fl, r=Float64[])
 end
 
 function _check_tube_nodes(plan::_AbstractTubePlan{N}, a, b, inside) where N

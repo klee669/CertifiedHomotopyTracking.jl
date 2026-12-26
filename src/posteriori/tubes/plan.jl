@@ -24,6 +24,8 @@ struct TubePlan{N,I} <: _AbstractTubePlan{N}
     factorials::Vector{AcbFieldElem}
     inverse_factorials::Vector{AcbFieldElem}
     exponential::Nemo.AcbPolyRingElem
+    # Ablation only: 0 midpoint, 1 endpoint secant, 2 quadratic, 3 original 2 -> 3.
+    inverse_policy::Int
 end
 
 function _tube_indices(::Val{N}, degree) where N
@@ -71,5 +73,11 @@ function _tube_plan(input, node_system, ::Val{N}) where N
     invfact = inv.(fact)
     return TubePlan{N,typeof(input)}(input, node_system, P, v, betas, linear, findall(==(2),orders),
                     findall(>(2),orders), findall(>=(2),orders),
-                    first_shift, fact, invfact, P(invfact))
+                    first_shift, fact, invfact, P(invfact), 3)
+end
+
+function _inverse_variant(plan::TubePlan, policy::Int)
+    @assert policy in 0:3
+    T = typeof(plan)
+    return T(ntuple(i -> getfield(plan, i), fieldcount(T)-1)..., policy)
 end

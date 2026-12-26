@@ -173,7 +173,7 @@ function load_certificate(input::PolynomialInput{N}, io::IO) where N
         row = split(readline(io))
         (selective ? length(row) >= 4+N : length(row) == 3+N) && row[1] == "T" || _bad_witness()
         degree, k = _witness_int(row[2]), _witness_int(row[3])
-        degree in (2,3) && k >= 0 && (mode === :allnodes || k == 0) || _bad_witness()
+        degree in 0:3 && k >= 0 && (mode === :allnodes || k == 0) || _bad_witness()
         radii = _witness_radius.(row[4:3+N])
         columns = selective ? _read_columns(row, input) : nothing
         inside = _WitnessNode[]

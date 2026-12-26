@@ -38,7 +38,14 @@ function _replay_curve(sys, v, a, b, degree)
     T = C(Nemo.QQ(a.t)) + h*v
     p = [a.x[i]*(1+2v)*(1-v)^2 + b.x[i]*v^2*(3-2v) +
          h*(a.velocity[i]*v*(1-v)^2 + b.velocity[i]*v^2*(v-1)) for i in eachindex(a.x)]
-    sites = degree == 2 ? C.([0,1,1//2]) : C.([0,1,1//2,1//4])
+    if degree == 0
+        s = C(1//2)
+        M = _replay_inverse(sys, [Nemo.evaluate(q,s) for q in p], Nemo.evaluate(T,s))
+        isnothing(M) && return nothing
+        A = [one(v)*M[i,j] for i in axes(M,1), j in axes(M,2)]
+        return (; p, T, A)
+    end
+    sites = C.([0,1,1//2,1//4][1:degree+1])
     samples = [a.A, b.A]
     for s in sites[3:end]
         M = _replay_inverse(sys, [Nemo.evaluate(q,s) for q in p], Nemo.evaluate(T,s))
@@ -288,7 +295,7 @@ function verify_certificate(input::PolynomialInput{N}, start, witness::_PathWitn
     nodes, worst = 1, 0.0
     for (k, edge) in enumerate(witness.tubes)
         fail(status) = _replay_result(status, k-1, nodes, worst, k)
-        edge.degree in (2,3) && length(edge.radii) == N &&
+        edge.degree in 0:3 && length(edge.radii) == N &&
             all(r -> 0 < r < Inf, edge.radii) || return fail(:invalid_tube)
         a.t < edge.right.t <= 1 || return fail(:time_order)
         b = _replay_node(sys, edge.right)
