@@ -1,4 +1,4 @@
-# Replay the original compiled Jacobian, without using the generator's
+# Replay the original compiled node functions, without using the generator's
 # optimized evaluator. Slots are private to one verification. A slot is
 # assigned exactly once per evaluation and the output is copied before reset.
 mutable struct _JacStorage
@@ -55,15 +55,32 @@ end
 
 _jac_copy(C,a::_JacScalar) = deepcopy(a.value)
 _jac_copy(C,a) = C(a)
-_replay_jacobian(sys,x,t,::Nothing) = evaluate_Jac(sys,x,t)
-function _replay_jacobian(sys,x,t,s::_JacStorage)
+function _replay_values(f,sys,x,t,s::_JacStorage)
     s.used = 0
     empty!(s.powers)
     args = [_JacScalar(s,x[i],i) for i in eachindex(x)]
     wrap(z) = _JacScalar(s,z)
-    raw = sys.compiled.func_Jx(args,wrap(t),map(wrap,sys.p_start)...,
+    raw = f(args,wrap(t),map(wrap,sys.p_start)...,
         map(wrap,sys.p_end)...,map(wrap,sys.p_const)...)
     return map(a -> _jac_copy(s.field,a),raw)
+end
+
+_replay_jacobian(sys,x,t,::Nothing) = evaluate_Jac(sys,x,t)
+_replay_jacobian(sys,x,t,s::_JacStorage) = _replay_values(sys.compiled.func_Jx,sys,x,t,s)
+
+# Only Acb node evaluations use scratch. In particular _replay_equations
+# must still evaluate H over the polynomial ring, without this adapter.
+_replay_H(sys,x,t,::Nothing) = evaluate_H(sys,x,t)
+_replay_dt(sys,x,t,::Nothing) = evaluate_dt(sys,x,t)
+function _replay_H(sys,x,t,s::_JacStorage)
+    f = sys.compiled.func_H
+    f isa Symbolics.RuntimeGeneratedFunctions.RuntimeGeneratedFunction || return evaluate_H(sys,x,t)
+    return _replay_values(f,sys,x,t,s)
+end
+function _replay_dt(sys,x,t,s::_JacStorage)
+    f = sys.compiled.func_dt
+    f isa Symbolics.RuntimeGeneratedFunctions.RuntimeGeneratedFunction || return evaluate_dt(sys,x,t)
+    return _replay_values(f,sys,x,t,s)
 end
 
 function _jac_storage(input)

@@ -1,6 +1,24 @@
 mutable struct CrossCheck
     scratch::CH._JacStorage
     count::Int
+    h::Int
+    dt::Int
+end
+function check_values(sys,x,t,check,plain,scratch)
+    before = deepcopy((x,t))
+    direct = sys.CC.(plain(sys,x,t))
+    compiled = sys.CC.(scratch(sys,x,t,check.scratch))
+    @assert isequal((x,t),before) && !any(z -> any(y -> z === y,check.scratch.slots),compiled)
+    @assert size(direct)==size(compiled) && all(isequal.(direct,compiled))
+    return compiled
+end
+function CH._replay_H(sys,x,t,check::CrossCheck)
+    check.h += 1
+    return check_values(sys,x,t,check,CH.evaluate_H,CH._replay_H)
+end
+function CH._replay_dt(sys,x,t,check::CrossCheck)
+    check.dt += 1
+    return check_values(sys,x,t,check,CH.evaluate_dt,CH._replay_dt)
 end
 function CH._replay_jacobian(sys,x,t,check::CrossCheck)
     before = deepcopy(x)
@@ -34,8 +52,10 @@ function include_audit(input)
         println(io,"id\ttube\tdegree\thints\told_q\tnew_q")
         for i in ids
             w = CH.load_certificate(input,filename(i))
-            check = CrossCheck(CH._jac_storage(input),0)
-            a,b = scores(Original,input,w),scores(CH,input,w,check)
+            check = CrossCheck(CH._jac_storage(input),0,0,0)
+            a,b = scores(Original,input,w,Original._jac_storage(input)),scores(CH,input,w,check)
+            @assert check.h == check.dt == length(a)+1
+            println("NODES ",i," H=",check.h," dt=",check.dt)
             @assert check.count == 2*(length(a)+1)+sum(e.degree-1 for e in w.tubes)
             println("JAC ",i," ",check.count," slots=",check.scratch.used,
                     " const=",length(check.scratch.constants)," powers=",length(check.scratch.powers))

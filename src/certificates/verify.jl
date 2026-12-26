@@ -22,11 +22,11 @@ function _replay_node(sys, node, scratch=nothing; tangent=true)
     # generator-provided preconditioner, norm or success flag.
     u = R("0 +/- 1")
     box = fill(C(u,u), n)
-    H = C.(evaluate_H(sys, x, t))
+    H = C.(_replay_H(sys, x, t, scratch))
     J = C.(_replay_jacobian(sys, x + r*box, t, scratch))
     K = -(A*H) ./ C(r) + (Matrix{Int}(I,n,n) - A*J)*box
     all(z -> abs(real(z)) < 1//8 && abs(imag(z)) < 1//8, K) || return nothing
-    velocity = tangent ? -A*C.(evaluate_dt(sys, x, t)) : AcbFieldElem[]
+    velocity = tangent ? -A*C.(_replay_dt(sys, x, t, scratch)) : AcbFieldElem[]
     all(isfinite, velocity) || return nothing
     return (; t=node.t, x, radius=r, A, velocity)
 end

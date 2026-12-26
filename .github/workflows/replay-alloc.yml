@@ -1,4 +1,4 @@
-name: Dense replay allocations
+name: Dense replay node H and time derivative
 on:
   push:
     branches: [codex/dense54-replay-alloc]
@@ -43,15 +43,17 @@ jobs:
       - name: Check reference and prepare paired comparison
         shell: bash
         run: |
-          test "$(git rev-parse 4b2fee9:src)" = acf38666e48dab0cd9ebfc89ce4763f2b1c08e6f
-          git show 4b2fee9:src/certificates/verify.jl > bench_alloc/original.jl
-      - name: Profile exclusive costs on modified verifier
-        shell: bash
-        run: taskset -c "$(cat out/core)" julia --project=. --startup-file=no -t1 bench_alloc/profile.jl 2>&1 | tee out/profile.log
+          test "$(git rev-parse 4d9606f:src)" = ea512a05238a83bd9973dcf7418f3db750348fb0
+          git diff --exit-code 4d9606f -- bench_alloc/*.wit bench_alloc/system.jl bench_alloc/sample.jl
+          git show 4d9606f:src/certificates/verify.jl > bench_alloc/original.jl
+          git show 4d9606f:src/certificates/jacobian.jl > bench_alloc/original_jacobian.jl
       - name: Warm AB and BA with per-tube diagnostics
         shell: bash
         run: |
           taskset -c "$(cat out/core)" julia --project=. --startup-file=no -t1 bench_alloc/paired.jl compare 2>&1 | tee out/compare.log
+      - name: Profile exclusive costs on modified verifier
+        shell: bash
+        run: taskset -c "$(cat out/core)" julia --project=. --startup-file=no -t1 bench_alloc/profile.jl 2>&1 | tee out/profile.log
       - name: Focused replay regression
         shell: bash
         run: julia --project=. --startup-file=no -t1 -e 'using Test, CertifiedHomotopyTracking; include("test/polynomial_certificate.jl")' 2>&1 | tee out/tests.log

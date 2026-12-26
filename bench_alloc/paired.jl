@@ -1,11 +1,14 @@
+const script_start = time_ns()
 include("sample.jl")
 
 # Materialized from the pristine base commit by the workflow. Use the
 # same parser, original input evaluators, precision, and Nemo in both.
 module Original
 using Nemo, LinearAlgebra
+import Symbolics
 using CertifiedHomotopyTracking: PolynomialInput, evaluate_H, evaluate_Jac, evaluate_dt,
     get_mid_vec, get_mid, load_certificate, _PathWitness, _coefficient_value, _endpoint_enclosure_x
+include("original_jacobian.jl")
 include("original.jl")
 end
 
@@ -32,6 +35,17 @@ function run_batch(f,input,order)
     return total
 end
 function process(f,input)
+    x, file = startpoint(14), filename(14)
+    GC.gc(true)
+    before, before_hwm = rss()
+    prepared = (time_ns()-script_start)/1e9
+    cold = @timed Base.invokelatest(f,input,x,file)
+    first_done = (time_ns()-script_start)/1e9
+    @assert cold.value.success && cold.value.tubes == 4
+    after, after_hwm = rss()
+    println(join(("FIRST",ARGS[1],prepared,cold.time,cold.compile_time,cold.gctime,
+                  cold.bytes,first_done,before,before_hwm,after,after_hwm,cold.value.max_q),'\t'))
+    flush(stdout)
     run_batch(f,input,(14,245))
     run_batch(f,input,ids[1:1])
     # Specialize the loop on the exact six-case tuple before resetting VmHWM.
@@ -78,10 +92,15 @@ function paired(input)
 end
 
 function compare(input)
-    ARGS[1] == "old" && return process(Original.verify_certificate,input)
-    ARGS[1] == "new" && return process(CH.verify_certificate,input)
     paired(input)
     include_audit(input)
 end
 include("audit.jl")
-setup(compare)
+if ARGS[1] == "compare"
+    setup(compare)
+else
+    @assert ARGS[1] in ("old","new")
+    # Keep the two cold processes identical until dispatch on the chosen method.
+    setup(input -> Base.invokelatest(process,
+        ARGS[1]=="old" ? Original.verify_certificate : CH.verify_certificate, input))
+end

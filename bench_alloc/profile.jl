@@ -6,7 +6,7 @@ module Measured
 using Nemo, LinearAlgebra
 using CertifiedHomotopyTracking: PolynomialInput, evaluate_H, evaluate_Jac, evaluate_dt,
     get_mid_vec, get_mid, load_certificate, _PathWitness, _coefficient_value, _endpoint_enclosure_x,
-    _jac_storage, _replay_jacobian
+    _jac_storage, _replay_jacobian, _replay_H, _replay_dt
 const calls = Dict{String,Int}()
 const elapsed = Dict{String,Int}()
 const allocated = Dict{String,Int}()
@@ -31,7 +31,8 @@ function tock(s)
 end
 const stages = Set([:load_certificate,:_replay_node,:_replay_curve,:_replay_equations,
     :_replay_inverse,:_replay_contains,:_replay_columns,:_translate_axis,:_replay_selective,
-    :_replay_score,:_replay_bound,:evaluate_H,:evaluate_dt,:evaluate_Jac,:_replay_jacobian])
+    :_replay_score,:_replay_bound,:evaluate_H,:evaluate_dt,:evaluate_Jac,:_replay_jacobian,
+    :_replay_H,:_replay_dt])
 function instrument(ex)
     ex isa Expr || return ex
     ex.head in (:quote,:inert) && return ex
