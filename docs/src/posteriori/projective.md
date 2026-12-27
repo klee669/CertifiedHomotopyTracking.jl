@@ -11,7 +11,7 @@ is available. The retry uses the same depth limit and node policy, and
 requires a finite affine solution throughout. This is a fallback, not a
 prediction of which chart will be faster.
 
-Use `:affine` to guarantee the v1 format on success, or `:projective` to
+Use `:affine` to guarantee an exportable witness on success, or `:projective` to
 skip the initial affine attempt. Check `path.certification_chart` for the
 actual method. After a retry, `path.counts` describes the final attempt
 and `path.affine_cert.counts` records the work spent on the first one.
@@ -44,7 +44,7 @@ allows a path through infinity. For example,
 does not prove an affine path. A false `affine_certified` can also mean
 the enclosure was too wide. Use `require_affine=true` to require a proof
 that every tube avoids infinity. Projective results cannot be saved as
-affine [v1 certificates](certificates.md).
+affine [certificates](certificates.md).
 
 ```@docs
 certify_projective_posteriori

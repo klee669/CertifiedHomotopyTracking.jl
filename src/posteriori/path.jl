@@ -32,7 +32,7 @@ function _check_node_policy(policy)
     policy in (:eager, :lazy) || throw(ArgumentError("node_policy must be :eager or :lazy"))
 end
 
-function certify_from_trace(plan::_AbstractTubePlan, start, trace; max_depth=8, node_policy::Symbol=:eager,
+function certify_from_trace(plan::_AbstractTubePlan, start, trace; max_depth=8, node_policy::Symbol=:lazy,
                             retry_projective=false, coarsen=true, workers=1, screen=nothing)
     _check_node_policy(node_policy)
     history = _TubeHistory(screen)
@@ -68,17 +68,17 @@ end
 
 """
     certify_posteriori(input::PolynomialInput, start; trace=nothing, max_depth=8,
-                       node_policy=:eager, certification_chart=:auto,
+                       node_policy=:lazy, certification_chart=:auto,
                        threading=false, ntasks=Threads.nthreads(), show_display=isinteractive())
     certify_posteriori(plan::TubePlan, start; kwargs...)
 
 Certify the path on [0,1] by coarsening certified nodes into polynomial
 tubes. Use the output of `collect_hc_trace` in its original HC time
 convention, or omit `trace` to generate it. The start approximation must
-lie in the first node box. By default all HC nodes are certified and
-included. With `node_policy=:lazy`, certify only candidate boundaries,
+lie in the first node box. By default (`node_policy=:lazy`), certify only candidate boundaries,
 including those of rejected candidates. The connected path is certified,
-not the membership of skipped HC points. `result.certified_hc_nodes`
+not the membership of skipped HC points. Use `node_policy=:eager` to
+also certify and include all refined HC nodes. `result.certified_hc_nodes`
 counts distinct refined HC nodes, excluding inserted midpoints.
 Only a failed adjacent pair triggers bisection; `max_depth=0`
 disables bisection. This method does not retrack on failure.
@@ -88,7 +88,7 @@ refinement or subdivision fails and a different chart is available, retry
 once on the same trace, still requiring a finite affine path. The returned
 `certification_chart` identifies the final attempt. After a retry, its
 `counts` exclude the first attempt; see `affine_cert.counts` for that work.
-Use `:affine` for affine v1 certificates or `:projective` to start directly
+Use `:affine` for exportable certificates or `:projective` to start directly
 in automatically selected charts. For a fixed chart or to permit paths
 through infinity, use [`certify_projective_posteriori`](@ref).
 
@@ -108,7 +108,7 @@ certify_posteriori(input::PolynomialInput, start; kwargs...) =
     certify_posteriori(TubePlan(input), start; kwargs...)
 
 function certify_posteriori(plan::TubePlan{N}, start; trace=nothing, max_depth::Integer=8,
-                            node_policy::Symbol=:eager, chart::Symbol=:auto, certification_chart::Symbol=chart,
+                            node_policy::Symbol=:lazy, chart::Symbol=:auto, certification_chart::Symbol=chart,
                             coarsen::Bool=true, threading::Bool=false, ntasks::Integer=Threads.nthreads(),
                             show_progress::Bool=isinteractive(), show_display::Bool=show_progress,
                             visualize=false, visualize_options=(;), store_boxes=false) where N

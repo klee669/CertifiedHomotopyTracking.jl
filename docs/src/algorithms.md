@@ -122,7 +122,7 @@ projective retry separately.
 `coarsen=false` and `max_depth=0` control different branches of this
 procedure. Try them on [one fixed trace](posteriori/low-level.md).
 Under `node_policy=:eager` the merged tube must include the refined
-interior nodes. Under `:lazy` skipped samples are not part of the claim.
+interior nodes. Under the default `:lazy` policy, skipped samples are not part of the claim.
 
 ## Why links matter
 

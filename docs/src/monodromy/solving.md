@@ -37,7 +37,10 @@ discover four roots. It does not disprove the existence of the other three.
 @assert all(v -> length(v.solutions) == 1, vertices)
 ```
 
-The default `method=:posteriori` uses the Rouché certifier. A failed
+The default `method=:posteriori` uses the Rouché certifier with lazy node
+certification. Use `posteriori_options=(; node_policy=:eager)` to also check
+all refined interior HC nodes. Both policies require certified endpoint matches.
+A failed
 numerical proposal can be retried on the same edge with smaller HC steps.
 `method=:direct` uses `track_path`. A root arriving at a vertex must be
 linked to an isolated root there. Do not pass a single precomputed trace

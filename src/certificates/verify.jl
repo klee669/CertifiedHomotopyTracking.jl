@@ -1,21 +1,21 @@
 # Algorithm 8. Use only the supplied system and witness, not TubePlan,
 # optimized node evaluators, generation caches or the radius search.
-function _replay_inverse(sys, x, t)
+function _replay_inverse(sys, x, t, scratch=nothing)
     C = sys.CC
-    J = evaluate_Jac(sys, get_mid_vec(x), get_mid(t))
+    J = _replay_jacobian(sys, get_mid_vec(x), get_mid(t), scratch)
     ok, M = Nemo.is_invertible_with_inverse(Nemo.matrix(C, C.(J)))
     ok || return nothing
     return [M[i,j] for i in axes(J,1), j in axes(J,2)]
 end
 
-function _replay_node(sys, node; tangent=true)
+function _replay_node(sys, node, scratch=nothing; tangent=true)
     C, R = sys.CC, sys.RR
     n, r = sys.compiled.n_vars, node.radius
     length(node.x) == n && 0 < r < Inf && 0 <= node.t <= 1 || return nothing
     all(z -> isfinite(z) && Nemo.is_exact(real(z)) && Nemo.is_exact(imag(z)), node.x) ||
         return nothing
     x, t = C.(node.x), C(Nemo.QQ(node.t))
-    A = _replay_inverse(sys, x, t)
+    A = _replay_inverse(sys, x, t, scratch)
     isnothing(A) && return nothing
 
     # Recheck the square Moore box directly, without refinement or a
@@ -23,7 +23,7 @@ function _replay_node(sys, node; tangent=true)
     u = R("0 +/- 1")
     box = fill(C(u,u), n)
     H = C.(evaluate_H(sys, x, t))
-    J = C.(evaluate_Jac(sys, x + r*box, t))
+    J = C.(_replay_jacobian(sys, x + r*box, t, scratch))
     K = -(A*H) ./ C(r) + (Matrix{Int}(I,n,n) - A*J)*box
     all(z -> abs(real(z)) < 1//8 && abs(imag(z)) < 1//8, K) || return nothing
     velocity = tangent ? -A*C.(evaluate_dt(sys, x, t)) : AcbFieldElem[]
@@ -32,7 +32,7 @@ function _replay_node(sys, node; tangent=true)
 end
 
 # Independent Hermite basis and Lagrange interpolation for the stored degree.
-function _replay_curve(sys, v, a, b, degree)
+function _replay_curve(sys, v, a, b, degree, scratch=nothing)
     C = sys.CC
     h = C(Nemo.QQ(b.t-a.t))
     T = C(Nemo.QQ(a.t)) + h*v
@@ -41,7 +41,7 @@ function _replay_curve(sys, v, a, b, degree)
     sites = degree == 2 ? C.([0,1,1//2]) : C.([0,1,1//2,1//4])
     samples = [a.A, b.A]
     for s in sites[3:end]
-        M = _replay_inverse(sys, [Nemo.evaluate(q,s) for q in p], Nemo.evaluate(T,s))
+        M = _replay_inverse(sys, [Nemo.evaluate(q,s) for q in p], Nemo.evaluate(T,s), scratch)
         isnothing(M) && return nothing
         push!(samples, M)
     end
@@ -143,7 +143,7 @@ function _translate_axis(coeffs::Dict{NTuple{N,Int},Nemo.AcbPolyRingElem},
     return translated
 end
 
-function _replay_columns(equations, curve, P, ::Val{N}) where N
+function _replay_columns(equations, curve, P, ::Val{N}, last_axis=N) where N
     columns = Dict{NTuple{N,Int},Vector{Nemo.AcbPolyRingElem}}()
     column(beta) = get!(() -> [P() for _ in 1:N], columns, beta)
     # Local to this independently reconstructed curve. Affine time needs
@@ -172,7 +172,7 @@ function _replay_columns(equations, curve, P, ::Val{N}) where N
             end
             Nemo.add!(value, value, term)
         end
-        for axis in 1:N
+        for axis in 1:last_axis
             coeffs = _translate_axis(coeffs, axis, curve.p[axis], P)
         end
         for (beta, c) in coeffs
@@ -182,11 +182,55 @@ function _replay_columns(equations, curve, P, ::Val{N}) where N
     return columns
 end
 
-function _replay_score(sys, curve, r, P, equations, work)
+# For v2, first translate all but the last variable by synthetic division.
+# A prefix indexed by (alpha,k) multiplies w^alpha x_N^k. Every j=0:k
+# contributes to (alpha,j), even if the witness lists no extra columns.
+function _replay_selective(sys, curve, r, P, equations, work, selected, ::Val{N}) where N
+    C, R = sys.CC, sys.RR
+    prefix = _replay_columns(equations, curve, P, Val(N), N-1)
+    signed = empty(prefix)
+    bound(f) = _replay_bound(f, C, R, work)
+    degree = maximum(beta -> beta[N], keys(prefix))
+    p = curve.p[N]
+    powers = [p^k for k in 0:degree]
+    mag = bound(p)
+    magpowers = [mag^k for k in 0:degree]
+    tail = [R(0) for _ in 1:N]
+    for (alpha, coef) in prefix
+        k = alpha[N]
+        upper = nothing
+        for j in 0:k
+            beta = Base.setindex(alpha, j, N)
+            choose = k <= 66 ? binomial(k,j) : binomial(big(k),j)
+            if sum(beta) <= 2 || beta in selected
+                raw = get!(() -> [P() for _ in 1:N], signed, beta)
+                for i in 1:N
+                    iszero(coef[i]) && continue
+                    raw[i] += choose * coef[i] * powers[k-j+1]
+                end
+            else
+                # Bound each factor before addition. Accumulate in equation
+                # coordinates so that the matrix of bounds is applied once.
+                isnothing(upper) && (upper = map(bound, coef))
+                scale = choose * magpowers[k-j+1] * prod(r[i]^beta[i] for i in 1:N)
+                for i in 1:N
+                    tail[i] += scale * upper[i]
+                end
+            end
+        end
+    end
+    return signed, map(bound, curve.A) * tail
+end
+
+function _replay_score(sys, curve, r, P, equations, work, selected=nothing)
     C, R = sys.CC, sys.RR
     n = length(r)
-    columns = _replay_columns(equations, curve, P, Val(n))
-    total = [R(0) for _ in 1:n]
+    if isnothing(selected)
+        columns = _replay_columns(equations, curve, P, Val(n))
+        total = [R(0) for _ in 1:n]
+    else
+        columns, total = _replay_selective(sys, curve, r, P, equations, work, selected, Val(n))
+    end
     for (beta, raw) in columns
         weight = prod(r[j]^beta[j] for j in 1:n)
         for i in 1:n
@@ -204,7 +248,9 @@ end
 Check a loaded witness, IO stream or filename against the caller's system
 and start. Reconstruct the centerline and preconditioner and verify every
 transverse coefficient, without calling HC, refining nodes or searching for
-radii. Returns `success`, `status`, `failed_tube` (0 before the first tube),
+radii. A v2 column list only selects how to bound higher terms: the checker
+recomputes all bounds, including those for unlisted columns. Version 1
+retains full expansion. Returns `success`, `status`, `failed_tube` (0 before the first tube),
 counts of verified `tubes`, `nodes`, `links`, the worst tube score `max_q`,
 and an `endpoint_region` only on success. A failed sufficient test does not
 imply that the path is singular. Replay does not trust the search or its
@@ -227,11 +273,12 @@ function _replay_result(status, tubes=0, nodes=0, max_q=0.0, failed_tube=0;
             links=max(0,tubes-1), max_q, endpoint_region)
 end
 
-function verify_certificate(input::PolynomialInput{N}, start, witness::_PathWitness) where N
+function verify_certificate(input::PolynomialInput{N}, start, witness::_PathWitness{N}) where N
     sys = input.system
     length(start) == N || throw(DimensionMismatch("wrong start dimension"))
     C, R = sys.CC, sys.RR
-    a = _replay_node(sys, witness.first)
+    scratch = _jac_storage(input)
+    a = _replay_node(sys, witness.first, scratch)
     isnothing(a) && return _replay_result(:node_failed)
     a.t == 0 || return _replay_result(:incomplete_path)
     anchor = [_coefficient_value(C, z) for z in start]
@@ -245,10 +292,10 @@ function verify_certificate(input::PolynomialInput{N}, start, witness::_PathWitn
         edge.degree in (2,3) && length(edge.radii) == N &&
             all(r -> 0 < r < Inf, edge.radii) || return fail(:invalid_tube)
         a.t < edge.right.t <= 1 || return fail(:time_order)
-        b = _replay_node(sys, edge.right)
+        b = _replay_node(sys, edge.right, scratch)
         isnothing(b) && return fail(:node_failed)
         nodes += 1
-        curve = _replay_curve(sys, v, a, b, edge.degree)
+        curve = _replay_curve(sys, v, a, b, edge.degree, scratch)
         isnothing(curve) && return fail(:inverse_failed)
         r = R.(edge.radii)
         for boundary in (a,b)
@@ -257,13 +304,15 @@ function verify_certificate(input::PolynomialInput{N}, start, witness::_PathWitn
         previous = a.t
         for interior in edge.inside
             previous < interior.t < b.t || return fail(:time_order)
-            node = _replay_node(sys, interior; tangent=false)
+            node = _replay_node(sys, interior, scratch; tangent=false)
             isnothing(node) && return fail(:node_failed)
             nodes += 1
             _replay_contains(sys, curve.p, a, b, node, r) || return fail(:containment_failed)
             previous = node.t
         end
-        q = _replay_score(sys, curve, r, P, equations, work)
+        # Quadratic systems have no tail; retain the full synthetic shift.
+        selected = input.degree <= 2 ? nothing : edge.extra_columns
+        q = _replay_score(sys, curve, r, P, equations, work, selected)
         worst = max(worst, q)
         isfinite(q) && q < 1 || return fail(:bound_failed)
         a = b

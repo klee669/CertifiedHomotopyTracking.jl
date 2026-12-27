@@ -97,7 +97,7 @@ end
 
 """
     certify_posteriori(input::CircuitInput, start; trace=nothing,
-                       max_depth=8, node_policy=:eager, threading=false, ntasks=Threads.nthreads(),
+                       max_depth=8, node_policy=:lazy, threading=false, ntasks=Threads.nthreads(),
                        show_display=isinteractive())
 
 Polynomial inputs use the polynomial overload. For other inputs use the
@@ -111,7 +111,7 @@ certify_posteriori(input::_GeneralCircuitInput, start; kwargs...) =
     certify_posteriori(prepare_certifier(input), start; kwargs...)
 
 function certify_posteriori(plan::_CircuitPlan{N}, start; trace=nothing, max_depth::Integer=8,
-                            node_policy::Symbol=:eager, chart::Symbol=:auto,
+                            node_policy::Symbol=:lazy, chart::Symbol=:auto,
                             certification_chart::Symbol=chart, coarsen::Bool=true,
                             threading::Bool=false, ntasks::Integer=Threads.nthreads(),
                             show_progress::Bool=isinteractive(), show_display::Bool=show_progress,

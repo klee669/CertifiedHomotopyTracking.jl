@@ -4,7 +4,8 @@ function check_projective_paths(CH, C, line, pole, branches, coupled, finite, cr
     tr = samples(s -> [8s], 0:1//16:1)
     affine = certify_posteriori(line, [0]; trace=tr, certification_chart=:affine)
     fixed = certify_projective_posteriori(line, [0]; trace=tr, projective_chart=1)
-    @test fixed.success && fixed.affine_certified && fixed.switches == 0
+    @test fixed.node_policy === :lazy && fixed.success
+    @test fixed.affine_certified && fixed.switches == 0
     @test fixed.counts == affine.counts && fixed.links == affine.links
     @test [(e.b.t,e.r) for e in fixed.tubes] == [(e.b.t,e.r) for e in affine.tubes]
     cached = CH.TubePlan(line)

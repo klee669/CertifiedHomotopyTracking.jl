@@ -41,7 +41,7 @@ Acceptance requires every component of `w - A*H` to have norm strictly
 below its radius, in addition to the usual node inclusion and link tests.
 Failed bounds trigger shortening or subdivision, not a claim of a pole.
 Circuit results have `method=:rouche_circuit`; they are not polynomial
-v1 witnesses and do not support `save_certificate` or projective fallback.
+witnesses and do not support `save_certificate` or projective fallback.
 
 [Return to certification options](certification.md#Options) or [inspect a numerical trace](low-level.md).
 
