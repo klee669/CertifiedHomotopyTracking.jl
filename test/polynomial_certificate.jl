@@ -45,6 +45,34 @@
         end
     end
 
+    @testset "Dense Jacobian scratch preserves enclosures across evaluations" begin
+        # A short circuit expands to more than 128 terms, activating scratch.
+        input = problem([x + x^2*(1+x+y+t)^8, y + x^3*y^2], [x,y])
+        sys = input.system
+        scratch = CH._jac_storage(input)
+        @test scratch !== nothing
+        point = [C(1,2), C(-2,1)]
+        box = [C("0.5 +/- 0.01"), C("-1 +/- 0.02")]
+        expected = CH.evaluate_Jac(sys, point, C(0))
+        first_J = CH._replay_jacobian(sys, point, C(0), scratch)
+        @test all(isequal.(first_J, expected))
+        expected_box = CH.evaluate_Jac(sys, box, C(1))
+        second_J = CH._replay_jacobian(sys, box, C(1), scratch)
+        @test all(isequal.(second_J, expected_box))
+        @test all(isequal.(first_J, expected))
+
+        # The constant zero branch has identity Jacobian at its center.
+        node(s) = "N $s 1 1e-8 0 0 0 0 0 0 0 0\n"
+        data = "CHT-ROUCHE 2 boundaries 2 1\n" * node(0) *
+               "T 2 0 1e-6 1e-6 0\n" * node(1)
+        cert = load_certificate(input, IOBuffer(data))
+        result = verify_certificate(input, [0,0], cert)
+        @test result.success && result.tubes == 1 && result.nodes == 2
+        @test length(result.endpoint_region) == 2 && all(z -> Nemo.contains(z, 0), result.endpoint_region)
+        only(cert.tubes).radii[1] = 1.0
+        @test verify_certificate(input, [0,0], cert).status === :bound_failed
+    end
+
     @testset "Merge, shared boundaries and strict parsing" begin
         input = problem([x^2-1], [x])
         tr = trace([(k//16, [1]) for k in 0:16])
