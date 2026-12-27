@@ -40,11 +40,12 @@
     # An optional lazy boundary on a different branch cannot invalidate
     # the connected chain that the serial selection would have proved.
     wrong = samples(s -> s == 1//2 ? -1 : 1, 0:1//64:1)
-    recovered = certify_posteriori(branches,[1];trace=wrong,node_policy=:lazy,
+    recovered = certify_posteriori(branches,[1];trace=wrong,
                                     threading=true,ntasks=2,max_depth=0)
+    @test recovered.node_policy === :lazy
     @test recovered.success && recovered.blocks == 1 && all(recovered.links)
     @test (recovered.discarded_trials > 0) == (Threads.nthreads() > 1)
-    @test !certify_posteriori(branches,[1];trace=wrong,max_depth=0,parallel...).success
+    @test !certify_posteriori(branches,[1];trace=wrong,node_policy=:eager,max_depth=0,parallel...).success
 
     line = PolynomialInput(compile_homotopy([x-8t],[x],t),C)
     proj = certify_posteriori(line,[0];trace=samples(s->8s,0:1//64:1),
