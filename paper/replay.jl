@@ -2,6 +2,7 @@ import CertifiedHomotopyTracking as CH
 using Symbolics, Nemo, LinearAlgebra, SHA
 
 BLAS.set_num_threads(1)
+@assert pkgversion(CH) == v"2.1.0"
 @assert Threads.nthreads() == BLAS.get_num_threads() == 1
 const C = AcbField(256)
 const inputdir = joinpath(@__DIR__, "inputs")
@@ -48,6 +49,7 @@ function paired(io, tag, id, rep, input, start, files)
             r.failed_tube,r.max_q,match,x.load,x.seconds,x.load_alloc,x.alloc,x.gc,x.jit), '\t'))
     end
     flush(io)
+    @assert a.success && b.success && match == "equal" (tag, id, rep, match)
 end
 
 function run_case(tag, input, files)

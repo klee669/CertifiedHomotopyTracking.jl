@@ -1,7 +1,8 @@
-name: TOMS replay 3398
+name: CHT 2.1.0 certificate replay (3332 pairs)
 on:
   push:
-    branches: [codex/toms-replay-3398]
+    branches: [paper/replay-2.1.0]
+    paths: ['.github/workflows/toms-replay.yml', 'paper/replay.jl']
 permissions:
   contents: read
   actions: read
@@ -18,25 +19,27 @@ jobs:
     timeout-minutes: 120
     strategy:
       fail-fast: false
-      max-parallel: 12
+      max-parallel: 16
       matrix:
-        job: [gl36]
+        job: [dense54a, dense54d, dense54b, dense54c, gl11a, gl11d, gl11b, gl11c,
+              gl6, gl17, gl25, dense44, dense53, kat, gl9, dense43,
+              glsmall, wilkB, wilkA, ed4, ed1, ed23, lines]
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Download only hash-pinned archived measurements
+      - name: Check release source and extract only archived certificates
         env:
-          GH_TOKEN: ${{ github.token }}
           BATCH: ${{ matrix.job }}
         run: |
-          mkdir download replay
+          mkdir replay
           lscpu > replay/cpu.txt
           git rev-parse HEAD > replay/revision
-          test "$(git rev-parse HEAD:src)" = acf38666e48dab0cd9ebfc89ce4763f2b1c08e6f
-          id=$(jq -r --arg job "$BATCH" '.[$job].id' paper/raw.json)
-          curl -fsSL --retry 3 --proto '=https' --proto-redir '=https' -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" -o "download/$BATCH.zip"
-          python3 -IB paper/archive.py "$BATCH"
+          test "$(git rev-parse HEAD:src)" = ea512a05238a83bd9973dcf7418f3db750348fb0
+          test "$(git rev-parse HEAD:Project.toml)" = e68e8f708096f47ae9e43ea25ba45266bbb52088
+          test "$(git rev-parse HEAD:Manifest.toml)" = 2bc2c93f0310bbb473570e040e9beb4f229ad548
+          python3 -IB paper/archive.py --offline "$BATCH"
+          test "$(wc -l < replay/files.tsv)" -gt 1
       - uses: julia-actions/setup-julia@v2
         with:
           version: '1.12.6'

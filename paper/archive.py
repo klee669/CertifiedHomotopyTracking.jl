@@ -13,6 +13,12 @@ import zipfile
 paper = Path(__file__).resolve().parent
 sources = json.loads((paper/"raw.json").read_text())
 root = paper.parent
+# These belong to the original paired run, not the 44-problem main table.
+excluded = {"gl16", "gl36", "gl37"}
+generation_env = {
+    "Project.toml": "c1a4501c34b441aa103c115117219f06b5eda9473073623b02f7d370185f696c",
+    "Manifest.toml": "27b6992a6746d5b4c22c8d70c939a8bd553ba2d47b175f4d9d826907f07dfedb",
+}
 
 
 def get(name, offline=False):
@@ -42,7 +48,9 @@ def check(name, z):
     for t in sorted(a for a in z.namelist() if a.endswith(".paired.tsv")):
         tag = t.removesuffix(".paired.tsv")
         assert re.fullmatch("[A-Za-z0-9-]+",tag)
-        for f in ["Project.toml","Manifest.toml",f"paper/inputs/{tag}/roots.txt",f"paper/inputs/{tag}/system.jl"]:
+        for f, digest in generation_env.items():
+            assert inputs[f] == digest, f
+        for f in [f"paper/inputs/{tag}/roots.txt",f"paper/inputs/{tag}/system.jl"]:
             assert hashlib.sha256((root/f).read_bytes()).hexdigest()==inputs[f],f
         for row in csv.DictReader(io.StringIO(z.read(t).decode()), delimiter="\t"):
             mode = row["method"]
@@ -62,6 +70,8 @@ def check(name, z):
             assert header[:3]==["CHT-ROUCHE","2",kind] and int(header[4])==B
             nodes = B+1 if mode=="lazy" else int(row["C"])
             assert b.count(b"\nN ")==nodes and b.count(b"\nT ")==B
+            if tag in excluded:
+                continue
             folder = root/"witness"
             folder.mkdir(exist_ok=True)
             (folder/key).write_bytes(b)
