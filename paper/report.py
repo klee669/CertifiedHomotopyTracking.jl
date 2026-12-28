@@ -19,7 +19,7 @@ def report(folder, specs):
                 rows=by_tag[row["system"]]
                 assert key not in rows
                 rows[key]=row
-    out=["### Pinned CPU, two rounds, seconds",
+    out=["### Two rounds, seconds (see cpu_id for affinity)",
          "Counts and times below use only starts successful twice in all six methods. Post: tubes / HC included / HC excluded. Direct and algpath: steps / time. Rust uses Arb tracking time, excluding the initial fiber.",
          "", "|System|Paired / intended|Lazy|Eager|Julia off|Julia on|algpath off|algpath on|",
          "|---|---:|---:|---:|---:|---:|---:|---:|"]

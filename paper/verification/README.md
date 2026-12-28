@@ -1,91 +1,100 @@
-# Section 5.7: independent verification of the paired CHT benchmark
+# Section 5.7: independent replay of the same 6,664 certificates
 
-This is an offline replay of two archived CHT-ROUCHE v2 files per path
-instance. No new paths are tracked. The 3,398 paired instances are the
-47 inputs of the main benchmark, including the successful ED seed 1
-retry and excluding the timed-out eight-variable sampled cubic.
+The submitted source is v2.1.0. The historical preprint measurements and
+the release replay are independent campaigns, not interleaved measurements
+of different code versions. Each compares **lazy versus eager** in pairs.
+All inputs are the original affine 256-bit polynomial systems, starts and
+unmodified CHT-ROUCHE v2 witnesses. The Julia verifier recomputes enclosures
+and does not track, refine nodes or search for radii. It shares the compiled
+system and the ball arithmetic with the generator.
 
-- [Original runs](https://github.com/klee669/CertifiedHomotopyTracking.jl/actions/runs/51547636712)
-  and [ED seed 1](https://github.com/klee669/CertifiedHomotopyTracking.jl/actions/runs/51599105699).
-- [Replay source](https://github.com/klee669/CertifiedHomotopyTracking.jl/tree/298d7c214b1d499fc32c192efe9aa73f492a75cb).
-  Its src tree, Project.toml and Manifest.toml match revision 4b2fee9.
-- [Replay run](https://github.com/klee669/CertifiedHomotopyTracking.jl/actions/runs/51786583209).
-  Tags in the files identify inputs, not family names for the manuscript.
-- Four jobs did not reach the first certificate because a GAP dependency
-  could not be downloaded from the default mirrors. Only those jobs were
-  retried, using the pinned CrISP 1.4.8 release and the original checksums:
-  [degree 100 and Katsura 8](https://github.com/klee669/CertifiedHomotopyTracking.jl/actions/runs/51788867978),
-  [Katsura 6b and 7](https://github.com/klee669/CertifiedHomotopyTracking.jl/actions/runs/51790616586),
-  [four-variable Newton](https://github.com/klee669/CertifiedHomotopyTracking.jl/actions/runs/51792206684).
-  The workflow files are in workflows/ and the Julia driver is unchanged.
-- The data package includes the original ZIP archives under ../benchmark/raw/. These
-  contain .wit files, input checksums, measurement tables and logs. They
-  do not have to be downloaded again. The generation tables are also
-  preserved separately for cross-checks in ../benchmark/tables/.
+## Which results to use
 
-## Results
+* [Preprint Table 7](../tables/5.7-verification-arxiv.csv) and
+  [original replay records](arxiv/per_file.csv), selected from the historical
+  measurement logs to match the 44 problems in the paper.
+* [Updated Table 7](../tables/5.7-verification.csv) and
+  [v2.1.0 records](v2.1.0/per_file.csv). Only loading and verification
+  are new. Certified-node counts, generation times, witness sizes and
+  all input bytes come from the paired generation study.
+* [Version comparison](comparison.csv) reports sums over the full sample
+  and over the subset sharing a CPU **model** between the two replay runs.
+  Same model is not the same physical machine. These are descriptive
+  comparisons; timing differences cannot be attributed solely to the code.
+  Allocation columns are cumulative Julia bytes / 2^30, not peak RSS,
+  native allocations, or memory footprint. The per-file same_cpu_model
+  flag instead compares each replay with **generation**.
+* [Preprint processes](arxiv/processes.csv) and [release processes](v2.1.0/processes.csv)
+  transcribe GNU time for each Julia process, not just Table 7's timed calls.
+  These include package loading, input preparation, compilation, warm-up, GC,
+  both policies and both rounds. Elapsed times are [h:]mm:ss.ss. Peak RSS
+  is in KiB; do not add peaks across jobs. Some old jobs contain extra
+  controls (see files_in_job versus files_in_table), so those jobs are
+  not directly comparable. Peak RSS can grow even when the timed
+  verification calls allocate fewer bytes.
 
-All 6,796 files passed in each measured round. Each policy validated
-43,955 tubes and 40,557 links. For all 3,398 pairs, endpoint enclosures
-were identical. The serialized boundary boxes and interpolation degrees
-agree throughout each pair; radii differ on 3,294 paths. The sets of
-additional explicit columns differ on one path.
+## Observations
 
-| Mode | Nodes | Bytes | gzip bytes | Load (s) | Verify (s) | Verify rounds (s) | Julia verification allocations (GiB) |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Lazy | 47,353 | 16,357,403 | 8,171,083 | 9.43 | 1,026.89 | 1,028.99 / 1,024.79 | 483.27 |
-| Eager | 139,197 | 38,871,096 | 18,905,595 | 9.70 | 1,357.93 | 1,362.06 / 1,353.80 | 713.27 |
+All 6,664 files passed in both timed rounds. The maximum q reported for
+each file agrees with the historical record. In the release campaign, lazy
+verification took 904.51 s vs 1,067.13 s for eager, excluding loading;
+it was faster on 3,177 of 3,332 paired starts. The endpoint enclosures
+agree exactly between the two modes in each round. The logs record
+the comparison, not the coordinates of the resulting enclosures.
 
-Verification took less time for Lazy on 3,280 pairs, reducing the sum
-by 24.38%. Seven CPU models occur in the replay logs. The original
-generation totals excluding numerical tracking were 1,669.13 s (Lazy)
-and 1,751.14 s (Eager) on an earlier set of runners. The maximum
-observed verified bound was 0.9999998142553388, strictly below one.
+Do **not** interpret the change from the preprint as a paired speedup.
+Only 141 starts have the same CPU model in both replay campaigns: 135
+Wilkinson starts and six ED starts. Those verification totals are nearly
+unchanged, and this subset contains none of the large dense systems.
+The largest observed process peak was 4.56 GiB in the release campaign
+vs 3.01 GiB previously, despite lower aggregate verification allocations.
 
-## Reproduce from the repository root
+## Protocol
 
-Using Python 3.10+ (Julia is not needed for the archived analysis):
+The 44-problem cohort has 3,332 starts per mode. Verify all 42,752 tubes
+and 39,420 links in each mode. Compare both policies exactly at their
+endpoint enclosures in every round. This is a consistency check; the
+root proof comes from the tube, node and link tests, not the comparison.
+The two modes share the 46,084 serialized boundary boxes and interpolation
+degrees. Only 104 paths have all radii identical. One pair has different
+additional explicit columns. There are 135,095 stored nodes in eager mode;
+a lazy file does not certify the discarded interior samples.
 
-    python3 -IB paper/archive.py
-    python3 -IB paper/verification/analyze.py --complete
-
-The first command reads the original 24 ZIP files, verifies SHA-256
-digests and writes witness/ and replay/files.tsv. The second reads archived
-replay results, not newly timed Julia code. It checks the SHA-256 of each
-.wit file against the main benchmark tables, then checks paired order,
-coverage, counts, acceptance and endpoint comparisons. Results go to
-paper/verification/per_file.csv. To rerun only the timing experiment with Julia 1.12.6, in a working
-copy:
-
-    julia --startup-file=no --project=. -e 'using Pkg; Pkg.instantiate()'
-    OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 julia --startup-file=no --project=. -t1 --heap-size-hint=6G paper/replay.jl
-
-For just one batch, pass its name (e.g. gl36) to paper/archive.py before
-running Julia. Restore the full files.tsv with the first command before
-analyzing the archived results. The original Linux workflow uses one
-pinned logical CPU and a separate Julia process per batch. Raw per-round
-replay times and CPU metadata are in the replay-*.zip files, with archive
-hashes and run identifiers in matching JSON files. New local runs write
-unpacked TSVs in replay/; these do not overwrite the archived measurements.
-
-## Timing and interpretation
-
-Round zero exercises both policies on the first start of each system in
-a batch. For each start the measured rounds reverse the order. The file
-is read to validate its hash before the timed load, so load is warm-cache
-reading plus parsing, not a cold disk measurement. A full collection is
-requested before loading, outside both timers. In-call collection and any
-residual compilation remain in the times. The second timer wraps
+For each batch, warm up both modes on its first start of each system.
+Reverse order for a second measured round. Hash reading precedes the
+timers, so loading means warm-cache reading and parsing. A full GC before
+each load is outside the timers. The second timer calls
 verify_certificate(input, start, witness) on the loaded object and includes
-node and tube checks and reconstruction from the supplied system.
-Input construction, the SHA-256 check, gzip, cross-policy endpoint
-comparison and report writing are excluded. We sum per-file medians of
-the two measured rounds; the two storage policies are paired, whereas
-generation times are historical and not paired with replay on a single CPU.
-Gzip size sums separately compressed files at level 9 with zero mtime.
+the node and tube checks and reconstruction of the predictor and matrix.
+In-call GC and residual compilation count. Preparation of the inputs,
+hashing, endpoint comparisons, compression and reports do not.
+Report sums of per-file medians over two measured rounds before rounding.
+Generation excludes numerical tracking and serialization. Its total is not
+a same-CPU baseline for verification.
 
-The test is independent of tracking and certificate search, not independent
-of the compiled input or ball arithmetic. Identical endpoint enclosures
-are checked with isequal; this comparison alone is not a uniqueness proof.
-Shared certified boundary boxes connect the tubes. The single endpoint
-at time 1 is included even for a one-tube chain with no internal links.
+## Reproduce
+
+Run `sh paper/check.sh` to audit the two campaigns offline. It checks
+the archive digests, individual SHA-256 hashes against the separate
+generation tables, expected round order, tube and node counts, links,
+success status, maximum q < 1 and paired endpoints. It also checks the
+standalone replay summarizer against Table 7. See [drivers](../drivers/README.md)
+to execute the actual verifier without numerical tracking.
+
+## Sources
+
+* [Paired generation](https://github.com/klee669/CertifiedHomotopyTracking.jl/actions/runs/51547636712)
+  and [ED seed 1 retry](https://github.com/klee669/CertifiedHomotopyTracking.jl/actions/runs/51599105699).
+  Full archives are in ../benchmark/raw/, independent tables in
+  ../benchmark/tables/. gl16 and gl37 are filtered out of mixed batches;
+  the single-control gl36 job is not needed in the new run.
+* [Historical replay](https://github.com/klee669/CertifiedHomotopyTracking.jl/actions/runs/51786583209)
+  and its GAP dependency retries are preserved in arxiv/ and workflows/.
+  These runs used the package tree of 4b2fee9. The archives include the
+  additional original inputs; the per-file CSV is filtered.
+* [Release replay](https://github.com/klee669/CertifiedHomotopyTracking.jl/actions/runs/52348822072)
+  on Ubuntu 24.04 with Julia 1.12.6. One pinned CPU and one Julia/BLAS
+  thread per batch. The workflow checks source, project and manifest hashes.
+  The v2.1.0/ ZIP files have matching JSON provenance and checksums.
+  They are included for offline use; collect.py is an optional maintainer
+  tool for downloading and validating the public job archives.

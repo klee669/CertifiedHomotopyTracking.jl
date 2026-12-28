@@ -1,0 +1,30 @@
+% Distinct (B,T) and (B,C) pairs from the 3,332 paths. Each row lists
+% B followed by the observed counts; coincident points are drawn once.
+\begin{tikzpicture}[x=0.085\linewidth,y=1.07cm,font=\footnotesize]
+\definecolor{countdot}{RGB}{0,100,118}
+\definecolor{countbound}{RGB}{161,55,28}
+\def\countaxes#1#2{%
+    \foreach \level in {1,1.5,2,2.5,3,3.5,4}{
+        \draw[black!16,thin] (-0.11,\level) -- (4.82,\level);
+        \node[left] at (-0.11,\level) {$\level$};
+    }
+    \draw[black!70] (-0.11,4.08) -- (-0.11,0.85) -- (4.82,0.85);
+    \foreach \tubes in {1,2,5,10,20,50,110}{
+        \draw ({ln(\tubes)},0.85) -- ++(0,-0.06) node[below] {$\tubes$};
+    }
+    \node[font=\small] at (2.35,0.22) {Accepted tubes $B$};
+    \node[font=\small] at (2.35,4.38) {#1};
+    \draw[countbound,dashed,thick] plot[domain=0:4.70048,samples=65] (\x,{4-#2*exp(-\x)});
+    \node[countbound,fill=white,inner sep=1pt] at (2.42,3.14) {$\displaystyle 4-\frac{#2}{B}$};
+}
+\def\countrow#1#2{%
+    \pgfmathsetmacro{\countx}{ln(#1)}
+    \fill[countdot] \foreach \valuecount in {#2} {(\countx,{\valuecount/#1}) circle[radius=0.84pt]};
+}
+\countaxes{Attempts per tube $\frac{T}{B}$}{3}
+% OBSERVATIONS-T
+\begin{scope}[shift={(5.94,0)}]
+\countaxes{Node certifications per tube $\frac{C}{B}$}{2}
+% OBSERVATIONS-C
+\end{scope}
+\end{tikzpicture}

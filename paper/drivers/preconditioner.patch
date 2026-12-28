@@ -1,0 +1,81 @@
+diff --git a/src/certificates/format.jl b/src/certificates/format.jl
+index c4b7a92..7a70a08 100644
+--- a/src/certificates/format.jl
++++ b/src/certificates/format.jl
+@@ -175,3 +175,3 @@ function load_certificate(input::PolynomialInput{N}, io::IO) where N
+         degree, k = _witness_int(row[2]), _witness_int(row[3])
+-        degree in (2,3) && k >= 0 && (mode === :allnodes || k == 0) || _bad_witness()
++        degree in 0:3 && k >= 0 && (mode === :allnodes || k == 0) || _bad_witness()
+         radii = _witness_radius.(row[4:3+N])
+diff --git a/src/certificates/verify.jl b/src/certificates/verify.jl
+index cad7a8d..cc60c2f 100644
+--- a/src/certificates/verify.jl
++++ b/src/certificates/verify.jl
+@@ -40,3 +40,10 @@ function _replay_curve(sys, v, a, b, degree)
+          h*(a.velocity[i]*v*(1-v)^2 + b.velocity[i]*v^2*(v-1)) for i in eachindex(a.x)]
+-    sites = degree == 2 ? C.([0,1,1//2]) : C.([0,1,1//2,1//4])
++    if degree == 0
++        s = C(1//2)
++        M = _replay_inverse(sys, [Nemo.evaluate(q,s) for q in p], Nemo.evaluate(T,s))
++        isnothing(M) && return nothing
++        A = [one(v)*M[i,j] for i in axes(M,1), j in axes(M,2)]
++        return (; p, T, A)
++    end
++    sites = C.([0,1,1//2,1//4][1:degree+1])
+     samples = [a.A, b.A]
+@@ -290,3 +297,3 @@ function verify_certificate(input::PolynomialInput{N}, start, witness::_PathWitn
+         fail(status) = _replay_result(status, k-1, nodes, worst, k)
+-        edge.degree in (2,3) && length(edge.radii) == N &&
++        edge.degree in 0:3 && length(edge.radii) == N &&
+             all(r -> 0 < r < Inf, edge.radii) || return fail(:invalid_tube)
+diff --git a/src/posteriori/tubes/candidate.jl b/src/posteriori/tubes/candidate.jl
+index fa6150c..c64f98d 100644
+--- a/src/posteriori/tubes/candidate.jl
++++ b/src/posteriori/tubes/candidate.jl
+@@ -113,7 +113,17 @@ function tube_candidate(plan::TubePlan{N}, a, b, inside=()) where N
+     fl = _tube_floors(plan, p, a, b, inside)
+-    Q = _quadratic_inverse(plan, p, T, a, b)
+-    isnothing(Q) && return (;ok=false, g=2, k=0, a, b, inside, p, fl, r=Float64[])
++    last_degree = plan.inverse_policy
++    first_degree = min(last_degree, 2)
++    P = plan.ring
++    Q = if first_degree == 0
++        M = _tube_inverse_sample(plan, p, T, plan.input.system.CC(1//2))
++        isnothing(M) ? nothing : [P(M[i,j]) for i in 1:N, j in 1:N]
++    elseif first_degree == 1
++        [P([a.A[i,j], b.A[i,j]-a.A[i,j]]) for i in 1:N, j in 1:N]
++    else
++        _quadratic_inverse(plan, p, T, a, b)
++    end
++    isnothing(Q) && return (;ok=false, g=first_degree, k=0, a, b, inside, p, fl, r=Float64[])
+     work = _TubeWork(plan, p, T)
+-    for g in 2:3
+-        A = g == 2 ? Q : _cubic_inverse(plan, p, T, Q)
++    for g in first_degree:last_degree
++        A = g == 3 ? _cubic_inverse(plan, p, T, Q) : Q
+         isnothing(A) && break
+@@ -128,3 +138,3 @@ function tube_candidate(plan::TubePlan{N}, a, b, inside=()) where N
+     end
+-    return (;ok=false, g=3, k=length(work.columns), a, b, inside, p, fl, r=Float64[])
++    return (;ok=false, g=last_degree, k=length(work.columns), a, b, inside, p, fl, r=Float64[])
+ end
+diff --git a/src/posteriori/tubes/plan.jl b/src/posteriori/tubes/plan.jl
+index 09f89d6..1e4bb6c 100644
+--- a/src/posteriori/tubes/plan.jl
++++ b/src/posteriori/tubes/plan.jl
+@@ -26,2 +26,4 @@ struct TubePlan{N,I} <: _AbstractTubePlan{N}
+     exponential::Nemo.AcbPolyRingElem
++    # Ablation only: 0 midpoint, 1 endpoint secant, 2 quadratic, 3 original 2 -> 3.
++    inverse_policy::Int
+ end
+@@ -73,3 +75,9 @@ function _tube_plan(input, node_system, ::Val{N}) where N
+                     findall(>(2),orders), findall(>=(2),orders),
+-                    first_shift, fact, invfact, P(invfact))
++                    first_shift, fact, invfact, P(invfact), 3)
++end
++
++function _inverse_variant(plan::TubePlan, policy::Int)
++    @assert policy in 0:3
++    T = typeof(plan)
++    return T(ntuple(i -> getfield(plan, i), fieldcount(T)-1)..., policy)
+ end

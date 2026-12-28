@@ -56,6 +56,10 @@ Do not use the experimental degree-0/1 files with a stock degree-2/3 reader.
 
 ## Reproduce
 
+In the release-based snapshot use `python3 -B paper/drivers/run.py moving`
+from the repository root. The driver sets up the ablation copy automatically.
+The commands below describe only the original historical checkout.
+
 At the linked experiment revision, after instantiation as in .github/workflows/toms-moving.yml,
 run in separate processes, one core each, each with an empty out/ folder:
 

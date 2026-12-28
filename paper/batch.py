@@ -2,6 +2,7 @@
 import csv
 import json
 import os
+import shutil
 from pathlib import Path
 import subprocess
 import sys
@@ -12,7 +13,10 @@ out = Path("out")
 out.mkdir(exist_ok=True)
 starts = Path("starts")
 starts.mkdir(exist_ok=True)
-core = min(os.sched_getaffinity(0))
+core = min(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") and shutil.which("taskset") else None
+timer = "/usr/bin/time" if sys.platform=="linux" and Path("/usr/bin/time").is_file() else shutil.which("gtime")
+os.environ["CHT_GNU_TIME"] = timer or ""
+os.environ.setdefault("ALGPATH",str(Path(__file__).resolve().parents[1]/"dist/algpath"))
 (out/"cpu_id").write_text(str(core))
 
 
@@ -23,7 +27,7 @@ def parse_arb(row):
     assert len(stats['steplist'])+stats['failures']==1
     row.update(status="failed" if stats['failures'] else "success",
                total_s=stats['time'], overheadtime=stats['overheadtime'],
-               process_peak_B=int(prefix.with_suffix(".rss").read_text())*1024)
+               process_peak_B=int(prefix.with_suffix(".rss").read_text())*1024 if timer else "")
     if not stats['failures']:
         row.update(B=stats['steplist'][0], bits=stats['maxpreclist'][0])
 
@@ -36,9 +40,13 @@ def run(spec):
     assert 1<=a<=b<=len(roots)
     for i in range(a,b+1):
         (starts/f"{tag}-{i}.json").write_text(json.dumps(dict(data,fiber=[roots[i-1]])))
-    cmd=["/usr/bin/time","-v","-o",str(out/f"{tag}.rss"),"taskset","-c",str(core),
-         "julia","--startup-file=no","--project=.","-t1","--heap-size-hint=6G",
-         "paper/measure.jl",tag,str(a),str(b)]
+    root = Path(__file__).resolve().parents[1]
+    cmd=[os.getenv("JULIA","julia"),"--startup-file=no",f"--project={root}","-t1","--heap-size-hint=6G",
+         str(root/"paper/measure.jl"),tag,str(a),str(b)]
+    if core is not None:
+        cmd = ["taskset","-c",str(core)] + cmd
+    if timer:
+        cmd = [timer,"-v","-o",str(out/f"{tag}.rss")] + cmd
     print("START",spec,core,flush=True)
     with (out/f"{tag}.log").open("w") as log:
         rc=subprocess.call(cmd,stdout=log,stderr=subprocess.STDOUT)
@@ -54,11 +62,11 @@ def run(spec):
                 print("Rust statistics error",row,err)
                 row["status"]="stats_error"
     with (out/f"{tag}.paired.tsv").open('w') as f:
-        writer=csv.DictWriter(f, list(rows[0])+["overheadtime"], delimiter="\t",lineterminator="\n")
+        writer=csv.DictWriter(f, list(dict.fromkeys([*rows[0],"overheadtime"])), delimiter="\t",lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
     assert rc==0 and len(rows)==6*(1+2*(b-a+1))
-    return not any(r["status"] in ("exception","stats_error","cli_failure") for r in rows)
+    return all(r["status"]=="success" for r in rows)
 
 
 bad=[]

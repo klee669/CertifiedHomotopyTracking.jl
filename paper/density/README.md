@@ -66,6 +66,9 @@ file output, or the audit. *_MiB measures Julia allocations, not peak RSS.
 
 ## Reproduce
 
+The release snapshot includes both pairs. Use
+`python3 -B paper/drivers/run.py density` from the repository root.
+
 Use the workflows in the experimental commits 3a1615e and 07099bd, or read
 the existing records locally without calling Julia:
 

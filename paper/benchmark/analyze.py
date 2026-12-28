@@ -34,10 +34,19 @@ def save(file, rows):
 
 
 def plot_data(paths):
+    plot = (HERE / "plot-template.tex").read_text()
     for metric in ("T", "C"):
         counts = Counter((r["B"], r[metric]) for r in paths)
         rows = (dict(B=b, ratio=n/b, paths=freq) for (b,n),freq in sorted(counts.items()))
         save(metric+".csv", rows)
+        by_b = defaultdict(list)
+        for b, n in sorted(counts):
+            by_b[b].append(str(n))
+        tikz = "\n".join(r"\countrow{%d}{%s}" % (b, ",".join(ns)) for b,ns in by_b.items())
+        marker = "% OBSERVATIONS-" + metric
+        assert plot.count(marker)==1
+        plot = plot.replace(marker,tikz)
+    (HERE/"output-sensitive-plot.tex").write_text(plot)
 
 
 def read_sources():
@@ -73,9 +82,12 @@ def read_sources():
                     assert (rep, mode) not in records[key] and r["status"] == "success"
                     records[key][rep, mode] = r
     expected = {p: set(range(1, 1 + n)) for p, n in json.loads((HERE / "starts.json").read_text()).items()}
-    assert set(records) == {(t, i) for t, ids in expected.items() for i in ids}
-    assert len(expected) == 47 and len(records) == 3398
-    print("Starts, warm-up rows excluded, CPU models:", len(records), warmup, len(set(cpus.values())))
+    keys = {(t, i) for t, ids in expected.items() for i in ids}
+    historical = {("gl16",i) for i in range(1,65)} | {("gl36",1),("gl37",1)}
+    assert keys.isdisjoint(historical) and set(records) == keys | historical
+    records = {k: records[k] for k in keys}
+    assert len(expected) == 44 and len(records) == 3332
+    print("Starts, archive warm-up rows excluded, CPU models:", len(records), warmup, len({cpus[k] for k in keys}))
     return records, cpus, shards
 
 
@@ -203,6 +215,8 @@ def main():
     paths = [paired(*k, records[k], cpus[k], shards[k]) for k in sorted(records)]
     OUT.mkdir(exist_ok=True)
     plot_data(paths)
+    assert tuple(sum(r[k] for r in paths) for k in ("N", "B", "T", "C")) == (130785,42752,74959,61270)
+    assert tuple(len({(r["B"], r[k]) for r in paths}) for k in ("T","C")) == (289,397)
     save("paths.csv", paths)
     save("T_above_2B.csv", (r for r in paths if r["T"]>2*r["B"]))
     groups = {"All":paths,"B>1":[r for r in paths if r["B"]>1],

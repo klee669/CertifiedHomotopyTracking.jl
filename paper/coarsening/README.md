@@ -1,6 +1,6 @@
 # Section 5.3: fixed-trace coarsening study
 
-This is a separate, purposive sample, not an extension of the 3,398-instance
+This is a separate, purposive sample, not an extension of the 3,332-instance
 sum in Section 5.2. The selected inputs cover short and long meshes, two
 Newton homotopies and two ED paths requiring substantial bisection. Input
 keys starting with "gl" are file identifiers only; comparison.csv gives
@@ -84,7 +84,8 @@ not equality of the full HC meshes. The Boolean is not a correctness test.
 - downloads.json lists the four result archives and checksums. Local analysis only
   needs the four result archives, downloads.json, reference.csv and analyze.py.
 
-From the linked checkout with the locked environment instantiated, run
+In this snapshot use `python3 -B paper/drivers/run.py coarsening` at the root.
+From the historical checkout with the locked environment instantiated, run
 the following in four separate Julia processes, each on one logical CPU:
 
 ```sh

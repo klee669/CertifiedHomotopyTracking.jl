@@ -219,9 +219,12 @@ def compare(results, graphs):
 
 if __name__=="__main__":
     path=HERE.parent/"benchmark/results/paths.csv"
-    with (path if path.exists() else HERE/"reference.csv").open() as f:
+    # Two Newton cases are auxiliary controls, not part of the main total.
+    with (HERE/"reference.csv").open() as f:
         baseline={r["system"]+"-"+r["root"]:r for r in csv.DictReader(f)}
     if path.exists():
+        with path.open() as f:
+            baseline.update({r["system"]+"-"+r["root"]:r for r in csv.DictReader(f)})
         columns=["system","root","shard","cpu"]+KEYS
         write_table("reference.csv",[dict({k:baseline[name][k] for k in columns},
                                         sha256=previous_hash(baseline[name])) for name in CASES])

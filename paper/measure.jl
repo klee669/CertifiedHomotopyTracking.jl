@@ -6,7 +6,7 @@ BLAS.set_num_threads(1)
 const C = AcbField(256)
 const methods6 = (:lazy, :eager, :jl_off, :jl_on, :arb_off, :arb_on)
 const outdir = abspath("out")
-const binary = abspath("dist/algpath")
+const binary = get(ENV, "ALGPATH", abspath("dist/algpath"))
 const columns = (:system, :root, :round, :position, :method, :status, :N, :B, :T, :C,
     :C_HC, :D, :W, :depth, :links, :builds, :switches, :bits, :hc_s, :cert_s, :total_s,
     :hc_bytes, :cert_bytes, :gc_s, :jit_s, :hc_rejected, :hc_jit_s, :hc_gc_s, :witness_bytes,
@@ -23,7 +23,11 @@ function rust(tag, id, rep, mode)
     flags = mode == :arb_on ? ["--homogenize"] : String[]
     src = abspath("starts", "$tag-$id.json")
     base = joinpath(outdir,"$tag-$id-$rep-$mode")
-    cmd = `/usr/bin/time -f %M -o $base.rss $binary --jobs 1 --stats --hide-solutions --arithmetic arb $flags $src`
+    cmd = `$binary --jobs 1 --stats --hide-solutions --arithmetic arb $flags $src`
+    if get(ENV, "CHT_GNU_TIME", "") != ""
+        timer = ENV["CHT_GNU_TIME"]
+        cmd = `$timer -f %M -o $base.rss $cmd`
+    end
     w = @timed success(pipeline(cmd, stdout=base*".log", stderr=base*".err"))
     return (;status=w.value ? :parse : :cli_failure, wall_s=w.time)
 end

@@ -21,7 +21,7 @@ reconstruction step rereads `two.wit` even if only that data file changed.
 
 The input is 346 bytes, SHA-256
 `9e04573aac9bd0c48583296f32bba6fa7c348d5e93ad163427d13eaf6593301d`.
-It is a historical example, not one of the 6,796 Section 5.7 files.
+It is a historical example, not one of the 6,664 Section 5.7 files.
 
 ## What Lean checks
 

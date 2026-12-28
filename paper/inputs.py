@@ -55,5 +55,10 @@ def load(tag):
 
 if __name__ == '__main__':
     sizes = {p.name: len(load(p.name)['fiber']) for p in sorted((HERE/'inputs').iterdir())}
-    print(len(sizes), 'systems;', sum(sizes.values()), 'starts')
+    print("Source pool:", len(sizes), 'systems;', sum(sizes.values()), 'starts')
     assert len(sizes) == 48 and sum(sizes.values()) == 3498
+    cohort = json.loads((HERE/"benchmark/starts.json").read_text())
+    assert {k:v for k,v in sizes.items() if k not in cohort} == {
+        'gl16':64, 'gl26':100, 'gl36':1, 'gl37':1}
+    assert all(sizes[k]==n for k,n in cohort.items())
+    print("Paper cohort:",len(cohort),"problems;",sum(cohort.values()),"starts")

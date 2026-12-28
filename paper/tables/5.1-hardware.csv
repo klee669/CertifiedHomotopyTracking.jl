@@ -1,14 +1,20 @@
 study,cpu,records
 generation,AMD EPYC 7763 64-Core Processor,718
 generation,AMD EPYC 9V45 96-Core Processor,506
-generation,AMD EPYC 9V74 80-Core Processor,726
-generation,INTEL(R) XEON(R) PLATINUM 8573C,101
+generation,AMD EPYC 9V74 80-Core Processor,662
+generation,INTEL(R) XEON(R) PLATINUM 8573C,100
 generation,Intel(R) Xeon(R) 6973P-C,256
-generation,Intel(R) Xeon(R) 6975P-C,1091
-verification,AMD EPYC 7763 64-Core Processor,832
-verification,AMD EPYC 9V45 96-Core Processor,280
-verification,AMD EPYC 9V74 80-Core Processor,2424
-verification,INTEL(R) XEON(R) PLATINUM 8573C,1236
-verification,Intel(R) Xeon(R) 6973P-C,922
-verification,Intel(R) Xeon(R) 6975P-C,718
-verification,Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz,384
+generation,Intel(R) Xeon(R) 6975P-C,1090
+verification-arxiv,AMD EPYC 7763 64-Core Processor,832
+verification-arxiv,AMD EPYC 9V45 96-Core Processor,280
+verification-arxiv,AMD EPYC 9V74 80-Core Processor,2422
+verification-arxiv,INTEL(R) XEON(R) PLATINUM 8573C,1234
+verification-arxiv,Intel(R) Xeon(R) 6973P-C,794
+verification-arxiv,Intel(R) Xeon(R) 6975P-C,718
+verification-arxiv,Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz,384
+verification-v2.1.0,AMD EPYC 7763 64-Core Processor,2168
+verification-v2.1.0,AMD EPYC 9V45 96-Core Processor,862
+verification-v2.1.0,AMD EPYC 9V74 80-Core Processor,1998
+verification-v2.1.0,INTEL(R) XEON(R) PLATINUM 8573C,712
+verification-v2.1.0,Intel(R) Xeon(R) 6973P-C,512
+verification-v2.1.0,Intel(R) Xeon(R) 6975P-C,412

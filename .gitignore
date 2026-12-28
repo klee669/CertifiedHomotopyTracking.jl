@@ -23,3 +23,10 @@ Manifest.toml
 /paper/lean/*.ilean
 /paper/**/__pycache__/
 /paper/benchmark/results/bounds.*
+/paper/verification/*/partial.csv
+/paper/verification/*/*.tmp
+/runs/
+/dist/
+/starts/
+/out/
+/bench_density/raw/

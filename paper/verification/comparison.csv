@@ -1,0 +1,5 @@
+mode,subset,instances,lower_replay_time_v210,arxiv_load_s,arxiv_replay_s,arxiv_replay_GiB,arxiv_load_GiB,v210_load_s,v210_replay_s,v210_replay_GiB,v210_load_GiB
+lazy,all,3332,2172,9.2501,1019.8432,478.6676,0.3109,7.479,904.5067,366.6451,0.3108
+lazy,same_model,141,33,0.1005,6.7879,3.0798,0.0029,0.1233,6.8664,3.0796,0.0029
+eager,all,3332,2636,9.4128,1349.4567,707.2384,0.8441,8.3981,1067.1335,448.164,0.8436
+eager,same_model,141,40,0.1226,7.1931,3.452,0.0052,0.1338,7.195,3.4518,0.0051

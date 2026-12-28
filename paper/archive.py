@@ -1,5 +1,6 @@
 """Fetch and check the paired raw data; never execute anything from an archive."""
 import csv
+import argparse
 import gzip
 import hashlib
 import io
@@ -7,7 +8,6 @@ import json
 from pathlib import Path
 import re
 import subprocess
-import sys
 import zipfile
 
 paper = Path(__file__).resolve().parent
@@ -41,7 +41,7 @@ def get(name, offline=False):
     return zipfile.ZipFile(io.BytesIO(data))
 
 
-def check(name, z):
+def check(name, z, destination):
     assert z.read("revision").decode().strip()==sources[name]["revision"]
     inputs = dict(line.split(None,1)[::-1] for line in z.read("inputs.sha256").decode().splitlines())
     seen = set()
@@ -72,7 +72,7 @@ def check(name, z):
             assert b.count(b"\nN ")==nodes and b.count(b"\nT ")==B
             if tag in excluded:
                 continue
-            folder = root/"witness"
+            folder = destination/"witness"
             folder.mkdir(exist_ok=True)
             (folder/key).write_bytes(b)
             yield (name,tag,i,mode,B,nodes,len(b),len(gzip.compress(b,compresslevel=9,mtime=0)),row["sha256"])
@@ -80,16 +80,23 @@ def check(name, z):
 
 
 if __name__=="__main__":
-    result = root/"replay"
-    result.mkdir(exist_ok=True)
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--offline", action="store_true")
+    parser.add_argument("--output", type=Path, default=root)
+    parser.add_argument("batches", nargs="*")
+    args = parser.parse_args()
+    destination = args.output
+    result = destination/"replay"
+    result.mkdir(exist_ok=True, parents=True)
     rows = []
-    offline = "--offline" in sys.argv[1:]
-    for name in [a for a in sys.argv[1:] if a != "--offline"] or sources:
+    for name in args.batches or sources:
+        if name not in sources:
+            parser.error(f"Unknown batch {name}")
         path = root/"download"/(name+".zip")
         if path.is_file():
             assert hashlib.sha256(path.read_bytes()).hexdigest()==sources[name]["sha256"]
-        with (zipfile.ZipFile(path) if path.is_file() else get(name, offline)) as z:
-            records = list(check(name,z))
+        with (zipfile.ZipFile(path) if path.is_file() else get(name, args.offline)) as z:
+            records = list(check(name,z,destination))
         print(name,len(records),"verified",flush=True)
         rows.extend(records)
     assert len(rows)==len(set(r[1:4] for r in rows))

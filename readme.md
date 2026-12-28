@@ -1,5 +1,8 @@
 ![alt text](logo/transparent.png "Logo Title Text 1")
 
+**Paper reproducibility branch.** Start with the [experiment guide](paper/README.md).
+The package source is CHT v2.1.0. Only the independent replay was remeasured.
+
 [![Stable documentation](https://img.shields.io/badge/docs-stable-blue.svg)](https://klee669.github.io/CertifiedHomotopyTracking.jl/stable/)
 [![Development documentation](https://img.shields.io/badge/docs-dev-orange.svg)](https://klee669.github.io/CertifiedHomotopyTracking.jl/dev/)
 
