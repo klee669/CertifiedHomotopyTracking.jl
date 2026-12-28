@@ -15,12 +15,14 @@ sources = json.loads((paper/"raw.json").read_text())
 root = paper.parent
 
 
-def get(name):
+def get(name, offline=False):
     s = sources[name]
-    folder = root/"raw"
+    folder = paper/"benchmark"/"raw"
     folder.mkdir(exist_ok=True)
     file = folder/(name+".zip")
     if not file.is_file():
+        if offline:
+            raise FileNotFoundError(file)
         url = f"https://nightly.link/klee669/CertifiedHomotopyTracking.jl/actions/artifacts/{s['id']}.zip"
         data = subprocess.check_output(["curl","-fsSL","--retry","3","--proto","=https",
           "--proto-redir","=https","--connect-timeout","15","--max-time","100",
@@ -71,11 +73,12 @@ if __name__=="__main__":
     result = root/"replay"
     result.mkdir(exist_ok=True)
     rows = []
-    for name in sys.argv[1:] or sources:
+    offline = "--offline" in sys.argv[1:]
+    for name in [a for a in sys.argv[1:] if a != "--offline"] or sources:
         path = root/"download"/(name+".zip")
         if path.is_file():
             assert hashlib.sha256(path.read_bytes()).hexdigest()==sources[name]["sha256"]
-        with (zipfile.ZipFile(path) if path.is_file() else get(name)) as z:
+        with (zipfile.ZipFile(path) if path.is_file() else get(name, offline)) as z:
             records = list(check(name,z))
         print(name,len(records),"verified",flush=True)
         rows.extend(records)

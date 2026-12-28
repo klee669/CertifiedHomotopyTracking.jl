@@ -1,0 +1,13 @@
+system,root,shard,cpu,N,B,T,C,D,W,depth,links,sha256
+gl2,1,table-glsmall,AMD EPYC 9V45 96-Core Processor,14,7,10,11,0,3,0,6,f1fd90036483e0d0e1c06faa7213276168a091e4d3272d9f88d4701df0113ec0
+wilk20,12,table-wilkA,AMD EPYC 7763 64-Core Processor,15,5,6,7,0,1,0,4,2842f33132fab26fef3a3707c91839cc4c1b8cc949715b344269bb12cdc3bf1d
+gl9,1,table-gl9,AMD EPYC 9V74 80-Core Processor,22,7,11,12,0,4,0,6,fff4cedae729ca494622cc430db370bf9c065d9e6ac28657905b75e1635fcb20
+dense4d3,1,table-dense43,Intel(R) Xeon(R) 6975P-C,36,11,19,16,0,8,0,10,7dfaee5ed0fefe435dee0d224169a5a4e4201cdf94c92f5e2817e007fdadfed7
+dense5d3,1,table-dense53,AMD EPYC 7763 64-Core Processor,26,5,7,7,0,2,0,4,210decebbb19a3896b2485d1359fd9c8fbed2df633c843afa27f56aa7a64d8ee
+gl36,1,table-gl36,INTEL(R) XEON(R) PLATINUM 8573C,18,5,6,6,0,1,0,4,e6c991489064954d5a1291fbb8b098f664b4cc550e334b6993226b73466c2162
+gl37,1,table-lines,Intel(R) Xeon(R) 6975P-C,33,7,11,8,0,4,0,6,431d73851716db7af7082f6b7830949e75d00247d631a84cc6dde5d1a59bbc0e
+kat6,1,table-kat,Intel(R) Xeon(R) 6975P-C,51,31,53,33,2,20,1,30,1a761b17df9fe8aac3fb170ab8190910891a728585ca688e0d069ae9b79f0b29
+kat7,1,table-kat,Intel(R) Xeon(R) 6975P-C,68,15,27,21,0,12,0,14,f83f878f16b5bf6d1ecb5eede997e77f4e9f6ce08a7f76938bc03ac26c6cf16d
+lines27-green-1,1,table-lines,Intel(R) Xeon(R) 6975P-C,10,4,4,5,0,0,0,3,abf40cf65d7e0592ca3fd9b0408fda92f2e53dcaf1b66aa1c29b2267e041d985
+seed4-m5,1,table-ed4,Intel(R) Xeon(R) 6975P-C,39,70,128,74,44,14,3,69,fff7de911e61f6a4cd64245c98a438e3a3f819397a464ef492fd0848f83d5d78
+seed4-m7,1,table-ed4,Intel(R) Xeon(R) 6975P-C,38,78,142,81,51,13,2,77,89355e0a057be3d5920b058590d60a9500306153b920dce3c4903adc0e42c41b

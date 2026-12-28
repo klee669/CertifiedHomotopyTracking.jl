@@ -1,0 +1,385 @@
+case,problem,cpu,mode,policy,round,position,status,N,B,T,R,C,D,depth,links,cubic,kept,rescued,s,bytes,gc_s,jit_s
+gl2-1,Dense d=20,Intel(R) Xeon(R) 6975P-C,frozen,fixed,1,1,tested,14,4,10,6,-1,-1,-1,-1,0,4,0,0.032281319,7295408,0.0,0.0
+gl2-1,Dense d=20,Intel(R) Xeon(R) 6975P-C,frozen,fixed,2,3,tested,14,4,10,6,-1,-1,-1,-1,0,4,0,0.031385525,7295712,0.0,0.0
+gl2-1,Dense d=20,Intel(R) Xeon(R) 6975P-C,frozen,fixed,3,4,tested,14,4,10,6,-1,-1,-1,-1,0,4,0,0.031245458,7296384,0.0,0.0
+gl2-1,Dense d=20,Intel(R) Xeon(R) 6975P-C,frozen,fixed,4,2,tested,14,4,10,6,-1,-1,-1,-1,0,4,0,0.031275201,7296048,0.0,0.0
+gl2-1,Dense d=20,Intel(R) Xeon(R) 6975P-C,frozen,linear,1,2,tested,14,7,10,3,-1,-1,-1,-1,0,7,0,0.031878464,7341776,0.0,0.0
+gl2-1,Dense d=20,Intel(R) Xeon(R) 6975P-C,frozen,linear,2,1,tested,14,7,10,3,-1,-1,-1,-1,0,7,0,0.032187431,7341120,0.0,0.0
+gl2-1,Dense d=20,Intel(R) Xeon(R) 6975P-C,frozen,linear,3,3,tested,14,7,10,3,-1,-1,-1,-1,0,7,0,0.031857001,7341952,0.0,0.0
+gl2-1,Dense d=20,Intel(R) Xeon(R) 6975P-C,frozen,linear,4,4,tested,14,7,10,3,-1,-1,-1,-1,0,7,0,0.031846221,7341296,0.0,0.0
+gl2-1,Dense d=20,Intel(R) Xeon(R) 6975P-C,frozen,quadratic,1,4,tested,14,7,10,3,-1,-1,-1,-1,0,7,0,0.033049134,7768720,0.0,0.0
+gl2-1,Dense d=20,Intel(R) Xeon(R) 6975P-C,frozen,quadratic,2,2,tested,14,7,10,3,-1,-1,-1,-1,0,7,0,0.033121617,7768128,0.0,0.0
+gl2-1,Dense d=20,Intel(R) Xeon(R) 6975P-C,frozen,quadratic,3,1,tested,14,7,10,3,-1,-1,-1,-1,0,7,0,0.032854299,7768208,0.0,0.0
+gl2-1,Dense d=20,Intel(R) Xeon(R) 6975P-C,frozen,quadratic,4,3,tested,14,7,10,3,-1,-1,-1,-1,0,7,0,0.032822375,7768080,0.0,0.0
+gl2-1,Dense d=20,Intel(R) Xeon(R) 6975P-C,frozen,adaptive,1,3,tested,14,7,10,3,-1,-1,-1,-1,0,7,0,0.035871257,9329480,0.0,0.0
+gl2-1,Dense d=20,Intel(R) Xeon(R) 6975P-C,frozen,adaptive,2,4,tested,14,7,10,3,-1,-1,-1,-1,0,7,0,0.035756344,9328616,0.0,0.0
+gl2-1,Dense d=20,Intel(R) Xeon(R) 6975P-C,frozen,adaptive,3,2,tested,14,7,10,3,-1,-1,-1,-1,0,7,0,0.035807065,9328328,0.0,0.0
+gl2-1,Dense d=20,Intel(R) Xeon(R) 6975P-C,frozen,adaptive,4,1,tested,14,7,10,3,-1,-1,-1,-1,0,7,0,0.035702059,9328856,0.0,0.0
+gl2-1,Dense d=20,Intel(R) Xeon(R) 6975P-C,path,fixed,1,1,success,14,11,18,7,12,0,0,10,0,-1,-1,0.054856578,14341560,0.0,0.0
+gl2-1,Dense d=20,Intel(R) Xeon(R) 6975P-C,path,fixed,2,3,success,14,11,18,7,12,0,0,10,0,-1,-1,0.054741758,14340728,0.0,0.0
+gl2-1,Dense d=20,Intel(R) Xeon(R) 6975P-C,path,fixed,3,4,success,14,11,18,7,12,0,0,10,0,-1,-1,0.054857343,14340968,0.0,0.0
+gl2-1,Dense d=20,Intel(R) Xeon(R) 6975P-C,path,fixed,4,2,success,14,11,18,7,12,0,0,10,0,-1,-1,0.054828967,14340232,0.0,0.0
+gl2-1,Dense d=20,Intel(R) Xeon(R) 6975P-C,path,linear,1,2,success,14,7,10,3,11,0,0,6,0,-1,-1,0.033730735,8084992,0.0,0.0
+gl2-1,Dense d=20,Intel(R) Xeon(R) 6975P-C,path,linear,2,1,success,14,7,10,3,11,0,0,6,0,-1,-1,0.033486179,8084912,0.0,0.0
+gl2-1,Dense d=20,Intel(R) Xeon(R) 6975P-C,path,linear,3,3,success,14,7,10,3,11,0,0,6,0,-1,-1,0.033801535,8084544,0.0,0.0
+gl2-1,Dense d=20,Intel(R) Xeon(R) 6975P-C,path,linear,4,4,success,14,7,10,3,11,0,0,6,0,-1,-1,0.033583416,8085344,0.0,0.0
+gl2-1,Dense d=20,Intel(R) Xeon(R) 6975P-C,path,quadratic,1,4,success,14,7,10,3,11,0,0,6,0,-1,-1,0.034894608,8512384,0.0,0.0
+gl2-1,Dense d=20,Intel(R) Xeon(R) 6975P-C,path,quadratic,2,2,success,14,7,10,3,11,0,0,6,0,-1,-1,0.034567797,8511808,0.0,0.0
+gl2-1,Dense d=20,Intel(R) Xeon(R) 6975P-C,path,quadratic,3,1,success,14,7,10,3,11,0,0,6,0,-1,-1,0.034540857,8511904,0.0,0.0
+gl2-1,Dense d=20,Intel(R) Xeon(R) 6975P-C,path,quadratic,4,3,success,14,7,10,3,11,0,0,6,0,-1,-1,0.034607147,8512864,0.0,0.0
+gl2-1,Dense d=20,Intel(R) Xeon(R) 6975P-C,path,adaptive,1,3,success,14,7,10,3,11,0,0,6,0,-1,-1,0.037824759,10069784,0.0,0.0
+gl2-1,Dense d=20,Intel(R) Xeon(R) 6975P-C,path,adaptive,2,4,success,14,7,10,3,11,0,0,6,0,-1,-1,0.037621468,10070440,0.0,0.0
+gl2-1,Dense d=20,Intel(R) Xeon(R) 6975P-C,path,adaptive,3,2,success,14,7,10,3,11,0,0,6,0,-1,-1,0.037281778,10070856,0.0,0.0
+gl2-1,Dense d=20,Intel(R) Xeon(R) 6975P-C,path,adaptive,4,1,success,14,7,10,3,11,0,0,6,0,-1,-1,0.03736824,10070264,0.0,0.0
+wilk20-12,Wilkinson d=20 root 12,Intel(R) Xeon(R) 6975P-C,frozen,fixed,1,1,tested,15,4,6,2,-1,-1,-1,-1,0,4,0,0.021680311,5522296,0.0,0.0
+wilk20-12,Wilkinson d=20 root 12,Intel(R) Xeon(R) 6975P-C,frozen,fixed,2,3,tested,15,4,6,2,-1,-1,-1,-1,0,4,0,0.020370354,5521736,0.0,0.0
+wilk20-12,Wilkinson d=20 root 12,Intel(R) Xeon(R) 6975P-C,frozen,fixed,3,4,tested,15,4,6,2,-1,-1,-1,-1,0,4,0,0.02033714,5521656,0.0,0.0
+wilk20-12,Wilkinson d=20 root 12,Intel(R) Xeon(R) 6975P-C,frozen,fixed,4,2,tested,15,4,6,2,-1,-1,-1,-1,0,4,0,0.020658345,5521672,0.0,0.0
+wilk20-12,Wilkinson d=20 root 12,Intel(R) Xeon(R) 6975P-C,frozen,linear,1,2,tested,15,5,6,1,-1,-1,-1,-1,0,5,0,0.02226597,5558720,0.0,0.0
+wilk20-12,Wilkinson d=20 root 12,Intel(R) Xeon(R) 6975P-C,frozen,linear,2,1,tested,15,5,6,1,-1,-1,-1,-1,0,5,0,0.022195203,5558592,0.0,0.0
+wilk20-12,Wilkinson d=20 root 12,Intel(R) Xeon(R) 6975P-C,frozen,linear,3,3,tested,15,5,6,1,-1,-1,-1,-1,0,5,0,0.022141202,5558768,0.0,0.0
+wilk20-12,Wilkinson d=20 root 12,Intel(R) Xeon(R) 6975P-C,frozen,linear,4,4,tested,15,5,6,1,-1,-1,-1,-1,0,5,0,0.022167338,5558784,0.0,0.0
+wilk20-12,Wilkinson d=20 root 12,Intel(R) Xeon(R) 6975P-C,frozen,quadratic,1,4,tested,15,5,6,1,-1,-1,-1,-1,0,5,0,0.02334967,6435504,0.0,0.0
+wilk20-12,Wilkinson d=20 root 12,Intel(R) Xeon(R) 6975P-C,frozen,quadratic,2,2,tested,15,5,6,1,-1,-1,-1,-1,0,5,0,0.023848885,6434528,0.0,0.0
+wilk20-12,Wilkinson d=20 root 12,Intel(R) Xeon(R) 6975P-C,frozen,quadratic,3,1,tested,15,5,6,1,-1,-1,-1,-1,0,5,0,0.023408852,6434832,0.0,0.0
+wilk20-12,Wilkinson d=20 root 12,Intel(R) Xeon(R) 6975P-C,frozen,quadratic,4,3,tested,15,5,6,1,-1,-1,-1,-1,0,5,0,0.023179831,6434704,0.0,0.0
+wilk20-12,Wilkinson d=20 root 12,Intel(R) Xeon(R) 6975P-C,frozen,adaptive,1,3,tested,15,5,6,1,-1,-1,-1,-1,0,5,0,0.024208155,6915848,0.0,0.0
+wilk20-12,Wilkinson d=20 root 12,Intel(R) Xeon(R) 6975P-C,frozen,adaptive,2,4,tested,15,5,6,1,-1,-1,-1,-1,0,5,0,0.024039228,6915400,0.0,0.0
+wilk20-12,Wilkinson d=20 root 12,Intel(R) Xeon(R) 6975P-C,frozen,adaptive,3,2,tested,15,5,6,1,-1,-1,-1,-1,0,5,0,0.024102598,6915032,0.0,0.0
+wilk20-12,Wilkinson d=20 root 12,Intel(R) Xeon(R) 6975P-C,frozen,adaptive,4,1,tested,15,5,6,1,-1,-1,-1,-1,0,5,0,0.024115555,6915560,0.0,0.0
+wilk20-12,Wilkinson d=20 root 12,Intel(R) Xeon(R) 6975P-C,path,fixed,1,1,success,15,6,8,2,9,0,0,5,0,-1,-1,0.028671771,7974696,0.0,0.0
+wilk20-12,Wilkinson d=20 root 12,Intel(R) Xeon(R) 6975P-C,path,fixed,2,3,success,15,6,8,2,9,0,0,5,0,-1,-1,0.027563821,7974904,0.0,0.0
+wilk20-12,Wilkinson d=20 root 12,Intel(R) Xeon(R) 6975P-C,path,fixed,3,4,success,15,6,8,2,9,0,0,5,0,-1,-1,0.027600837,7975448,0.0,0.0
+wilk20-12,Wilkinson d=20 root 12,Intel(R) Xeon(R) 6975P-C,path,fixed,4,2,success,15,6,8,2,9,0,0,5,0,-1,-1,0.027909446,7974952,0.0,0.0
+wilk20-12,Wilkinson d=20 root 12,Intel(R) Xeon(R) 6975P-C,path,linear,1,2,success,15,5,6,1,7,0,0,4,0,-1,-1,0.023218476,5828448,0.0,0.0
+wilk20-12,Wilkinson d=20 root 12,Intel(R) Xeon(R) 6975P-C,path,linear,2,1,success,15,5,6,1,7,0,0,4,0,-1,-1,0.023020101,5828080,0.0,0.0
+wilk20-12,Wilkinson d=20 root 12,Intel(R) Xeon(R) 6975P-C,path,linear,3,3,success,15,5,6,1,7,0,0,4,0,-1,-1,0.023372463,5828544,0.0,0.0
+wilk20-12,Wilkinson d=20 root 12,Intel(R) Xeon(R) 6975P-C,path,linear,4,4,success,15,5,6,1,7,0,0,4,0,-1,-1,0.023287896,5828192,0.0,0.0
+wilk20-12,Wilkinson d=20 root 12,Intel(R) Xeon(R) 6975P-C,path,quadratic,1,4,success,15,5,6,1,7,0,0,4,0,-1,-1,0.024756116,6700208,0.0,0.0
+wilk20-12,Wilkinson d=20 root 12,Intel(R) Xeon(R) 6975P-C,path,quadratic,2,2,success,15,5,6,1,7,0,0,4,0,-1,-1,0.024237278,6699728,0.0,0.0
+wilk20-12,Wilkinson d=20 root 12,Intel(R) Xeon(R) 6975P-C,path,quadratic,3,1,success,15,5,6,1,7,0,0,4,0,-1,-1,0.024148149,6700288,0.0,0.0
+wilk20-12,Wilkinson d=20 root 12,Intel(R) Xeon(R) 6975P-C,path,quadratic,4,3,success,15,5,6,1,7,0,0,4,0,-1,-1,0.02402055,6700480,0.0,0.0
+wilk20-12,Wilkinson d=20 root 12,Intel(R) Xeon(R) 6975P-C,path,adaptive,1,3,success,15,5,6,1,7,0,0,4,0,-1,-1,0.025189018,7190568,0.0,0.0
+wilk20-12,Wilkinson d=20 root 12,Intel(R) Xeon(R) 6975P-C,path,adaptive,2,4,success,15,5,6,1,7,0,0,4,0,-1,-1,0.025233358,7189640,0.0,0.0
+wilk20-12,Wilkinson d=20 root 12,Intel(R) Xeon(R) 6975P-C,path,adaptive,3,2,success,15,5,6,1,7,0,0,4,0,-1,-1,0.024991743,7190040,0.0,0.0
+wilk20-12,Wilkinson d=20 root 12,Intel(R) Xeon(R) 6975P-C,path,adaptive,4,1,success,15,5,6,1,7,0,0,4,0,-1,-1,0.02508228,7189960,0.0,0.0
+gl36-1,Newton n=4 d=3,Intel(R) Xeon(R) 6975P-C,frozen,fixed,1,1,tested,19,2,6,4,-1,-1,-1,-1,0,2,0,0.020571046,9771840,0.0,0.0
+gl36-1,Newton n=4 d=3,Intel(R) Xeon(R) 6975P-C,frozen,fixed,2,3,tested,19,2,6,4,-1,-1,-1,-1,0,2,0,0.019649668,9775088,0.0,0.0
+gl36-1,Newton n=4 d=3,Intel(R) Xeon(R) 6975P-C,frozen,fixed,3,4,tested,19,2,6,4,-1,-1,-1,-1,0,2,0,0.019823117,9774976,0.0,0.0
+gl36-1,Newton n=4 d=3,Intel(R) Xeon(R) 6975P-C,frozen,fixed,4,2,tested,19,2,6,4,-1,-1,-1,-1,0,2,0,0.019797747,9774544,0.0,0.0
+gl36-1,Newton n=4 d=3,Intel(R) Xeon(R) 6975P-C,frozen,linear,1,2,tested,19,4,6,2,-1,-1,-1,-1,0,4,0,0.021462461,8694520,0.0,0.0
+gl36-1,Newton n=4 d=3,Intel(R) Xeon(R) 6975P-C,frozen,linear,2,1,tested,19,4,6,2,-1,-1,-1,-1,0,4,0,0.021160395,8694088,0.0,0.0
+gl36-1,Newton n=4 d=3,Intel(R) Xeon(R) 6975P-C,frozen,linear,3,3,tested,19,4,6,2,-1,-1,-1,-1,0,4,0,0.020920213,8694728,0.0,0.0
+gl36-1,Newton n=4 d=3,Intel(R) Xeon(R) 6975P-C,frozen,linear,4,4,tested,19,4,6,2,-1,-1,-1,-1,0,4,0,0.020875267,8695000,0.0,0.0
+gl36-1,Newton n=4 d=3,Intel(R) Xeon(R) 6975P-C,frozen,quadratic,1,4,tested,19,5,6,1,-1,-1,-1,-1,0,5,0,0.025568373,11092608,0.0,0.0
+gl36-1,Newton n=4 d=3,Intel(R) Xeon(R) 6975P-C,frozen,quadratic,2,2,tested,19,5,6,1,-1,-1,-1,-1,0,5,0,0.025286249,11093504,0.0,0.0
+gl36-1,Newton n=4 d=3,Intel(R) Xeon(R) 6975P-C,frozen,quadratic,3,1,tested,19,5,6,1,-1,-1,-1,-1,0,5,0,0.025418982,11093344,0.0,0.0
+gl36-1,Newton n=4 d=3,Intel(R) Xeon(R) 6975P-C,frozen,quadratic,4,3,tested,19,5,6,1,-1,-1,-1,-1,0,5,0,0.025450257,11092080,0.0,0.0
+gl36-1,Newton n=4 d=3,Intel(R) Xeon(R) 6975P-C,frozen,adaptive,1,3,tested,19,5,6,1,-1,-1,-1,-1,0,5,0,0.027643117,12250360,0.0,0.0
+gl36-1,Newton n=4 d=3,Intel(R) Xeon(R) 6975P-C,frozen,adaptive,2,4,tested,19,5,6,1,-1,-1,-1,-1,0,5,0,0.027583339,12249928,0.0,0.0
+gl36-1,Newton n=4 d=3,Intel(R) Xeon(R) 6975P-C,frozen,adaptive,3,2,tested,19,5,6,1,-1,-1,-1,-1,0,5,0,0.027623838,12249624,0.0,0.0
+gl36-1,Newton n=4 d=3,Intel(R) Xeon(R) 6975P-C,frozen,adaptive,4,1,tested,19,5,6,1,-1,-1,-1,-1,0,5,0,0.027702307,12249768,0.0,0.0
+gl36-1,Newton n=4 d=3,Intel(R) Xeon(R) 6975P-C,path,fixed,1,1,success,19,9,17,8,11,0,0,8,0,-1,-1,0.068715743,52332888,0.0,0.0
+gl36-1,Newton n=4 d=3,Intel(R) Xeon(R) 6975P-C,path,fixed,2,3,success,19,9,17,8,11,0,0,8,0,-1,-1,0.066388691,52333552,0.0,0.0
+gl36-1,Newton n=4 d=3,Intel(R) Xeon(R) 6975P-C,path,fixed,3,4,success,19,9,17,8,11,0,0,8,0,-1,-1,0.066695696,52332472,0.0,0.0
+gl36-1,Newton n=4 d=3,Intel(R) Xeon(R) 6975P-C,path,fixed,4,2,success,19,9,17,8,11,0,0,8,0,-1,-1,0.066254847,52332896,0.0,0.0
+gl36-1,Newton n=4 d=3,Intel(R) Xeon(R) 6975P-C,path,linear,1,2,success,19,6,8,2,7,0,0,5,0,-1,-1,0.03113182,13657496,0.0,0.0
+gl36-1,Newton n=4 d=3,Intel(R) Xeon(R) 6975P-C,path,linear,2,1,success,19,6,8,2,7,0,0,5,0,-1,-1,0.030766217,13658352,0.0,0.0
+gl36-1,Newton n=4 d=3,Intel(R) Xeon(R) 6975P-C,path,linear,3,3,success,19,6,8,2,7,0,0,5,0,-1,-1,0.030855516,13658192,0.0,0.0
+gl36-1,Newton n=4 d=3,Intel(R) Xeon(R) 6975P-C,path,linear,4,4,success,19,6,8,2,7,0,0,5,0,-1,-1,0.030800499,13658848,0.0,0.0
+gl36-1,Newton n=4 d=3,Intel(R) Xeon(R) 6975P-C,path,quadratic,1,4,success,19,5,6,1,6,0,0,4,0,-1,-1,0.02867009,12891448,0.0,0.0
+gl36-1,Newton n=4 d=3,Intel(R) Xeon(R) 6975P-C,path,quadratic,2,2,success,19,5,6,1,6,0,0,4,0,-1,-1,0.029123565,12891968,0.0,0.0
+gl36-1,Newton n=4 d=3,Intel(R) Xeon(R) 6975P-C,path,quadratic,3,1,success,19,5,6,1,6,0,0,4,0,-1,-1,0.028992882,12891608,0.0,0.0
+gl36-1,Newton n=4 d=3,Intel(R) Xeon(R) 6975P-C,path,quadratic,4,3,success,19,5,6,1,6,0,0,4,0,-1,-1,0.028687778,12891696,0.0,0.0
+gl36-1,Newton n=4 d=3,Intel(R) Xeon(R) 6975P-C,path,adaptive,1,3,success,19,5,6,1,6,0,0,4,0,-1,-1,0.030942851,14047528,0.0,0.0
+gl36-1,Newton n=4 d=3,Intel(R) Xeon(R) 6975P-C,path,adaptive,2,4,success,19,5,6,1,6,0,0,4,0,-1,-1,0.031112388,14047688,0.0,0.0
+gl36-1,Newton n=4 d=3,Intel(R) Xeon(R) 6975P-C,path,adaptive,3,2,success,19,5,6,1,6,0,0,4,0,-1,-1,0.030946927,14048608,0.0,0.0
+gl36-1,Newton n=4 d=3,Intel(R) Xeon(R) 6975P-C,path,adaptive,4,1,success,19,5,6,1,6,0,0,4,0,-1,-1,0.030893522,14048296,0.0,0.0
+gl9-1,Dense n=2 d=5,AMD EPYC 9V45 96-Core Processor,frozen,fixed,1,1,tested,22,4,11,7,-1,-1,-1,-1,0,4,0,0.015361762,5789160,0.0,0.0
+gl9-1,Dense n=2 d=5,AMD EPYC 9V45 96-Core Processor,frozen,fixed,2,3,tested,22,4,11,7,-1,-1,-1,-1,0,4,0,0.015030557,5789304,0.0,0.0
+gl9-1,Dense n=2 d=5,AMD EPYC 9V45 96-Core Processor,frozen,fixed,3,4,tested,22,4,11,7,-1,-1,-1,-1,0,4,0,0.01386499,5788872,0.0,0.0
+gl9-1,Dense n=2 d=5,AMD EPYC 9V45 96-Core Processor,frozen,fixed,4,2,tested,22,4,11,7,-1,-1,-1,-1,0,4,0,0.015197078,5789656,0.0,0.0
+gl9-1,Dense n=2 d=5,AMD EPYC 9V45 96-Core Processor,frozen,linear,1,2,tested,22,5,11,6,-1,-1,-1,-1,0,5,0,0.015471592,5034576,0.0,0.0
+gl9-1,Dense n=2 d=5,AMD EPYC 9V45 96-Core Processor,frozen,linear,2,1,tested,22,5,11,6,-1,-1,-1,-1,0,5,0,0.014967962,5034368,0.0,0.0
+gl9-1,Dense n=2 d=5,AMD EPYC 9V45 96-Core Processor,frozen,linear,3,3,tested,22,5,11,6,-1,-1,-1,-1,0,5,0,0.015368856,5034032,0.0,0.0
+gl9-1,Dense n=2 d=5,AMD EPYC 9V45 96-Core Processor,frozen,linear,4,4,tested,22,5,11,6,-1,-1,-1,-1,0,5,0,0.014024748,5034672,0.0,0.0
+gl9-1,Dense n=2 d=5,AMD EPYC 9V45 96-Core Processor,frozen,quadratic,1,4,tested,22,7,11,4,-1,-1,-1,-1,0,7,0,0.017158935,6767664,0.0,0.0
+gl9-1,Dense n=2 d=5,AMD EPYC 9V45 96-Core Processor,frozen,quadratic,2,2,tested,22,7,11,4,-1,-1,-1,-1,0,7,0,0.016499421,6768560,0.0,0.0
+gl9-1,Dense n=2 d=5,AMD EPYC 9V45 96-Core Processor,frozen,quadratic,3,1,tested,22,7,11,4,-1,-1,-1,-1,0,7,0,0.016508585,6767792,0.0,0.0
+gl9-1,Dense n=2 d=5,AMD EPYC 9V45 96-Core Processor,frozen,quadratic,4,3,tested,22,7,11,4,-1,-1,-1,-1,0,7,0,0.017604573,6767760,0.0,0.0
+gl9-1,Dense n=2 d=5,AMD EPYC 9V45 96-Core Processor,frozen,adaptive,1,3,tested,22,7,11,4,-1,-1,-1,-1,0,7,0,0.021584026,8115664,0.0,0.0
+gl9-1,Dense n=2 d=5,AMD EPYC 9V45 96-Core Processor,frozen,adaptive,2,4,tested,22,7,11,4,-1,-1,-1,-1,0,7,0,0.019589449,8115296,0.0,0.0
+gl9-1,Dense n=2 d=5,AMD EPYC 9V45 96-Core Processor,frozen,adaptive,3,2,tested,22,7,11,4,-1,-1,-1,-1,0,7,0,0.018870405,8115264,0.0,0.0
+gl9-1,Dense n=2 d=5,AMD EPYC 9V45 96-Core Processor,frozen,adaptive,4,1,tested,22,7,11,4,-1,-1,-1,-1,0,7,0,0.019193051,8116144,0.0,0.0
+gl9-1,Dense n=2 d=5,AMD EPYC 9V45 96-Core Processor,path,fixed,1,1,success,22,9,15,6,13,0,0,8,0,-1,-1,0.02285758,9754976,0.0,0.0
+gl9-1,Dense n=2 d=5,AMD EPYC 9V45 96-Core Processor,path,fixed,2,3,success,22,9,15,6,13,0,0,8,0,-1,-1,0.021512583,9753712,0.0,0.0
+gl9-1,Dense n=2 d=5,AMD EPYC 9V45 96-Core Processor,path,fixed,3,4,success,22,9,15,6,13,0,0,8,0,-1,-1,0.021389598,9755008,0.0,0.0
+gl9-1,Dense n=2 d=5,AMD EPYC 9V45 96-Core Processor,path,fixed,4,2,success,22,9,15,6,13,0,0,8,0,-1,-1,0.023604038,9754384,0.0,0.0
+gl9-1,Dense n=2 d=5,AMD EPYC 9V45 96-Core Processor,path,linear,1,2,success,22,8,13,5,12,0,0,7,0,-1,-1,0.020069117,7092416,0.0,0.0
+gl9-1,Dense n=2 d=5,AMD EPYC 9V45 96-Core Processor,path,linear,2,1,success,22,8,13,5,12,0,0,7,0,-1,-1,0.020950967,7092304,0.0,0.0
+gl9-1,Dense n=2 d=5,AMD EPYC 9V45 96-Core Processor,path,linear,3,3,success,22,8,13,5,12,0,0,7,0,-1,-1,0.019053335,7092336,0.0,0.0
+gl9-1,Dense n=2 d=5,AMD EPYC 9V45 96-Core Processor,path,linear,4,4,success,22,8,13,5,12,0,0,7,0,-1,-1,0.019484865,7092624,0.0,0.0
+gl9-1,Dense n=2 d=5,AMD EPYC 9V45 96-Core Processor,path,quadratic,1,4,success,22,7,11,4,12,0,0,6,0,-1,-1,0.018650419,8114864,0.0,0.0
+gl9-1,Dense n=2 d=5,AMD EPYC 9V45 96-Core Processor,path,quadratic,2,2,success,22,7,11,4,12,0,0,6,0,-1,-1,0.018660414,8115328,0.0,0.0
+gl9-1,Dense n=2 d=5,AMD EPYC 9V45 96-Core Processor,path,quadratic,3,1,success,22,7,11,4,12,0,0,6,0,-1,-1,0.019116812,8115024,0.0,0.0
+gl9-1,Dense n=2 d=5,AMD EPYC 9V45 96-Core Processor,path,quadratic,4,3,success,22,7,11,4,12,0,0,6,0,-1,-1,0.018366048,8115152,0.0,0.0
+gl9-1,Dense n=2 d=5,AMD EPYC 9V45 96-Core Processor,path,adaptive,1,3,success,22,7,11,4,12,0,0,6,0,-1,-1,0.021297218,9464672,0.0,0.0
+gl9-1,Dense n=2 d=5,AMD EPYC 9V45 96-Core Processor,path,adaptive,2,4,success,22,7,11,4,12,0,0,6,0,-1,-1,0.02202841,9463312,0.0,0.0
+gl9-1,Dense n=2 d=5,AMD EPYC 9V45 96-Core Processor,path,adaptive,3,2,success,22,7,11,4,12,0,0,6,0,-1,-1,0.022601175,9464032,0.0,0.0
+gl9-1,Dense n=2 d=5,AMD EPYC 9V45 96-Core Processor,path,adaptive,4,1,success,22,7,11,4,12,0,0,6,0,-1,-1,0.020822894,9463616,0.0,0.0
+kat6-1,Katsura 6b,AMD EPYC 9V45 96-Core Processor,frozen,fixed,1,1,tested,51,9,53,44,-1,-1,-1,-1,0,9,0,0.267971194,128696696,0.072731457,0.0
+kat6-1,Katsura 6b,AMD EPYC 9V45 96-Core Processor,frozen,fixed,2,3,tested,51,9,53,44,-1,-1,-1,-1,0,9,0,0.122509683,128690664,0.0,0.0
+kat6-1,Katsura 6b,AMD EPYC 9V45 96-Core Processor,frozen,fixed,3,4,tested,51,9,53,44,-1,-1,-1,-1,0,9,0,0.118959061,128690696,0.0,0.0
+kat6-1,Katsura 6b,AMD EPYC 9V45 96-Core Processor,frozen,fixed,4,2,tested,51,9,53,44,-1,-1,-1,-1,0,9,0,0.121437824,128690968,0.0,0.0
+kat6-1,Katsura 6b,AMD EPYC 9V45 96-Core Processor,frozen,linear,1,2,tested,51,22,53,31,-1,-1,-1,-1,0,22,0,0.150469906,143679248,0.0,0.0
+kat6-1,Katsura 6b,AMD EPYC 9V45 96-Core Processor,frozen,linear,2,1,tested,51,22,53,31,-1,-1,-1,-1,0,22,0,0.152273241,143679568,0.0,0.0
+kat6-1,Katsura 6b,AMD EPYC 9V45 96-Core Processor,frozen,linear,3,3,tested,51,22,53,31,-1,-1,-1,-1,0,22,0,0.156686907,143679680,0.0,0.0
+kat6-1,Katsura 6b,AMD EPYC 9V45 96-Core Processor,frozen,linear,4,4,tested,51,22,53,31,-1,-1,-1,-1,0,22,0,0.154732482,143679440,0.0,0.0
+kat6-1,Katsura 6b,AMD EPYC 9V45 96-Core Processor,frozen,quadratic,1,4,tested,51,30,53,23,-1,-1,-1,-1,0,30,0,0.2015889,181055464,0.0,0.0
+kat6-1,Katsura 6b,AMD EPYC 9V45 96-Core Processor,frozen,quadratic,2,2,tested,51,30,53,23,-1,-1,-1,-1,0,30,0,0.200171255,181055608,0.0,0.0
+kat6-1,Katsura 6b,AMD EPYC 9V45 96-Core Processor,frozen,quadratic,3,1,tested,51,30,53,23,-1,-1,-1,-1,0,30,0,0.242175103,181055576,0.0,0.0
+kat6-1,Katsura 6b,AMD EPYC 9V45 96-Core Processor,frozen,quadratic,4,3,tested,51,30,53,23,-1,-1,-1,-1,0,30,0,0.204122342,181054936,0.0,0.0
+kat6-1,Katsura 6b,AMD EPYC 9V45 96-Core Processor,frozen,adaptive,1,3,tested,51,31,53,22,-1,-1,-1,-1,1,31,0,0.303761281,249361272,0.0,0.0
+kat6-1,Katsura 6b,AMD EPYC 9V45 96-Core Processor,frozen,adaptive,2,4,tested,51,31,53,22,-1,-1,-1,-1,1,31,0,0.306510582,249362392,0.0,0.0
+kat6-1,Katsura 6b,AMD EPYC 9V45 96-Core Processor,frozen,adaptive,3,2,tested,51,31,53,22,-1,-1,-1,-1,1,31,0,0.304890534,249361480,0.0,0.0
+kat6-1,Katsura 6b,AMD EPYC 9V45 96-Core Processor,frozen,adaptive,4,1,tested,51,31,53,22,-1,-1,-1,-1,1,31,0,0.276129636,249361656,0.0,0.0
+kat6-1,Katsura 6b,AMD EPYC 9V45 96-Core Processor,path,fixed,1,1,success,51,95,176,81,97,61,4,94,0,-1,-1,0.502601777,474042592,0.0,0.0
+kat6-1,Katsura 6b,AMD EPYC 9V45 96-Core Processor,path,fixed,2,3,success,51,95,176,81,97,61,4,94,0,-1,-1,0.460002341,474042256,0.0,0.0
+kat6-1,Katsura 6b,AMD EPYC 9V45 96-Core Processor,path,fixed,3,4,success,51,95,176,81,97,61,4,94,0,-1,-1,0.457717397,474042464,0.0,0.0
+kat6-1,Katsura 6b,AMD EPYC 9V45 96-Core Processor,path,fixed,4,2,success,51,95,176,81,97,61,4,94,0,-1,-1,0.456874498,474041376,0.0,0.0
+kat6-1,Katsura 6b,AMD EPYC 9V45 96-Core Processor,path,linear,1,2,success,51,40,68,28,42,11,2,39,0,-1,-1,0.231303725,196475928,0.0,0.0
+kat6-1,Katsura 6b,AMD EPYC 9V45 96-Core Processor,path,linear,2,1,success,51,40,68,28,42,11,2,39,0,-1,-1,0.217579582,196476824,0.0,0.0
+kat6-1,Katsura 6b,AMD EPYC 9V45 96-Core Processor,path,linear,3,3,success,51,40,68,28,42,11,2,39,0,-1,-1,0.21961056,196475928,0.0,0.0
+kat6-1,Katsura 6b,AMD EPYC 9V45 96-Core Processor,path,linear,4,4,success,51,40,68,28,42,11,2,39,0,-1,-1,0.213175936,196476056,0.0,0.0
+kat6-1,Katsura 6b,AMD EPYC 9V45 96-Core Processor,path,quadratic,1,4,success,51,32,54,22,34,3,1,31,0,-1,-1,0.220575017,191111376,0.0,0.0
+kat6-1,Katsura 6b,AMD EPYC 9V45 96-Core Processor,path,quadratic,2,2,success,51,32,54,22,34,3,1,31,0,-1,-1,0.222597455,191111536,0.0,0.0
+kat6-1,Katsura 6b,AMD EPYC 9V45 96-Core Processor,path,quadratic,3,1,success,51,32,54,22,34,3,1,31,0,-1,-1,0.218869389,191111184,0.0,0.0
+kat6-1,Katsura 6b,AMD EPYC 9V45 96-Core Processor,path,quadratic,4,3,success,51,32,54,22,34,3,1,31,0,-1,-1,0.219988839,191112560,0.0,0.0
+kat6-1,Katsura 6b,AMD EPYC 9V45 96-Core Processor,path,adaptive,1,3,success,51,31,53,22,33,2,1,30,1,-1,-1,0.300411176,255319712,0.0,0.0
+kat6-1,Katsura 6b,AMD EPYC 9V45 96-Core Processor,path,adaptive,2,4,success,51,31,53,22,33,2,1,30,1,-1,-1,0.294312474,255318656,0.0,0.0
+kat6-1,Katsura 6b,AMD EPYC 9V45 96-Core Processor,path,adaptive,3,2,success,51,31,53,22,33,2,1,30,1,-1,-1,0.301535382,255319648,0.0,0.0
+kat6-1,Katsura 6b,AMD EPYC 9V45 96-Core Processor,path,adaptive,4,1,success,51,31,53,22,33,2,1,30,1,-1,-1,0.298484838,255319360,0.0,0.0
+kat7-1,Katsura 7,AMD EPYC 9V45 96-Core Processor,frozen,fixed,1,1,tested,68,7,27,20,-1,-1,-1,-1,0,7,0,0.091305745,97130528,0.0,0.0
+kat7-1,Katsura 7,AMD EPYC 9V45 96-Core Processor,frozen,fixed,2,3,tested,68,7,27,20,-1,-1,-1,-1,0,7,0,0.095471525,97130176,0.0,0.0
+kat7-1,Katsura 7,AMD EPYC 9V45 96-Core Processor,frozen,fixed,3,4,tested,68,7,27,20,-1,-1,-1,-1,0,7,0,0.095016218,97129504,0.0,0.0
+kat7-1,Katsura 7,AMD EPYC 9V45 96-Core Processor,frozen,fixed,4,2,tested,68,7,27,20,-1,-1,-1,-1,0,7,0,0.09786444,97130560,0.0,0.0
+kat7-1,Katsura 7,AMD EPYC 9V45 96-Core Processor,frozen,linear,1,2,tested,68,11,27,16,-1,-1,-1,-1,0,11,0,0.12100237,109358832,0.0,0.0
+kat7-1,Katsura 7,AMD EPYC 9V45 96-Core Processor,frozen,linear,2,1,tested,68,11,27,16,-1,-1,-1,-1,0,11,0,0.11343324,109358320,0.0,0.0
+kat7-1,Katsura 7,AMD EPYC 9V45 96-Core Processor,frozen,linear,3,3,tested,68,11,27,16,-1,-1,-1,-1,0,11,0,0.118130327,109359216,0.0,0.0
+kat7-1,Katsura 7,AMD EPYC 9V45 96-Core Processor,frozen,linear,4,4,tested,68,11,27,16,-1,-1,-1,-1,0,11,0,0.11957148,109356896,0.0,0.0
+kat7-1,Katsura 7,AMD EPYC 9V45 96-Core Processor,frozen,quadratic,1,4,tested,68,14,27,13,-1,-1,-1,-1,0,14,0,0.149044759,136780096,0.0,0.0
+kat7-1,Katsura 7,AMD EPYC 9V45 96-Core Processor,frozen,quadratic,2,2,tested,68,14,27,13,-1,-1,-1,-1,0,14,0,0.155511393,136778272,0.0,0.0
+kat7-1,Katsura 7,AMD EPYC 9V45 96-Core Processor,frozen,quadratic,3,1,tested,68,14,27,13,-1,-1,-1,-1,0,14,0,0.156738582,136780240,0.0,0.0
+kat7-1,Katsura 7,AMD EPYC 9V45 96-Core Processor,frozen,quadratic,4,3,tested,68,14,27,13,-1,-1,-1,-1,0,14,0,0.150321243,136780128,0.0,0.0
+kat7-1,Katsura 7,AMD EPYC 9V45 96-Core Processor,frozen,adaptive,1,3,tested,68,15,27,12,-1,-1,-1,-1,1,15,0,0.223890646,195420248,0.0,0.0
+kat7-1,Katsura 7,AMD EPYC 9V45 96-Core Processor,frozen,adaptive,2,4,tested,68,15,27,12,-1,-1,-1,-1,1,15,0,0.226158954,195418408,0.0,0.0
+kat7-1,Katsura 7,AMD EPYC 9V45 96-Core Processor,frozen,adaptive,3,2,tested,68,15,27,12,-1,-1,-1,-1,1,15,0,0.225358668,195421288,0.0,0.0
+kat7-1,Katsura 7,AMD EPYC 9V45 96-Core Processor,frozen,adaptive,4,1,tested,68,15,27,12,-1,-1,-1,-1,1,15,0,0.258512406,195419032,0.0,0.0
+kat7-1,Katsura 7,AMD EPYC 9V45 96-Core Processor,path,fixed,1,1,success,68,23,43,20,35,0,0,22,0,-1,-1,0.33346843,164554856,0.0,0.0
+kat7-1,Katsura 7,AMD EPYC 9V45 96-Core Processor,path,fixed,2,3,success,68,23,43,20,35,0,0,22,0,-1,-1,0.162672047,164557496,0.0,0.0
+kat7-1,Katsura 7,AMD EPYC 9V45 96-Core Processor,path,fixed,3,4,success,68,23,43,20,35,0,0,22,0,-1,-1,0.182368819,164558088,0.0,0.0
+kat7-1,Katsura 7,AMD EPYC 9V45 96-Core Processor,path,fixed,4,2,success,68,23,43,20,35,0,0,22,0,-1,-1,0.160636054,164557192,0.0,0.0
+kat7-1,Katsura 7,AMD EPYC 9V45 96-Core Processor,path,linear,1,2,success,68,18,33,15,24,0,0,17,0,-1,-1,0.152823297,139554832,0.0,0.0
+kat7-1,Katsura 7,AMD EPYC 9V45 96-Core Processor,path,linear,2,1,success,68,18,33,15,24,0,0,17,0,-1,-1,0.149419841,139555280,0.0,0.0
+kat7-1,Katsura 7,AMD EPYC 9V45 96-Core Processor,path,linear,3,3,success,68,18,33,15,24,0,0,17,0,-1,-1,0.155588498,139556096,0.0,0.0
+kat7-1,Katsura 7,AMD EPYC 9V45 96-Core Processor,path,linear,4,4,success,68,18,33,15,24,0,0,17,0,-1,-1,0.151346224,139557056,0.0,0.0
+kat7-1,Katsura 7,AMD EPYC 9V45 96-Core Processor,path,quadratic,1,4,success,68,16,29,13,23,0,0,15,0,-1,-1,0.172886917,151677880,0.0,0.0
+kat7-1,Katsura 7,AMD EPYC 9V45 96-Core Processor,path,quadratic,2,2,success,68,16,29,13,23,0,0,15,0,-1,-1,0.170262432,151676616,0.0,0.0
+kat7-1,Katsura 7,AMD EPYC 9V45 96-Core Processor,path,quadratic,3,1,success,68,16,29,13,23,0,0,15,0,-1,-1,0.175118798,151676824,0.0,0.0
+kat7-1,Katsura 7,AMD EPYC 9V45 96-Core Processor,path,quadratic,4,3,success,68,16,29,13,23,0,0,15,0,-1,-1,0.17938393,151678536,0.0,0.0
+kat7-1,Katsura 7,AMD EPYC 9V45 96-Core Processor,path,adaptive,1,3,success,68,15,27,12,21,0,0,14,1,-1,-1,0.229023308,199641400,0.0,0.0
+kat7-1,Katsura 7,AMD EPYC 9V45 96-Core Processor,path,adaptive,2,4,success,68,15,27,12,21,0,0,14,1,-1,-1,0.233613201,199640552,0.0,0.0
+kat7-1,Katsura 7,AMD EPYC 9V45 96-Core Processor,path,adaptive,3,2,success,68,15,27,12,21,0,0,14,1,-1,-1,0.236246624,199639432,0.0,0.0
+kat7-1,Katsura 7,AMD EPYC 9V45 96-Core Processor,path,adaptive,4,1,success,68,15,27,12,21,0,0,14,1,-1,-1,0.245718293,199640424,0.0,0.0
+dense4d3-1,Dense n=4 d=3,Intel(R) Xeon(R) 6973P-C,frozen,fixed,1,1,tested,36,2,19,17,-1,-1,-1,-1,0,2,0,0.058008015,33894128,0.0,0.0
+dense4d3-1,Dense n=4 d=3,Intel(R) Xeon(R) 6973P-C,frozen,fixed,2,3,tested,36,2,19,17,-1,-1,-1,-1,0,2,0,0.056345058,33892096,0.0,0.0
+dense4d3-1,Dense n=4 d=3,Intel(R) Xeon(R) 6973P-C,frozen,fixed,3,4,tested,36,2,19,17,-1,-1,-1,-1,0,2,0,0.055388847,33892608,0.0,0.0
+dense4d3-1,Dense n=4 d=3,Intel(R) Xeon(R) 6973P-C,frozen,fixed,4,2,tested,36,2,19,17,-1,-1,-1,-1,0,2,0,0.067698721,33892608,0.0,0.0
+dense4d3-1,Dense n=4 d=3,Intel(R) Xeon(R) 6973P-C,frozen,linear,1,2,tested,36,10,19,9,-1,-1,-1,-1,0,10,0,0.065511116,30671752,0.0,0.0
+dense4d3-1,Dense n=4 d=3,Intel(R) Xeon(R) 6973P-C,frozen,linear,2,1,tested,36,10,19,9,-1,-1,-1,-1,0,10,0,0.068848339,30670552,0.0,0.0
+dense4d3-1,Dense n=4 d=3,Intel(R) Xeon(R) 6973P-C,frozen,linear,3,3,tested,36,10,19,9,-1,-1,-1,-1,0,10,0,0.060753255,30671736,0.0,0.0
+dense4d3-1,Dense n=4 d=3,Intel(R) Xeon(R) 6973P-C,frozen,linear,4,4,tested,36,10,19,9,-1,-1,-1,-1,0,10,0,0.061360643,30670360,0.0,0.0
+dense4d3-1,Dense n=4 d=3,Intel(R) Xeon(R) 6973P-C,frozen,quadratic,1,4,tested,36,11,19,8,-1,-1,-1,-1,0,11,0,0.075715026,39205904,0.0,0.0
+dense4d3-1,Dense n=4 d=3,Intel(R) Xeon(R) 6973P-C,frozen,quadratic,2,2,tested,36,11,19,8,-1,-1,-1,-1,0,11,0,0.075427759,39204544,0.0,0.0
+dense4d3-1,Dense n=4 d=3,Intel(R) Xeon(R) 6973P-C,frozen,quadratic,3,1,tested,36,11,19,8,-1,-1,-1,-1,0,11,0,0.085578628,39206080,0.0,0.0
+dense4d3-1,Dense n=4 d=3,Intel(R) Xeon(R) 6973P-C,frozen,quadratic,4,3,tested,36,11,19,8,-1,-1,-1,-1,0,11,0,0.079202746,39206080,0.0,0.0
+dense4d3-1,Dense n=4 d=3,Intel(R) Xeon(R) 6973P-C,frozen,adaptive,1,3,tested,36,11,19,8,-1,-1,-1,-1,0,11,0,0.094501848,50329712,0.0,0.0
+dense4d3-1,Dense n=4 d=3,Intel(R) Xeon(R) 6973P-C,frozen,adaptive,2,4,tested,36,11,19,8,-1,-1,-1,-1,0,11,0,0.093629166,50329728,0.0,0.0
+dense4d3-1,Dense n=4 d=3,Intel(R) Xeon(R) 6973P-C,frozen,adaptive,3,2,tested,36,11,19,8,-1,-1,-1,-1,0,11,0,0.094912714,50328256,0.0,0.0
+dense4d3-1,Dense n=4 d=3,Intel(R) Xeon(R) 6973P-C,frozen,adaptive,4,1,tested,36,11,19,8,-1,-1,-1,-1,0,11,0,0.094111428,50329472,0.0,0.0
+dense4d3-1,Dense n=4 d=3,Intel(R) Xeon(R) 6973P-C,path,fixed,1,1,success,36,18,31,13,21,0,0,17,0,-1,-1,0.111208847,64810400,0.0,0.0
+dense4d3-1,Dense n=4 d=3,Intel(R) Xeon(R) 6973P-C,path,fixed,2,3,success,36,18,31,13,21,0,0,17,0,-1,-1,0.104649274,64809936,0.0,0.0
+dense4d3-1,Dense n=4 d=3,Intel(R) Xeon(R) 6973P-C,path,fixed,3,4,success,36,18,31,13,21,0,0,17,0,-1,-1,0.118939672,64809808,0.0,0.0
+dense4d3-1,Dense n=4 d=3,Intel(R) Xeon(R) 6973P-C,path,fixed,4,2,success,36,18,31,13,21,0,0,17,0,-1,-1,0.120043715,64808992,0.0,0.0
+dense4d3-1,Dense n=4 d=3,Intel(R) Xeon(R) 6973P-C,path,linear,1,2,success,36,13,22,9,18,0,0,12,0,-1,-1,0.092167046,41363616,0.0,0.0
+dense4d3-1,Dense n=4 d=3,Intel(R) Xeon(R) 6973P-C,path,linear,2,1,success,36,13,22,9,18,0,0,12,0,-1,-1,0.08043411,41363488,0.0,0.0
+dense4d3-1,Dense n=4 d=3,Intel(R) Xeon(R) 6973P-C,path,linear,3,3,success,36,13,22,9,18,0,0,12,0,-1,-1,0.079414027,41363920,0.0,0.0
+dense4d3-1,Dense n=4 d=3,Intel(R) Xeon(R) 6973P-C,path,linear,4,4,success,36,13,22,9,18,0,0,12,0,-1,-1,0.088805742,41363488,0.0,0.0
+dense4d3-1,Dense n=4 d=3,Intel(R) Xeon(R) 6973P-C,path,quadratic,1,4,success,36,11,19,8,16,0,0,10,0,-1,-1,0.083624266,45572792,0.0,0.0
+dense4d3-1,Dense n=4 d=3,Intel(R) Xeon(R) 6973P-C,path,quadratic,2,2,success,36,11,19,8,16,0,0,10,0,-1,-1,0.083957648,45574360,0.0,0.0
+dense4d3-1,Dense n=4 d=3,Intel(R) Xeon(R) 6973P-C,path,quadratic,3,1,success,36,11,19,8,16,0,0,10,0,-1,-1,0.084229843,45572280,0.0,0.0
+dense4d3-1,Dense n=4 d=3,Intel(R) Xeon(R) 6973P-C,path,quadratic,4,3,success,36,11,19,8,16,0,0,10,0,-1,-1,0.095803331,45572632,0.0,0.0
+dense4d3-1,Dense n=4 d=3,Intel(R) Xeon(R) 6973P-C,path,adaptive,1,3,success,36,11,19,8,16,0,0,10,0,-1,-1,0.102598589,56698136,0.0,0.0
+dense4d3-1,Dense n=4 d=3,Intel(R) Xeon(R) 6973P-C,path,adaptive,2,4,success,36,11,19,8,16,0,0,10,0,-1,-1,0.104737976,56698776,0.0,0.0
+dense4d3-1,Dense n=4 d=3,Intel(R) Xeon(R) 6973P-C,path,adaptive,3,2,success,36,11,19,8,16,0,0,10,0,-1,-1,0.103370893,56699368,0.0,0.0
+dense4d3-1,Dense n=4 d=3,Intel(R) Xeon(R) 6973P-C,path,adaptive,4,1,success,36,11,19,8,16,0,0,10,0,-1,-1,0.102710374,56698584,0.0,0.0
+dense5d3-1,Dense n=5 d=3,Intel(R) Xeon(R) 6973P-C,frozen,fixed,1,1,tested,26,3,7,4,-1,-1,-1,-1,0,3,0,0.048333866,28120656,0.0,0.0
+dense5d3-1,Dense n=5 d=3,Intel(R) Xeon(R) 6973P-C,frozen,fixed,2,3,tested,26,3,7,4,-1,-1,-1,-1,0,3,0,0.045965517,28119760,0.0,0.0
+dense5d3-1,Dense n=5 d=3,Intel(R) Xeon(R) 6973P-C,frozen,fixed,3,4,tested,26,3,7,4,-1,-1,-1,-1,0,3,0,0.04523708,28119424,0.0,0.0
+dense5d3-1,Dense n=5 d=3,Intel(R) Xeon(R) 6973P-C,frozen,fixed,4,2,tested,26,3,7,4,-1,-1,-1,-1,0,3,0,0.04650503,28120128,0.0,0.0
+dense5d3-1,Dense n=5 d=3,Intel(R) Xeon(R) 6973P-C,frozen,linear,1,2,tested,26,4,7,3,-1,-1,-1,-1,0,4,0,0.047841732,24155208,0.0,0.0
+dense5d3-1,Dense n=5 d=3,Intel(R) Xeon(R) 6973P-C,frozen,linear,2,1,tested,26,4,7,3,-1,-1,-1,-1,0,4,0,0.046813525,24156488,0.0,0.0
+dense5d3-1,Dense n=5 d=3,Intel(R) Xeon(R) 6973P-C,frozen,linear,3,3,tested,26,4,7,3,-1,-1,-1,-1,0,4,0,0.047196276,24155512,0.0,0.0
+dense5d3-1,Dense n=5 d=3,Intel(R) Xeon(R) 6973P-C,frozen,linear,4,4,tested,26,4,7,3,-1,-1,-1,-1,0,4,0,0.046429352,24156792,0.0,0.0
+dense5d3-1,Dense n=5 d=3,Intel(R) Xeon(R) 6973P-C,frozen,quadratic,1,4,tested,26,5,7,2,-1,-1,-1,-1,0,5,0,0.058017283,32153480,0.0,0.0
+dense5d3-1,Dense n=5 d=3,Intel(R) Xeon(R) 6973P-C,frozen,quadratic,2,2,tested,26,5,7,2,-1,-1,-1,-1,0,5,0,0.058602493,32152920,0.0,0.0
+dense5d3-1,Dense n=5 d=3,Intel(R) Xeon(R) 6973P-C,frozen,quadratic,3,1,tested,26,5,7,2,-1,-1,-1,-1,0,5,0,0.058264018,32153752,0.0,0.0
+dense5d3-1,Dense n=5 d=3,Intel(R) Xeon(R) 6973P-C,frozen,quadratic,4,3,tested,26,5,7,2,-1,-1,-1,-1,0,5,0,0.057744781,32153272,0.0,0.0
+dense5d3-1,Dense n=5 d=3,Intel(R) Xeon(R) 6973P-C,frozen,adaptive,1,3,tested,26,5,7,2,-1,-1,-1,-1,0,5,0,0.076422718,38081104,0.0,0.0
+dense5d3-1,Dense n=5 d=3,Intel(R) Xeon(R) 6973P-C,frozen,adaptive,2,4,tested,26,5,7,2,-1,-1,-1,-1,0,5,0,0.067745909,38080752,0.0,0.0
+dense5d3-1,Dense n=5 d=3,Intel(R) Xeon(R) 6973P-C,frozen,adaptive,3,2,tested,26,5,7,2,-1,-1,-1,-1,0,5,0,0.067871357,38080944,0.0,0.0
+dense5d3-1,Dense n=5 d=3,Intel(R) Xeon(R) 6973P-C,frozen,adaptive,4,1,tested,26,5,7,2,-1,-1,-1,-1,0,5,0,0.067116389,38081168,0.0,0.0
+dense5d3-1,Dense n=5 d=3,Intel(R) Xeon(R) 6973P-C,path,fixed,1,1,success,26,8,14,6,10,0,0,7,0,-1,-1,0.097896093,63053128,0.0,0.0
+dense5d3-1,Dense n=5 d=3,Intel(R) Xeon(R) 6973P-C,path,fixed,2,3,success,26,8,14,6,10,0,0,7,0,-1,-1,0.095538707,63054856,0.0,0.0
+dense5d3-1,Dense n=5 d=3,Intel(R) Xeon(R) 6973P-C,path,fixed,3,4,success,26,8,14,6,10,0,0,7,0,-1,-1,0.098967721,63055144,0.0,0.0
+dense5d3-1,Dense n=5 d=3,Intel(R) Xeon(R) 6973P-C,path,fixed,4,2,success,26,8,14,6,10,0,0,7,0,-1,-1,0.094942517,63054008,0.0,0.0
+dense5d3-1,Dense n=5 d=3,Intel(R) Xeon(R) 6973P-C,path,linear,1,2,success,26,6,9,3,8,0,0,5,0,-1,-1,0.073672479,35731000,0.0,0.0
+dense5d3-1,Dense n=5 d=3,Intel(R) Xeon(R) 6973P-C,path,linear,2,1,success,26,6,9,3,8,0,0,5,0,-1,-1,0.064714465,35731992,0.0,0.0
+dense5d3-1,Dense n=5 d=3,Intel(R) Xeon(R) 6973P-C,path,linear,3,3,success,26,6,9,3,8,0,0,5,0,-1,-1,0.065327421,35730584,0.0,0.0
+dense5d3-1,Dense n=5 d=3,Intel(R) Xeon(R) 6973P-C,path,linear,4,4,success,26,6,9,3,8,0,0,5,0,-1,-1,0.069196986,35731208,0.0,0.0
+dense5d3-1,Dense n=5 d=3,Intel(R) Xeon(R) 6973P-C,path,quadratic,1,4,success,26,5,7,2,7,0,0,4,0,-1,-1,0.06326613,36011104,0.0,0.0
+dense5d3-1,Dense n=5 d=3,Intel(R) Xeon(R) 6973P-C,path,quadratic,2,2,success,26,5,7,2,7,0,0,4,0,-1,-1,0.063713383,36011136,0.0,0.0
+dense5d3-1,Dense n=5 d=3,Intel(R) Xeon(R) 6973P-C,path,quadratic,3,1,success,26,5,7,2,7,0,0,4,0,-1,-1,0.063249976,36011552,0.0,0.0
+dense5d3-1,Dense n=5 d=3,Intel(R) Xeon(R) 6973P-C,path,quadratic,4,3,success,26,5,7,2,7,0,0,4,0,-1,-1,0.063754973,36011120,0.0,0.0
+dense5d3-1,Dense n=5 d=3,Intel(R) Xeon(R) 6973P-C,path,adaptive,1,3,success,26,5,7,2,7,0,0,4,0,-1,-1,0.081316349,41939272,0.0,0.0
+dense5d3-1,Dense n=5 d=3,Intel(R) Xeon(R) 6973P-C,path,adaptive,2,4,success,26,5,7,2,7,0,0,4,0,-1,-1,0.073220202,41939416,0.0,0.0
+dense5d3-1,Dense n=5 d=3,Intel(R) Xeon(R) 6973P-C,path,adaptive,3,2,success,26,5,7,2,7,0,0,4,0,-1,-1,0.072582071,41938760,0.0,0.0
+dense5d3-1,Dense n=5 d=3,Intel(R) Xeon(R) 6973P-C,path,adaptive,4,1,success,26,5,7,2,7,0,0,4,0,-1,-1,0.073690949,41939288,0.0,0.0
+gl37-1,Newton n=6 d=3,Intel(R) Xeon(R) 6973P-C,frozen,fixed,1,1,tested,33,3,11,8,-1,-1,-1,-1,0,3,0,0.101496194,70124664,0.0,0.0
+gl37-1,Newton n=6 d=3,Intel(R) Xeon(R) 6973P-C,frozen,fixed,2,3,tested,33,3,11,8,-1,-1,-1,-1,0,3,0,0.103530205,70125352,0.0,0.0
+gl37-1,Newton n=6 d=3,Intel(R) Xeon(R) 6973P-C,frozen,fixed,3,4,tested,33,3,11,8,-1,-1,-1,-1,0,3,0,0.1040618,70125352,0.0,0.0
+gl37-1,Newton n=6 d=3,Intel(R) Xeon(R) 6973P-C,frozen,fixed,4,2,tested,33,3,11,8,-1,-1,-1,-1,0,3,0,0.104895226,70126712,0.0,0.0
+gl37-1,Newton n=6 d=3,Intel(R) Xeon(R) 6973P-C,frozen,linear,1,2,tested,33,4,11,7,-1,-1,-1,-1,0,4,0,0.111619331,63343616,0.0,0.0
+gl37-1,Newton n=6 d=3,Intel(R) Xeon(R) 6973P-C,frozen,linear,2,1,tested,33,4,11,7,-1,-1,-1,-1,0,4,0,0.107198346,63344400,0.0,0.0
+gl37-1,Newton n=6 d=3,Intel(R) Xeon(R) 6973P-C,frozen,linear,3,3,tested,33,4,11,7,-1,-1,-1,-1,0,4,0,0.105387926,63344208,0.0,0.0
+gl37-1,Newton n=6 d=3,Intel(R) Xeon(R) 6973P-C,frozen,linear,4,4,tested,33,4,11,7,-1,-1,-1,-1,0,4,0,0.105431991,63344048,0.0,0.0
+gl37-1,Newton n=6 d=3,Intel(R) Xeon(R) 6973P-C,frozen,quadratic,1,4,tested,33,6,11,5,-1,-1,-1,-1,0,6,0,0.150431731,88147752,0.0,0.0
+gl37-1,Newton n=6 d=3,Intel(R) Xeon(R) 6973P-C,frozen,quadratic,2,2,tested,33,6,11,5,-1,-1,-1,-1,0,6,0,0.141001505,88149528,0.0,0.0
+gl37-1,Newton n=6 d=3,Intel(R) Xeon(R) 6973P-C,frozen,quadratic,3,1,tested,33,6,11,5,-1,-1,-1,-1,0,6,0,0.141120662,88148392,0.0,0.0
+gl37-1,Newton n=6 d=3,Intel(R) Xeon(R) 6973P-C,frozen,quadratic,4,3,tested,33,6,11,5,-1,-1,-1,-1,0,6,0,0.146871951,88146280,0.0,0.0
+gl37-1,Newton n=6 d=3,Intel(R) Xeon(R) 6973P-C,frozen,adaptive,1,3,tested,33,7,11,4,-1,-1,-1,-1,1,7,0,0.185620662,113003304,0.0,0.0
+gl37-1,Newton n=6 d=3,Intel(R) Xeon(R) 6973P-C,frozen,adaptive,2,4,tested,33,7,11,4,-1,-1,-1,-1,1,7,0,0.1806464,113003208,0.0,0.0
+gl37-1,Newton n=6 d=3,Intel(R) Xeon(R) 6973P-C,frozen,adaptive,3,2,tested,33,7,11,4,-1,-1,-1,-1,1,7,0,0.183544564,113001592,0.0,0.0
+gl37-1,Newton n=6 d=3,Intel(R) Xeon(R) 6973P-C,frozen,adaptive,4,1,tested,33,7,11,4,-1,-1,-1,-1,1,7,0,0.182259998,113002424,0.0,0.0
+gl37-1,Newton n=6 d=3,Intel(R) Xeon(R) 6973P-C,path,fixed,1,1,success,33,12,25,13,20,0,0,11,0,-1,-1,0.301171238,185934864,0.0,0.0
+gl37-1,Newton n=6 d=3,Intel(R) Xeon(R) 6973P-C,path,fixed,2,3,success,33,12,25,13,20,0,0,11,0,-1,-1,0.268350362,185933712,0.0,0.0
+gl37-1,Newton n=6 d=3,Intel(R) Xeon(R) 6973P-C,path,fixed,3,4,success,33,12,25,13,20,0,0,11,0,-1,-1,0.277135124,185936616,0.0,0.0
+gl37-1,Newton n=6 d=3,Intel(R) Xeon(R) 6973P-C,path,fixed,4,2,success,33,12,25,13,20,0,0,11,0,-1,-1,0.275934127,185934664,0.0,0.0
+gl37-1,Newton n=6 d=3,Intel(R) Xeon(R) 6973P-C,path,linear,1,2,success,33,10,19,9,14,0,0,9,0,-1,-1,0.209265474,127102976,0.0,0.0
+gl37-1,Newton n=6 d=3,Intel(R) Xeon(R) 6973P-C,path,linear,2,1,success,33,10,19,9,14,0,0,9,0,-1,-1,0.209953652,127103136,0.0,0.0
+gl37-1,Newton n=6 d=3,Intel(R) Xeon(R) 6973P-C,path,linear,3,3,success,33,10,19,9,14,0,0,9,0,-1,-1,0.215484045,127103992,0.0,0.0
+gl37-1,Newton n=6 d=3,Intel(R) Xeon(R) 6973P-C,path,linear,4,4,success,33,10,19,9,14,0,0,9,0,-1,-1,0.241436815,127102832,0.0,0.0
+gl37-1,Newton n=6 d=3,Intel(R) Xeon(R) 6973P-C,path,quadratic,1,4,success,33,9,16,7,13,0,0,8,0,-1,-1,0.242371513,140511896,0.0,0.0
+gl37-1,Newton n=6 d=3,Intel(R) Xeon(R) 6973P-C,path,quadratic,2,2,success,33,9,16,7,13,0,0,8,0,-1,-1,0.225734084,140513176,0.0,0.0
+gl37-1,Newton n=6 d=3,Intel(R) Xeon(R) 6973P-C,path,quadratic,3,1,success,33,9,16,7,13,0,0,8,0,-1,-1,0.227993088,140514408,0.0,0.0
+gl37-1,Newton n=6 d=3,Intel(R) Xeon(R) 6973P-C,path,quadratic,4,3,success,33,9,16,7,13,0,0,8,0,-1,-1,0.26176617,140512512,0.0,0.0
+gl37-1,Newton n=6 d=3,Intel(R) Xeon(R) 6973P-C,path,adaptive,1,3,success,33,7,11,4,8,0,0,6,1,-1,-1,0.195846648,122121808,0.0,0.0
+gl37-1,Newton n=6 d=3,Intel(R) Xeon(R) 6973P-C,path,adaptive,2,4,success,33,7,11,4,8,0,0,6,1,-1,-1,0.199746879,122122216,0.0,0.0
+gl37-1,Newton n=6 d=3,Intel(R) Xeon(R) 6973P-C,path,adaptive,3,2,success,33,7,11,4,8,0,0,6,1,-1,-1,0.198032883,122121192,0.0,0.0
+gl37-1,Newton n=6 d=3,Intel(R) Xeon(R) 6973P-C,path,adaptive,4,1,success,33,7,11,4,8,0,0,6,1,-1,-1,0.20597354,122122424,0.0,0.0
+lines27-green-1-1,27 lines (first),AMD EPYC 9V74 80-Core Processor,frozen,fixed,1,1,tested,10,2,4,2,-1,-1,-1,-1,0,2,0,0.042088405,33674304,0.0,0.0
+lines27-green-1-1,27 lines (first),AMD EPYC 9V74 80-Core Processor,frozen,fixed,2,3,tested,10,2,4,2,-1,-1,-1,-1,0,2,0,0.0390829,33674848,0.0,0.0
+lines27-green-1-1,27 lines (first),AMD EPYC 9V74 80-Core Processor,frozen,fixed,3,4,tested,10,2,4,2,-1,-1,-1,-1,0,2,0,0.039602688,33673808,0.0,0.0
+lines27-green-1-1,27 lines (first),AMD EPYC 9V74 80-Core Processor,frozen,fixed,4,2,tested,10,2,4,2,-1,-1,-1,-1,0,2,0,0.039387259,33673280,0.0,0.0
+lines27-green-1-1,27 lines (first),AMD EPYC 9V74 80-Core Processor,frozen,linear,1,2,tested,10,2,4,2,-1,-1,-1,-1,0,2,0,0.045048737,35358944,0.0,0.0
+lines27-green-1-1,27 lines (first),AMD EPYC 9V74 80-Core Processor,frozen,linear,2,1,tested,10,2,4,2,-1,-1,-1,-1,0,2,0,0.045166779,35358720,0.0,0.0
+lines27-green-1-1,27 lines (first),AMD EPYC 9V74 80-Core Processor,frozen,linear,3,3,tested,10,2,4,2,-1,-1,-1,-1,0,2,0,0.04423633,35359152,0.0,0.0
+lines27-green-1-1,27 lines (first),AMD EPYC 9V74 80-Core Processor,frozen,linear,4,4,tested,10,2,4,2,-1,-1,-1,-1,0,2,0,0.043464397,35358448,0.0,0.0
+lines27-green-1-1,27 lines (first),AMD EPYC 9V74 80-Core Processor,frozen,quadratic,1,4,tested,10,4,4,0,-1,-1,-1,-1,0,4,0,0.055872587,43906872,0.0,0.0
+lines27-green-1-1,27 lines (first),AMD EPYC 9V74 80-Core Processor,frozen,quadratic,2,2,tested,10,4,4,0,-1,-1,-1,-1,0,4,0,0.057086963,43905432,0.0,0.0
+lines27-green-1-1,27 lines (first),AMD EPYC 9V74 80-Core Processor,frozen,quadratic,3,1,tested,10,4,4,0,-1,-1,-1,-1,0,4,0,0.05604628,43906968,0.0,0.0
+lines27-green-1-1,27 lines (first),AMD EPYC 9V74 80-Core Processor,frozen,quadratic,4,3,tested,10,4,4,0,-1,-1,-1,-1,0,4,0,0.056419963,43906376,0.0,0.0
+lines27-green-1-1,27 lines (first),AMD EPYC 9V74 80-Core Processor,frozen,adaptive,1,3,tested,10,4,4,0,-1,-1,-1,-1,0,4,0,0.056851366,43907304,0.0,0.0
+lines27-green-1-1,27 lines (first),AMD EPYC 9V74 80-Core Processor,frozen,adaptive,2,4,tested,10,4,4,0,-1,-1,-1,-1,0,4,0,0.056563588,43907176,0.0,0.0
+lines27-green-1-1,27 lines (first),AMD EPYC 9V74 80-Core Processor,frozen,adaptive,3,2,tested,10,4,4,0,-1,-1,-1,-1,0,4,0,0.076242499,43907128,0.0,0.0
+lines27-green-1-1,27 lines (first),AMD EPYC 9V74 80-Core Processor,frozen,adaptive,4,1,tested,10,4,4,0,-1,-1,-1,-1,0,4,0,0.057795389,43906408,0.0,0.0
+lines27-green-1-1,27 lines (first),AMD EPYC 9V74 80-Core Processor,path,fixed,1,1,success,10,7,11,4,9,0,0,6,0,-1,-1,0.112290082,100261200,0.0,0.0
+lines27-green-1-1,27 lines (first),AMD EPYC 9V74 80-Core Processor,path,fixed,2,3,success,10,7,11,4,9,0,0,6,0,-1,-1,0.111189337,100262176,0.0,0.0
+lines27-green-1-1,27 lines (first),AMD EPYC 9V74 80-Core Processor,path,fixed,3,4,success,10,7,11,4,9,0,0,6,0,-1,-1,0.112802013,100261680,0.0,0.0
+lines27-green-1-1,27 lines (first),AMD EPYC 9V74 80-Core Processor,path,fixed,4,2,success,10,7,11,4,9,0,0,6,0,-1,-1,0.111938689,100261904,0.0,0.0
+lines27-green-1-1,27 lines (first),AMD EPYC 9V74 80-Core Processor,path,linear,1,2,success,10,6,8,2,8,0,0,5,0,-1,-1,0.093792028,75949600,0.0,0.0
+lines27-green-1-1,27 lines (first),AMD EPYC 9V74 80-Core Processor,path,linear,2,1,success,10,6,8,2,8,0,0,5,0,-1,-1,0.092670947,75949536,0.0,0.0
+lines27-green-1-1,27 lines (first),AMD EPYC 9V74 80-Core Processor,path,linear,3,3,success,10,6,8,2,8,0,0,5,0,-1,-1,0.093768527,75949040,0.0,0.0
+lines27-green-1-1,27 lines (first),AMD EPYC 9V74 80-Core Processor,path,linear,4,4,success,10,6,8,2,8,0,0,5,0,-1,-1,0.094209049,75949520,0.0,0.0
+lines27-green-1-1,27 lines (first),AMD EPYC 9V74 80-Core Processor,path,quadratic,1,4,success,10,4,4,0,5,0,0,3,0,-1,-1,0.05973053,45750352,0.0,0.0
+lines27-green-1-1,27 lines (first),AMD EPYC 9V74 80-Core Processor,path,quadratic,2,2,success,10,4,4,0,5,0,0,3,0,-1,-1,0.059470565,45750544,0.0,0.0
+lines27-green-1-1,27 lines (first),AMD EPYC 9V74 80-Core Processor,path,quadratic,3,1,success,10,4,4,0,5,0,0,3,0,-1,-1,0.05987897,45749920,0.0,0.0
+lines27-green-1-1,27 lines (first),AMD EPYC 9V74 80-Core Processor,path,quadratic,4,3,success,10,4,4,0,5,0,0,3,0,-1,-1,0.061343974,45750400,0.0,0.0
+lines27-green-1-1,27 lines (first),AMD EPYC 9V74 80-Core Processor,path,adaptive,1,3,success,10,4,4,0,5,0,0,3,0,-1,-1,0.064017465,45750640,0.0,0.0
+lines27-green-1-1,27 lines (first),AMD EPYC 9V74 80-Core Processor,path,adaptive,2,4,success,10,4,4,0,5,0,0,3,0,-1,-1,0.059895775,45749200,0.0,0.0
+lines27-green-1-1,27 lines (first),AMD EPYC 9V74 80-Core Processor,path,adaptive,3,2,success,10,4,4,0,5,0,0,3,0,-1,-1,0.06193281,45749584,0.0,0.0
+lines27-green-1-1,27 lines (first),AMD EPYC 9V74 80-Core Processor,path,adaptive,4,1,success,10,4,4,0,5,0,0,3,0,-1,-1,0.061179611,45750464,0.0,0.0
+seed4-m5-1,ED seed 4 m=5,AMD EPYC 9V74 80-Core Processor,frozen,fixed,1,1,tested,39,0,128,128,-1,-1,-1,-1,0,0,0,1.040141552,405203208,0.0,0.0
+seed4-m5-1,ED seed 4 m=5,AMD EPYC 9V74 80-Core Processor,frozen,fixed,2,3,tested,39,0,128,128,-1,-1,-1,-1,0,0,0,1.1149439,405206408,0.0,0.0
+seed4-m5-1,ED seed 4 m=5,AMD EPYC 9V74 80-Core Processor,frozen,fixed,3,4,tested,39,0,128,128,-1,-1,-1,-1,0,0,0,1.012342814,405206472,0.0,0.0
+seed4-m5-1,ED seed 4 m=5,AMD EPYC 9V74 80-Core Processor,frozen,fixed,4,2,tested,39,0,128,128,-1,-1,-1,-1,0,0,0,0.967644008,405207048,0.0,0.0
+seed4-m5-1,ED seed 4 m=5,AMD EPYC 9V74 80-Core Processor,frozen,linear,1,2,tested,39,0,128,128,-1,-1,-1,-1,0,0,0,1.043360998,410306280,0.0,0.0
+seed4-m5-1,ED seed 4 m=5,AMD EPYC 9V74 80-Core Processor,frozen,linear,2,1,tested,39,0,128,128,-1,-1,-1,-1,0,0,0,1.063072602,410306568,0.0,0.0
+seed4-m5-1,ED seed 4 m=5,AMD EPYC 9V74 80-Core Processor,frozen,linear,3,3,tested,39,0,128,128,-1,-1,-1,-1,0,0,0,1.070708287,410306152,0.0,0.0
+seed4-m5-1,ED seed 4 m=5,AMD EPYC 9V74 80-Core Processor,frozen,linear,4,4,tested,39,0,128,128,-1,-1,-1,-1,0,0,0,1.159377617,410306168,0.0,0.0
+seed4-m5-1,ED seed 4 m=5,AMD EPYC 9V74 80-Core Processor,frozen,quadratic,1,4,tested,39,60,128,68,-1,-1,-1,-1,0,60,0,2.28528175,766731096,0.217191085,0.0
+seed4-m5-1,ED seed 4 m=5,AMD EPYC 9V74 80-Core Processor,frozen,quadratic,2,2,tested,39,60,128,68,-1,-1,-1,-1,0,60,0,1.577382133,766662008,0.0,0.0
+seed4-m5-1,ED seed 4 m=5,AMD EPYC 9V74 80-Core Processor,frozen,quadratic,3,1,tested,39,60,128,68,-1,-1,-1,-1,0,60,0,2.071545397,766747848,0.195115669,0.0
+seed4-m5-1,ED seed 4 m=5,AMD EPYC 9V74 80-Core Processor,frozen,quadratic,4,3,tested,39,60,128,68,-1,-1,-1,-1,0,60,0,1.58100778,766660328,0.0,0.0
+seed4-m5-1,ED seed 4 m=5,AMD EPYC 9V74 80-Core Processor,frozen,adaptive,1,3,tested,39,70,128,58,-1,-1,-1,-1,10,70,0,2.85753542,958897952,0.264461132,0.0
+seed4-m5-1,ED seed 4 m=5,AMD EPYC 9V74 80-Core Processor,frozen,adaptive,2,4,tested,39,70,128,58,-1,-1,-1,-1,10,70,0,2.644064277,958899232,0.262796596,0.0
+seed4-m5-1,ED seed 4 m=5,AMD EPYC 9V74 80-Core Processor,frozen,adaptive,3,2,tested,39,70,128,58,-1,-1,-1,-1,10,70,0,2.568704265,958917056,0.22578134,0.0
+seed4-m5-1,ED seed 4 m=5,AMD EPYC 9V74 80-Core Processor,frozen,adaptive,4,1,tested,39,70,128,58,-1,-1,-1,-1,10,70,0,2.697657311,958901728,0.256976938,0.0
+seed4-m5-1,ED seed 4 m=5,AMD EPYC 9V74 80-Core Processor,path,fixed,1,1,max_depth,39,715,1411,696,720,692,8,714,0,-1,-1,71.056865825,30578406520,23.31007893,0.0
+seed4-m5-1,ED seed 4 m=5,AMD EPYC 9V74 80-Core Processor,path,fixed,2,3,max_depth,39,715,1411,696,720,692,8,714,0,-1,-1,72.252901421,30578510888,24.494979561,0.0
+seed4-m5-1,ED seed 4 m=5,AMD EPYC 9V74 80-Core Processor,path,fixed,3,4,max_depth,39,715,1411,696,720,692,8,714,0,-1,-1,72.787684154,30578580776,25.048962631,0.0
+seed4-m5-1,ED seed 4 m=5,AMD EPYC 9V74 80-Core Processor,path,fixed,4,2,max_depth,39,715,1411,696,720,692,8,714,0,-1,-1,72.063446706,30577953512,23.718137138,0.0
+seed4-m5-1,ED seed 4 m=5,AMD EPYC 9V74 80-Core Processor,path,linear,1,2,success,39,206,398,192,208,170,5,205,0,-1,-1,6.211733542,2081509160,0.710313519,0.0
+seed4-m5-1,ED seed 4 m=5,AMD EPYC 9V74 80-Core Processor,path,linear,2,1,success,39,206,398,192,208,170,5,205,0,-1,-1,6.652198301,2081583736,1.175610577,0.0
+seed4-m5-1,ED seed 4 m=5,AMD EPYC 9V74 80-Core Processor,path,linear,3,3,success,39,206,398,192,208,170,5,205,0,-1,-1,5.817958181,2081431416,0.54064236,0.0
+seed4-m5-1,ED seed 4 m=5,AMD EPYC 9V74 80-Core Processor,path,linear,4,4,success,39,206,398,192,208,170,5,205,0,-1,-1,6.761065121,2081467240,1.209336702,0.0
+seed4-m5-1,ED seed 4 m=5,AMD EPYC 9V74 80-Core Processor,path,quadratic,1,4,success,39,80,147,67,83,53,3,79,0,-1,-1,2.930481843,918501696,0.318106266,0.0
+seed4-m5-1,ED seed 4 m=5,AMD EPYC 9V74 80-Core Processor,path,quadratic,2,2,success,39,80,147,67,83,53,3,79,0,-1,-1,2.551870013,918503248,0.265981619,0.0
+seed4-m5-1,ED seed 4 m=5,AMD EPYC 9V74 80-Core Processor,path,quadratic,3,1,success,39,80,147,67,83,53,3,79,0,-1,-1,2.372891051,918508608,0.219007614,0.0
+seed4-m5-1,ED seed 4 m=5,AMD EPYC 9V74 80-Core Processor,path,quadratic,4,3,success,39,80,147,67,83,53,3,79,0,-1,-1,2.452883191,918492752,0.209330619,0.0
+seed4-m5-1,ED seed 4 m=5,AMD EPYC 9V74 80-Core Processor,path,adaptive,1,3,success,39,70,128,58,74,44,3,69,10,-1,-1,1.916145195,971675752,0.0,0.0
+seed4-m5-1,ED seed 4 m=5,AMD EPYC 9V74 80-Core Processor,path,adaptive,2,4,success,39,70,128,58,74,44,3,69,10,-1,-1,2.721225044,971758024,0.289287192,0.0
+seed4-m5-1,ED seed 4 m=5,AMD EPYC 9V74 80-Core Processor,path,adaptive,3,2,success,39,70,128,58,74,44,3,69,10,-1,-1,2.671745445,971760968,0.255832702,0.0
+seed4-m5-1,ED seed 4 m=5,AMD EPYC 9V74 80-Core Processor,path,adaptive,4,1,success,39,70,128,58,74,44,3,69,10,-1,-1,1.89928303,971675368,0.0,0.0
+seed4-m7-1,ED seed 4 m=7,Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz,frozen,fixed,1,1,tested,38,0,142,142,-1,-1,-1,-1,0,0,0,4.494256487,822441888,0.074941947,0.0
+seed4-m7-1,ED seed 4 m=7,Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz,frozen,fixed,2,3,tested,38,0,142,142,-1,-1,-1,-1,0,0,0,4.551437014,822440496,0.077093591,0.0
+seed4-m7-1,ED seed 4 m=7,Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz,frozen,fixed,3,4,tested,38,0,142,142,-1,-1,-1,-1,0,0,0,4.513469222,822460416,0.072508118,0.0
+seed4-m7-1,ED seed 4 m=7,Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz,frozen,fixed,4,2,tested,38,0,142,142,-1,-1,-1,-1,0,0,0,4.567064844,822501824,0.08973498,0.0
+seed4-m7-1,ED seed 4 m=7,Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz,frozen,linear,1,2,tested,38,1,142,141,-1,-1,-1,-1,0,1,0,4.728895439,822542080,0.082525258,0.0
+seed4-m7-1,ED seed 4 m=7,Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz,frozen,linear,2,1,tested,38,1,142,141,-1,-1,-1,-1,0,1,0,4.714951035,822481664,0.081525109,0.0
+seed4-m7-1,ED seed 4 m=7,Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz,frozen,linear,3,3,tested,38,1,142,141,-1,-1,-1,-1,0,1,0,4.664970953,822444400,0.083323839,0.0
+seed4-m7-1,ED seed 4 m=7,Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz,frozen,linear,4,4,tested,38,1,142,141,-1,-1,-1,-1,0,1,0,4.715024843,822508624,0.082467926,0.0
+seed4-m7-1,ED seed 4 m=7,Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz,frozen,quadratic,1,4,tested,38,70,142,72,-1,-1,-1,-1,0,70,0,8.838932181,2099457024,1.464533997,0.0
+seed4-m7-1,ED seed 4 m=7,Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz,frozen,quadratic,2,2,tested,38,70,142,72,-1,-1,-1,-1,0,70,0,8.746741193,2099700096,1.402587089,0.0
+seed4-m7-1,ED seed 4 m=7,Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz,frozen,quadratic,3,1,tested,38,70,142,72,-1,-1,-1,-1,0,70,0,8.690101827,2099518144,1.359249132,0.0
+seed4-m7-1,ED seed 4 m=7,Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz,frozen,quadratic,4,3,tested,38,70,142,72,-1,-1,-1,-1,0,70,0,8.899591319,2099882720,1.496493121,0.0
+seed4-m7-1,ED seed 4 m=7,Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz,frozen,adaptive,1,3,tested,38,78,142,64,-1,-1,-1,-1,8,78,0,10.778354541,2433447392,2.244190981,0.0
+seed4-m7-1,ED seed 4 m=7,Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz,frozen,adaptive,2,4,tested,38,78,142,64,-1,-1,-1,-1,8,78,0,10.7203184,2433262640,2.140390573,0.0
+seed4-m7-1,ED seed 4 m=7,Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz,frozen,adaptive,3,2,tested,38,78,142,64,-1,-1,-1,-1,8,78,0,10.053113783,2433369040,1.58834973,0.0
+seed4-m7-1,ED seed 4 m=7,Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz,frozen,adaptive,4,1,tested,38,78,142,64,-1,-1,-1,-1,8,78,0,10.064243783,2433557152,1.586363244,0.0
+seed4-m7-1,ED seed 4 m=7,Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz,path,fixed,1,1,max_depth,38,918,1821,903,924,897,8,917,0,-1,-1,306.338733466,107272720168,100.560993658,0.0
+seed4-m7-1,ED seed 4 m=7,Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz,path,fixed,2,3,max_depth,38,918,1821,903,924,897,8,917,0,-1,-1,307.501643403,107273055736,101.275481777,0.0
+seed4-m7-1,ED seed 4 m=7,Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz,path,fixed,3,4,max_depth,38,918,1821,903,924,897,8,917,0,-1,-1,308.072085013,107272962056,101.752153348,0.0
+seed4-m7-1,ED seed 4 m=7,Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz,path,fixed,4,2,max_depth,38,918,1821,903,924,897,8,917,0,-1,-1,307.268283991,107273077352,101.049425975,0.0
+seed4-m7-1,ED seed 4 m=7,Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz,path,linear,1,2,success,38,248,480,232,250,214,4,247,0,-1,-1,26.973838968,5604277784,4.242258532,0.0
+seed4-m7-1,ED seed 4 m=7,Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz,path,linear,2,1,success,38,248,480,232,250,214,4,247,0,-1,-1,27.016314549,5604329608,4.267840427,0.0
+seed4-m7-1,ED seed 4 m=7,Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz,path,linear,3,3,success,38,248,480,232,250,214,4,247,0,-1,-1,27.216571759,5604054248,4.415160568,0.0
+seed4-m7-1,ED seed 4 m=7,Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz,path,linear,4,4,success,38,248,480,232,250,214,4,247,0,-1,-1,26.879625961,5604111400,4.141141095,0.0
+seed4-m7-1,ED seed 4 m=7,Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz,path,quadratic,1,4,success,38,85,157,72,88,58,3,84,0,-1,-1,10.12478107,2378558520,1.69122367,0.0
+seed4-m7-1,ED seed 4 m=7,Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz,path,quadratic,2,2,success,38,85,157,72,88,58,3,84,0,-1,-1,10.28815693,2378486424,1.817514787,0.0
+seed4-m7-1,ED seed 4 m=7,Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz,path,quadratic,3,1,success,38,85,157,72,88,58,3,84,0,-1,-1,10.122734202,2378370072,1.621997454,0.0
+seed4-m7-1,ED seed 4 m=7,Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz,path,quadratic,4,3,success,38,85,157,72,88,58,3,84,0,-1,-1,10.329588922,2378343672,1.827759203,0.0
+seed4-m7-1,ED seed 4 m=7,Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz,path,adaptive,1,3,success,38,78,142,64,81,51,2,77,8,-1,-1,10.469833723,2448118736,1.856434766,0.0
+seed4-m7-1,ED seed 4 m=7,Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz,path,adaptive,2,4,success,38,78,142,64,81,51,2,77,8,-1,-1,10.542956931,2448021504,1.862789969,0.0
+seed4-m7-1,ED seed 4 m=7,Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz,path,adaptive,3,2,success,38,78,142,64,81,51,2,77,8,-1,-1,10.157382371,2447882432,1.671597431,0.0
+seed4-m7-1,ED seed 4 m=7,Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz,path,adaptive,4,1,success,38,78,142,64,81,51,2,77,8,-1,-1,9.993416303,2447887776,1.514231442,0.0

@@ -1,0 +1,3 @@
+Two.unique_path : ∃! z, Continuous z ∧ z zero = pair 1 1 ∧ ∀ (t : ↑Time), H (↑t) (z t) = 0 ∧ inTube t (z t)
+'Two.start_checked' depends on axioms: [propext]
+'Two.unique_path' depends on axioms: [propext, Classical.choice, Quot.sound]

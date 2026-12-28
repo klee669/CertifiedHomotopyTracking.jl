@@ -1,0 +1,26 @@
+{
+  "coarsening-simple": {
+    "run": 51780196904,
+    "url": "https://nightly.link/klee669/CertifiedHomotopyTracking.jl/actions/artifacts/17846916596.zip",
+    "digest": "sha256:5ba975714f6f6327c112d8eed605d64c20efa5d60809f8e56ea9f2f81b6e05f8",
+    "size": 26413
+  },
+  "coarsening-katsura": {
+    "run": 51780196904,
+    "url": "https://nightly.link/klee669/CertifiedHomotopyTracking.jl/actions/artifacts/17846624429.zip",
+    "digest": "sha256:c1b85c60918c3802d0f92de9a0d806b01941938b931c3a9b421c40e8203dc112",
+    "size": 87450
+  },
+  "coarsening-dense": {
+    "run": 51781413277,
+    "url": "https://nightly.link/klee669/CertifiedHomotopyTracking.jl/actions/artifacts/17848505468.zip",
+    "digest": "sha256:24116fd3759507650cb0b379e0d5f4348495e2ebf4e5f50390c9277178204098",
+    "size": 53681
+  },
+  "coarsening-geometry": {
+    "run": 51781413277,
+    "url": "https://nightly.link/klee669/CertifiedHomotopyTracking.jl/actions/artifacts/17847777916.zip",
+    "digest": "sha256:e54a264d7b449c40a3683b0d667b203847d8b6815cbcf0472abd9ffa6352d723",
+    "size": 160362
+  }
+}

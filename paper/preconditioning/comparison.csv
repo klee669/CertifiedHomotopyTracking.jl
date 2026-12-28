@@ -1,0 +1,49 @@
+problem,policy,N,fixed_intervals,originally_accepted,retained,recovered,frozen_rejected,frozen_ms,path_status,full_tubes,prefix_tubes_if_failed,rejected,attempts,splits,depth,path_ms,failure_ms,replay,same_endpoint
+Dense d=20,fixed,14,10,7,4,0,6,31.33036,success,11,,7,18,0,0,54.84277,,success,true
+Dense d=20,linear,14,10,7,7,0,3,31.86773,success,7,,3,10,0,0,33.65708,,success,true
+Dense d=20,quadratic,14,10,7,7,0,3,32.95172,success,7,,3,10,0,0,34.58747,,success,true
+Dense d=20,adaptive,14,10,7,7,0,3,35.7817,success,7,,3,10,0,0,37.49485,,success,true
+Wilkinson d=20 root 12,fixed,15,6,5,4,0,2,20.51435,success,6,,2,8,0,0,27.75514,,success,true
+Wilkinson d=20 root 12,linear,15,6,5,5,0,1,22.18127,success,5,,1,6,0,0,23.25319,,success,true
+Wilkinson d=20 root 12,quadratic,15,6,5,5,0,1,23.37926,success,5,,1,6,0,0,24.19271,,success,true
+Wilkinson d=20 root 12,adaptive,15,6,5,5,0,1,24.10908,success,5,,1,6,0,0,25.13565,,success,true
+Dense n=2 d=5,fixed,22,11,7,4,0,7,15.11382,success,9,,6,15,0,0,22.18508,,success,true
+Dense n=2 d=5,linear,22,11,7,5,0,6,15.16841,success,8,,5,13,0,0,19.77699,,success,true
+Dense n=2 d=5,quadratic,22,11,7,7,0,4,16.83376,success,7,,4,11,0,0,18.65542,,success,true
+Dense n=2 d=5,adaptive,22,11,7,7,0,4,19.39125,success,7,,4,11,0,0,21.66281,,success,true
+Dense n=4 d=3,fixed,36,19,11,2,0,17,57.17654,success,18,,13,31,0,0,115.07426,,success,true
+Dense n=4 d=3,linear,36,19,11,10,0,9,63.43588,success,13,,9,22,0,0,84.61993,,success,true
+Dense n=4 d=3,quadratic,36,19,11,11,0,8,77.45889,success,11,,8,19,0,0,84.09375,,success,true
+Dense n=4 d=3,adaptive,36,19,11,11,0,8,94.30664,success,11,,8,19,0,0,103.04063,,success,true
+Dense n=5 d=3,fixed,26,7,5,3,0,4,46.23527,success,8,,6,14,0,0,96.7174,,success,true
+Dense n=5 d=3,linear,26,7,5,4,0,3,47.0049,success,6,,3,9,0,0,67.2622,,success,true
+Dense n=5 d=3,quadratic,26,7,5,5,0,2,58.14065,success,5,,2,7,0,0,63.48976,,success,true
+Dense n=5 d=3,adaptive,26,7,5,5,0,2,67.80863,success,5,,2,7,0,0,73.45558,,success,true
+Newton n=4 d=3,fixed,19,6,5,2,0,4,19.81043,success,9,,8,17,0,0,66.54219,,success,true
+Newton n=4 d=3,linear,19,6,5,4,0,2,21.0403,success,6,,2,8,0,0,30.82801,,success,true
+Newton n=4 d=3,quadratic,19,6,5,5,0,1,25.43462,success,5,,1,6,0,0,28.84033,,success,true
+Newton n=4 d=3,adaptive,19,6,5,5,0,1,27.63348,success,5,,1,6,0,0,30.94489,,success,true
+Newton n=6 d=3,fixed,33,11,7,3,0,8,103.796,success,12,,13,25,0,0,276.53463,,success,true
+Newton n=6 d=3,linear,33,11,7,4,0,7,106.31517,success,10,,9,19,0,0,212.71885,,success,true
+Newton n=6 d=3,quadratic,33,11,7,6,0,5,143.99631,success,9,,7,16,0,0,235.1823,,success,true
+Newton n=6 d=3,adaptive,33,11,7,7,0,4,182.90228,success,7,,4,11,0,0,198.88988,,success,true
+Katsura 6b,fixed,51,53,31,9,0,44,121.97375,success,95,,81,176,61,4,458.85987,,success,true
+Katsura 6b,linear,51,53,31,22,0,31,153.50286,success,40,,28,68,11,2,218.59507,,success,true
+Katsura 6b,quadratic,51,53,31,30,0,23,202.85562,success,32,,22,54,3,1,220.28193,,success,true
+Katsura 6b,adaptive,51,53,31,31,0,22,304.32591,success,31,,22,53,2,1,299.44801,,success,true
+Katsura 7,fixed,68,27,15,7,0,20,95.24387,success,23,,20,43,0,0,172.52043,,success,true
+Katsura 7,linear,68,27,15,11,0,16,118.8509,success,18,,15,33,0,0,152.08476,,success,true
+Katsura 7,quadratic,68,27,15,14,0,13,152.91632,success,16,,13,29,0,0,174.00286,,success,true
+Katsura 7,adaptive,68,27,15,15,0,12,225.75881,success,15,,12,27,0,0,234.92991,,success,true
+27 lines (first),fixed,10,4,4,2,0,2,39.49497,success,7,,4,11,0,0,112.11439,,success,true
+27 lines (first),linear,10,4,4,2,0,2,44.64253,success,6,,2,8,0,0,93.78028,,success,true
+27 lines (first),quadratic,10,4,4,4,0,0,56.23312,success,4,,0,4,0,0,59.80475,,success,true
+27 lines (first),adaptive,10,4,4,4,0,0,57.32338,success,4,,0,4,0,0,61.55621,,success,true
+ED seed 4 m=5,fixed,39,128,70,0,0,128,1026.24218,max_depth,,715,696,1411,692,8,,72158.17406,,
+ED seed 4 m=5,linear,39,128,70,0,0,128,1066.89044,success,206,,192,398,170,5,6431.96592,,success,true
+ED seed 4 m=5,quadratic,39,128,70,60,0,68,1826.27659,success,80,,67,147,53,3,2502.3766,,success,true
+ED seed 4 m=5,adaptive,39,128,70,70,0,58,2670.86079,success,70,,58,128,44,3,2293.94532,,success,true
+ED seed 4 m=7,fixed,38,142,78,0,0,142,4532.45312,max_depth,,918,903,1821,897,8,,307384.9637,,
+ED seed 4 m=7,linear,38,142,78,1,0,141,4714.98794,success,248,,232,480,214,4,26995.07676,,success,true
+ED seed 4 m=7,quadratic,38,142,78,70,0,72,8792.83669,success,85,,72,157,58,3,10206.469,,success,true
+ED seed 4 m=7,adaptive,38,142,78,78,0,64,10392.28109,success,78,,64,142,51,2,10313.60805,,success,true

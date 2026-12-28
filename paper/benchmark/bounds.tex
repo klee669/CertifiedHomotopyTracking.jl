@@ -1,0 +1,41 @@
+\documentclass[border=7pt]{standalone}
+\usepackage{pgfplots}
+\usepgfplotslibrary{groupplots}
+\pgfplotsset{compat=1.18}
+\usepackage{lmodern}
+\definecolor{dot}{HTML}{006D77}
+\definecolor{theory}{HTML}{A6371D}
+\definecolor{ink}{HTML}{24303B}
+\definecolor{grid}{HTML}{DCE2E5}
+\newcommand{\drawdata}[2]{%
+  \addplot[theory,thick,dashed,domain=1:110,samples=110,
+    samples at={0,0.025,...,4.7}] ({exp(x)},{4-#2/exp(x)});
+  \addplot[dot,only marks,mark=*,mark size=1.2pt,mark options={draw=none},
+     opacity=0.75] table[col sep=comma,x=B,y=ratio]{results/#1.csv};
+  \node[anchor=north west,text=theory,fill=white,inner sep=2pt,font=\small]
+     at (axis cs:5,3.27) {$4-#2/B$};
+}
+\begin{document}
+\color{ink}\sffamily
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=2 by 1, horizontal sep=1cm},
+  width=8.45cm,height=6.15cm,
+  xmin=0.9,xmax=124,ymin=.84,ymax=4.1,xmode=log,
+  xtick={1,2,5,10,20,50,110},xticklabels={1,2,5,10,20,50,110},
+  ytick={1,1.5,2,2.5,3,3.5,4},minor x tick num=0,axis lines=left,
+  tick style={draw=ink},tick align=outside,tick label style={font=\footnotesize},
+  axis line style={draw=ink!70,-},ymajorgrids=true,grid style={draw=grid},
+  xlabel={Accepted tubes $B$ (log scale)},xlabel style={font=\small},
+  title style={at={(axis description cs:0,1.04)},anchor=south west,inner sep=0pt,font=\bfseries}
+]
+\nextgroupplot[title={Tube trials per tube \enspace $T/B$}]
+  \drawdata{T}{3}
+\nextgroupplot[title={Lazy node certifications per tube \enspace $C/B$}]
+  \drawdata{C}{2}
+\end{groupplot}
+\node[anchor=north west,font=\footnotesize,inner sep=0pt]
+at ([yshift=-37pt,xshift=-16pt]group c1r1.south west)
+{3,398 paths across 47 systems. Identical observations overlap. Dashed curves show the per-path upper bounds.};
+\end{tikzpicture}
+\end{document}

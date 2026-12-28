@@ -1,0 +1,3 @@
+mode,certified,stored,MiB,generation_s,load_s,verification_s
+lazy,62920,47353,15.60,1669.13,9.43,1026.89
+eager,139197,139197,37.07,1751.14,9.70,1357.93

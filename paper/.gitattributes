@@ -1,0 +1,6 @@
+# Witness hashes and the final empty tab-separated field are significant.
+*.wit -text whitespace=-blank-at-eol
+*.trace -text
+*.csv -text whitespace=cr-at-eol
+*.tsv -text
+*.zip binary

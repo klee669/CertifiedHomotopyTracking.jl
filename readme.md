@@ -1,3 +1,6 @@
+**Paper data branch.** [Experiments (Section 5) and Lean proof (Section 7)](paper/README.md).
+This branch preserves the experimental Julia source, not the current package release.
+
 ![alt text](logo/transparent.png "Logo Title Text 1")
 
 [![Stable documentation](https://img.shields.io/badge/docs-stable-blue.svg)](https://klee669.github.io/CertifiedHomotopyTracking.jl/stable/)

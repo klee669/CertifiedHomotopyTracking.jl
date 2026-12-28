@@ -1,0 +1,5 @@
+policy,non_ED_B,non_ED_s,ED5_B,ED7_B,all_B,all_s,frozen_accepted
+fixed,198,1.403,,,,,40
+linear,119,0.937,206,248,573,34.36,75
+quadratic,101,0.943,80,85,266,13.65,224
+adaptive,97,1.087,70,78,245,13.69,245

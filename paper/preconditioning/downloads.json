@@ -1,0 +1,37 @@
+{
+  "moving-simple": {
+    "run": 51920408310,
+    "commit": "a4b901c3f702974b3b3e5a66d241a342a8848dca",
+    "digest": "sha256:bfd006e0c978b56e4fbcb7f7f11a75559b759758bdb442a604d0289d44fa0a8c",
+    "url": "https://nightly.link/klee669/CertifiedHomotopyTracking.jl/actions/artifacts/17901787285.zip",
+    "size": 33358
+  },
+  "moving-katsura": {
+    "run": 51920408310,
+    "commit": "a4b901c3f702974b3b3e5a66d241a342a8848dca",
+    "digest": "sha256:e54a46909ced619707e475d614140816d537780108eac452ad7544011cabfb6d",
+    "url": "https://nightly.link/klee669/CertifiedHomotopyTracking.jl/actions/artifacts/17901751173.zip",
+    "size": 155749
+  },
+  "moving-dense": {
+    "run": 51920408310,
+    "commit": "a4b901c3f702974b3b3e5a66d241a342a8848dca",
+    "digest": "sha256:902dc8471f8cc7f6e1fed2abd834b7fdc42193e5a403de1eab1fdbda4e0c14d2",
+    "url": "https://nightly.link/klee669/CertifiedHomotopyTracking.jl/actions/artifacts/17902511099.zip",
+    "size": 53834
+  },
+  "moving-ed5": {
+    "run": 51920408310,
+    "commit": "a4b901c3f702974b3b3e5a66d241a342a8848dca",
+    "digest": "sha256:52777da9903fcf7ff31904a0f759ec035128c3b2005ed345cad990a87d01244e",
+    "url": "https://nightly.link/klee669/CertifiedHomotopyTracking.jl/actions/artifacts/17901856917.zip",
+    "size": 177084
+  },
+  "moving-ed7": {
+    "run": 51920408310,
+    "commit": "a4b901c3f702974b3b3e5a66d241a342a8848dca",
+    "digest": "sha256:692f24aa167a1bea51a97fc6d3668b19279c299f7bf70cdd5ab962c795686ab2",
+    "url": "https://nightly.link/klee669/CertifiedHomotopyTracking.jl/actions/artifacts/17903276544.zip",
+    "size": 195184
+  }
+}

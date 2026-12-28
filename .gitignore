@@ -12,3 +12,14 @@ Manifest.toml
 # Local editor files
 *.swp
 *.swo
+
+# Derived files of the manuscript artifact
+/witness/
+/replay/
+/paper/density/gha-*/
+/paper/lean/.lake/
+/paper/lean/lake-manifest.json
+/paper/lean/*.olean*
+/paper/lean/*.ilean
+/paper/**/__pycache__/
+/paper/benchmark/results/bounds.*

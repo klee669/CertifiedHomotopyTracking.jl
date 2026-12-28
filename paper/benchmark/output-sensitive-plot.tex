@@ -1,0 +1,154 @@
+% Distinct (B,T) and (B,C) pairs from the 3,398 paths. Each row lists
+% B followed by the observed counts; coincident points are drawn once.
+\begin{tikzpicture}[x=0.085\linewidth,y=1.07cm,font=\footnotesize]
+\definecolor{countdot}{RGB}{0,100,118}
+\definecolor{countbound}{RGB}{161,55,28}
+\def\countaxes#1#2{%
+    \foreach \level in {1,1.5,2,2.5,3,3.5,4}{
+        \draw[black!16,thin] (-0.11,\level) -- (4.82,\level);
+        \node[left] at (-0.11,\level) {$\level$};
+    }
+    \draw[black!70] (-0.11,4.08) -- (-0.11,0.85) -- (4.82,0.85);
+    \foreach \tubes in {1,2,5,10,20,50,110}{
+        \draw ({ln(\tubes)},0.85) -- ++(0,-0.06) node[below] {$\tubes$};
+    }
+    \node[font=\small] at (2.35,0.22) {Accepted tubes $B$};
+    \node[font=\small] at (2.35,4.38) {#1};
+    \draw[countbound,dashed,thick] plot[domain=0:4.70048,samples=65] (\x,{4-#2*exp(-\x)});
+    \node[countbound,fill=white,inner sep=1pt] at (2.42,3.14) {$\displaystyle 4-\frac{#2}{B}$};
+}
+\def\countrow#1#2{%
+    \pgfmathsetmacro{\countx}{ln(#1)}
+    \fill[countdot] \foreach \valuecount in {#2} {(\countx,{\valuecount/#1}) circle[radius=0.84pt]};
+}
+\countaxes{Attempts per tube $\frac{T}{B}$}{3}
+\countrow{1}{1}
+\countrow{2}{2}
+\countrow{3}{3}
+\countrow{4}{4,5}
+\countrow{5}{5,6,7,8}
+\countrow{6}{7,8,9,10}
+\countrow{7}{9,10,11,12,13}
+\countrow{8}{11,12,13,14,15}
+\countrow{9}{13,14,15,16,17}
+\countrow{10}{15,16,17,18,19}
+\countrow{11}{17,18,19,20,21,22}
+\countrow{12}{19,20,21,22,23,24}
+\countrow{13}{21,22,23,24,25,26}
+\countrow{14}{23,24,25,26,27,28,29}
+\countrow{15}{25,26,27,28,29,30}
+\countrow{16}{27,28,29,30,31,32,34}
+\countrow{17}{29,30,31,32,33,34}
+\countrow{18}{30,31,32,33,34,35,36,37}
+\countrow{19}{33,34,35,36,37,38,39}
+\countrow{20}{34,35,36,37,38,39,40}
+\countrow{21}{36,37,38,39,40,41,42,43}
+\countrow{22}{37,38,39,40,41,42,43,44,47}
+\countrow{23}{40,41,42,43,44,45,46,47,49}
+\countrow{24}{43,44,45,46,47,48}
+\countrow{25}{43,45,46,47,48,49,50}
+\countrow{26}{44,45,46,47,48,49,50,51,52}
+\countrow{27}{43,47,48,49,50,51,52,53,54,55}
+\countrow{28}{47,48,50,51,52,54,55,56}
+\countrow{29}{50,53,54,55,56,57,58,59}
+\countrow{30}{53,54,55,56,57,58,59,60}
+\countrow{31}{50,52,53,55,56,57,58,59,60,61,62,63,64}
+\countrow{32}{54,56,57,58,59,60,61,62,63,64,65}
+\countrow{33}{57,58,59,60,62,63,64,65,67}
+\countrow{34}{57,61,63,66,67}
+\countrow{35}{61,62,64,65,66,67,69}
+\countrow{36}{61,66,67,69,70,71}
+\countrow{37}{65,66,77}
+\countrow{38}{63}
+\countrow{39}{64,66,67,68,69,70,73,74,75,77}
+\countrow{40}{70,72,73,77}
+\countrow{41}{71,72,76,78,80,81}
+\countrow{42}{74,76,81}
+\countrow{43}{74}
+\countrow{44}{74,82}
+\countrow{45}{78,82,84}
+\countrow{46}{77,80}
+\countrow{47}{86}
+\countrow{48}{91,94}
+\countrow{49}{85,86}
+\countrow{50}{87,88,89}
+\countrow{51}{89,90}
+\countrow{52}{91}
+\countrow{54}{93,96,101}
+\countrow{56}{99}
+\countrow{58}{103}
+\countrow{60}{105}
+\countrow{61}{109}
+\countrow{70}{128}
+\countrow{75}{132}
+\countrow{78}{142}
+\countrow{88}{160}
+\countrow{100}{177}
+\countrow{110}{199}
+\begin{scope}[shift={(5.94,0)}]
+\countaxes{Node certifications per tube $\frac{C}{B}$}{2}
+\countrow{1}{2}
+\countrow{2}{3}
+\countrow{3}{4}
+\countrow{4}{5,6}
+\countrow{5}{6,7,8,9}
+\countrow{6}{7,8,9,10,11}
+\countrow{7}{8,9,10,11,12,13}
+\countrow{8}{9,10,11,12,13,14,15,16}
+\countrow{9}{11,12,13,14,15,16,17}
+\countrow{10}{12,13,14,15,16,17,18}
+\countrow{11}{12,13,14,15,16,17,18,19,20}
+\countrow{12}{15,16,17,18,19,20,21,22}
+\countrow{13}{14,15,16,17,18,19,20,21,22,23,24}
+\countrow{14}{16,17,18,19,20,21,22,23,24,25}
+\countrow{15}{16,17,18,19,20,21,22,23,24,25,26,27}
+\countrow{16}{19,20,21,22,23,24,25,26,27,28,29}
+\countrow{17}{19,21,22,23,24,25,26,27,28,29,30,31}
+\countrow{18}{19,22,23,24,25,26,27,28,29,30,31,32,33}
+\countrow{19}{20,21,23,24,25,26,27,28,29,30,31,32,33,34,35}
+\countrow{20}{21,22,23,24,25,26,27,28,29,30,31,32,33,36,37}
+\countrow{21}{22,23,25,26,27,28,29,30,31,32,33,35,38,39}
+\countrow{22}{23,25,27,28,29,30,31,32,33,34,35,40,41}
+\countrow{23}{26,28,29,30,31,32,33,34,35,36,37,42,43}
+\countrow{24}{25,26,29,30,31,32,33,34,35,36,37,38,39,45}
+\countrow{25}{28,30,31,32,33,34,35,36,37,38,39,40,41,42,46,47}
+\countrow{26}{27,30,31,32,34,35,36,37,38,39,40,48,49}
+\countrow{27}{29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,50,51}
+\countrow{28}{32,33,37,38,39,40,41,43}
+\countrow{29}{33,37,38,39,40,42,44,45}
+\countrow{30}{34,35,37,38,41,42,44,45,46,47,48}
+\countrow{31}{33,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49}
+\countrow{32}{34,36,38,39,40,41,42,44,47,49}
+\countrow{33}{37,38,40,41,42,43,46,48,50,53}
+\countrow{34}{39,43,44,47,49,50}
+\countrow{35}{38,41,42,46,47,52,55}
+\countrow{36}{40,44,46,49,55}
+\countrow{37}{45,48,53}
+\countrow{38}{40}
+\countrow{39}{42,44,45,47,48,50,53,54}
+\countrow{40}{45,48,50,51,54}
+\countrow{41}{46,47,49,50,51,52,53,56}
+\countrow{42}{47,53,62}
+\countrow{43}{46}
+\countrow{44}{51,54}
+\countrow{45}{52,57}
+\countrow{46}{49,51}
+\countrow{47}{55}
+\countrow{48}{53,66}
+\countrow{49}{53,58}
+\countrow{50}{54,57,59}
+\countrow{51}{54,57}
+\countrow{52}{65}
+\countrow{54}{58,63,68}
+\countrow{56}{60}
+\countrow{58}{64}
+\countrow{60}{66}
+\countrow{61}{66}
+\countrow{70}{74}
+\countrow{75}{78}
+\countrow{78}{81}
+\countrow{88}{91}
+\countrow{100}{105}
+\countrow{110}{123}
+\end{scope}
+\end{tikzpicture}
