@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [macos-15]
+        runner: [ubuntu-24.04, ubuntu-24.04-arm, macos-latest]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     steps:
@@ -20,8 +20,11 @@ jobs:
       - uses: julia-actions/setup-julia@v2
         with:
           version: '1.12.6'
-      - name: Install and run the example and standard tests from the unmodified ZIP
-        run: python3 -IB check.py evidence
+      - name: Read test inventory and check the ZIP
+        run: |
+          python3 -IB check.py evidence
+          cat evidence/example.txt
+          cat evidence/test.log
       - name: Preserve test records
         uses: actions/upload-artifact@v4
         if: always()

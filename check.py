@@ -64,6 +64,41 @@ def execute(root, target, attempt=1):
     return code
 
 
+def expected_tests(root):
+    # Match only top-level test sets from the files included by this ZIP.
+    folder = root/"test"
+    main = (folder/"runtests.jl").read_text()
+    scripts = re.findall(r'^include\("([^"]+)"\)', main, re.M)
+    names = []
+    for code in [*((folder/name).read_text() for name in scripts), main]:
+        names.extend(re.findall(r'^@testset "([^"]+)" begin', code, re.M))
+    if not names or len(names) != len(set(names)):
+        raise ValueError("could not enumerate unique test sets")
+    return names
+
+
+def prepare_crisp(root):
+    # GAP's "latest" URL can refer to a newer release. Do not change its pin.
+    script = """
+        import Pkg
+        tree = Base.SHA1("85ac41f54aedd09fb370d977dd6ee3309684056d")
+        if !Pkg.Artifacts.artifact_exists(tree)
+            url = "https://github.com/bh11/crisp/releases/download/CrISP-1.4.8/crisp-1.4.8.tar.bz2"
+            sha = "3360e17c1611a2ab1654d982aade5566a1c048c795675e321cbf15d06248d569"
+            println(url, " SHA256 ", sha)
+            ok = Pkg.Artifacts.download_artifact(tree, url, sha)
+            ok === true || error(string(ok))
+        end
+        Pkg.Artifacts.verify_artifact(tree) || error("CrISP tree mismatch")
+        println("Verified GAP_pkg_crisp ", tree)
+    """
+    with (out/"crisp.log").open("wb") as stream:
+        subprocess.run([julia, "--startup-file=no", "--project=.", "-e", script],
+                       cwd=root, env=env, stdout=stream, stderr=subprocess.STDOUT, check=True)
+    print((out/"crisp.log").read_text(), flush=True)
+    result["crisp_verified"] = True
+
+
 def run(root):
     if result["sha256"] != expected:
         raise ValueError("ZIP digest mismatch")
@@ -81,11 +116,12 @@ def run(root):
     result["cpu"] = (info("sysctl", "-n", "machdep.cpu.brand_string") if sys.platform == "darwin"
                      else next((s.split(":",1)[1].strip() for s in info("lscpu").splitlines()
                                 if s.startswith("Model name:")), platform.machine()))
-    print(result, flush=True)
+    print(result["host"], result["cpu"], result["julia"], flush=True)
+    prepare_crisp(root)
     for attempt in (1,2,3):
         if not execute(root, "install", attempt):
             break
-        if attempt == 3 or sys.platform != "linux":
+        if attempt == 3:
             raise RuntimeError("make install failed")
         time.sleep(8)
     if execute(root, "example"):
@@ -96,6 +132,7 @@ def run(root):
     result["example_matches"] = True
     if execute(root, "test"):
         raise RuntimeError("make test failed")
+    result["files_after"] = audit(root)
     summary = []
     lines = (out/"test.log").read_text(errors="replace").splitlines()
     for i, line in enumerate(lines):
@@ -108,9 +145,8 @@ def run(root):
         summary.append([title.strip(),int(numbers[0])])
     result["testsets"] = summary
     result["passed"] = sum(n for _,n in summary)
-    if len(summary) != 30:
-        raise ValueError(f"Expected 30 test sets; found {len(summary)}")
-    result["files_after"] = audit(root)
+    if [name for name,_ in summary] != expected_tests(root):
+        raise ValueError(f"test names do not match the archive: {summary}")
     result["status"] = "passed"
     print("Passed",result["passed"],"assertions in",len(summary),"test sets",flush=True)
 
