@@ -1,0 +1,31 @@
+name: Check submitted CHT ZIP
+on:
+  push:
+    branches: [experiment/portability-a76fad0]
+permissions:
+  contents: read
+jobs:
+  check:
+    name: ${{ matrix.runner }} / Julia 1.12.6
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12.6'
+      - name: Install and run the example and standard tests from the unmodified ZIP
+        run: python3 -IB check.py evidence
+      - name: Preserve test records
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cht-${{ matrix.runner }}
+          path: evidence/
+          retention-days: 60
