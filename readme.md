@@ -21,6 +21,7 @@ and [2.0 release notes](CHANGELOG.md) before running an older script.
   * [Direct and posteriori paths](#direct-and-posteriori-paths)
   * [Certified monodromy](#certified-monodromy)
   * [Regression checks](#regression-checks)
+* [How to cite](#how-to-cite)
 
 
 ## Features
@@ -117,6 +118,24 @@ checks it against the expected wreath product and historical permutations.
 
 Run `julia --project=. test/runtests.jl`. Historical trackers are not part of
 the package API. See [legacy](legacy/README.md) for isolated comparisons.
+
+## How to cite
+
+If you use `CertifiedHomotopyTracking.jl` in your research, please cite
+Kisun Lee, *A posteriori certification of homotopy paths*,
+[arXiv:2612.45168](https://arxiv.org/abs/2612.45168) (2026).
+
+```bibtex
+@misc{lee2026aposteriori,
+  author        = {Lee, Kisun},
+  title         = {A posteriori certification of homotopy paths},
+  year          = {2026},
+  eprint        = {2612.45168},
+  archivePrefix = {arXiv},
+  primaryClass  = {math.AG},
+  url           = {https://arxiv.org/abs/2612.45168}
+}
+```
 
 ## Usage of AI
 
